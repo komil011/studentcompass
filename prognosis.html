@@ -177,6 +177,7 @@
               </label>
               <div class="relative">
                 <select id="subjectBlockSelect" onchange="handleSubjectChange()" class="w-full bg-brand-card text-white text-sm font-medium rounded-xl px-4 py-3.5 border border-white/15 focus:outline-none focus:border-brand-indigo appearance-none cursor-pointer">
+                  <option value="all">Barcha yo'nalishlar va fanlar majmuasi (Barcha OTMlar)</option>
                   <option value="math_physics">Matematika va Fizika (IT, Dasturlash, Muhandislik, Qurilish)</option>
                   <option value="bio_chem">Biologiya va Kimyo (Tibbiyot, Stomatologiya, Farmatsevtika)</option>
                   <option value="math_foreign">Matematika va Chet tili (Iqtisodiyot, Moliya, Bank, Biznes)</option>
@@ -298,7 +299,6 @@
                       <option value="milliy_a">Milliy sertifikat (A+, A) — 100% Maksimal ball (63 ball)</option>
                       <option value="milliy_b">Milliy sertifikat (B+, B) — 85% Proporsional ball (53.6 ball)</option>
                       <option value="milliy_c">Milliy sertifikat (C+, C) — 70% Proporsional ball (44.1 ball)</option>
-                      <option value="ielts_max">IELTS 5.5 - 9.0 / CEFR B2+ (100% — 63 ball)</option>
                     </select>
                   </div>
 
@@ -365,7 +365,7 @@
                 <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-brand-indigo/15 to-brand-emerald/15 border border-amber-500/30 flex items-center justify-between gap-2">
                   <div>
                     <span class="text-[10px] text-gray-400 block font-medium uppercase tracking-wider">Hisoblangan Jami DTM bali:</span>
-                    <span id="calcTotalScoreSummary" class="text-xl sm:text-2xl font-mono font-extrabold text-white">154.5 ball</span>
+                    <span id="calcTotalScoreSummary" class="text-xl sm:text-2xl font-mono font-extrabold text-white">145.5 ball</span>
                   </div>
                   <button type="button" onclick="saveCalculatedScoreToProfile()" class="px-3.5 py-2 rounded-lg bg-brand-indigo hover:bg-indigo-600 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5 cursor-pointer flex-shrink-0 active:scale-95" title="Ushbu ballni shaxsiy profilingizga saqlaydi">
                     <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
@@ -380,18 +380,10 @@
             <!-- Privileges & Extra Points Toggle -->
             <div class="space-y-3">
               <label class="block text-sm font-semibold text-gray-200">
-                3. Mavjud davlat imtiyozi:
+                3. Qo'shimcha davlat imtiyozi:
               </label>
               
               <div class="space-y-2">
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/15 cursor-pointer transition-all">
-                  <input type="checkbox" id="privilegeIelts" onchange="handlePrivilegeToggle(this)" class="w-4 h-4 rounded bg-brand-card text-brand-indigo focus:ring-brand-indigo border-white/20">
-                  <div class="text-xs">
-                    <span class="font-bold text-white block">C1 / B2 Xalqaro Til Sertifikati</span>
-                    <span class="text-gray-400">Chet tili blokidan maksimal ball avtomatik taqdim etiladi</span>
-                  </div>
-                </label>
-
                 <label class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/15 cursor-pointer transition-all">
                   <input type="checkbox" id="privilegeArmy" onchange="handlePrivilegeToggle(this)" class="w-4 h-4 rounded bg-brand-card text-brand-indigo border-white/20">
                   <div class="text-xs">
@@ -430,7 +422,7 @@
               <div class="flex items-center gap-2 self-start sm:self-auto">
                 <span id="progMatchingBadge" class="text-xs font-mono font-bold text-brand-emerald bg-brand-emerald/15 px-2.5 py-1 rounded-lg border border-brand-emerald/20 flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
-                  <span id="progUnivCount">0</span> ta OTM
+                  <span id="progUnivCount">30</span> ta OTM
                 </span>
                 <span class="text-[11px] font-mono text-gray-400 bg-white/5 px-2 py-1 rounded-lg border border-white/5">
                   2025/2026 bazasi
@@ -495,7 +487,7 @@
             <div id="predictionResultsList" class="space-y-3.5 max-h-[620px] overflow-y-auto pr-1.5"></div>
 
             <div class="flex items-center justify-between pt-2 border-t border-white/5 text-xs text-gray-400">
-              <span id="progActiveCountText">Ko'rsatilmoqda: 0 ta OTM</span>
+              <span id="progActiveCountText">Ko'rsatilmoqda: 30 ta OTM</span>
               <a href="universities.html" class="font-semibold text-brand-indigoLight hover:text-white inline-flex items-center gap-1 transition-colors">
                 <span>To'liq OTMlar katalogiga o'tish</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
@@ -520,12 +512,14 @@
         <span class="font-bold text-white text-sm">StudentCompass UZ</span>
         <span>— Qabul 2026 Axborot Tahliliy Platformasi</span>
       </div>
-      <div class="flex items-center gap-6">
+      <div class="flex flex-wrap items-center gap-6">
         <a href="index.html" class="hover:text-white">Asosiy</a>
         <a href="prognosis.html" class="text-white font-semibold">Ball Prognozi</a>
         <a href="universities.html" class="hover:text-white">OTMlar Bazasi</a>
         <a href="privileges.html" class="hover:text-white">Imtiyozlar</a>
         <a href="roadmap.html" class="hover:text-white">Qabul 2026</a>
+        <a href="#" onclick="openPrivacyModal(); return false;" class="hover:text-white">Maxfiylik</a>
+        <a href="#" onclick="openTermsModal(); return false;" class="hover:text-white">Foydalanish shartlari</a>
       </div>
       <div>© 2026 Barcha huquqlar himoyalangan.</div>
     </div>
@@ -1173,6 +1167,7 @@
   </div>
 
   <!-- ==================== MODULAR SCRIPTS ==================== -->
+  <script src="js/universities.js"></script>
   <script src="js/data.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/catalog.js"></script>

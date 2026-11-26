@@ -198,25 +198,19 @@
             </a>
           </div>
 
-          <!-- Proof Metrics -->
+          <!-- Real Value Indicators -->
           <div class="pt-8 grid grid-cols-3 gap-4 border-t border-white/10 text-center lg:text-left max-w-lg mx-auto lg:mx-0">
             <div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white">160+</div>
-              <div data-i18n="metric_univs" class="text-xs text-gray-400 mt-0.5">Universitetlar</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white">189.0</div>
+              <div class="text-xs text-gray-400 mt-0.5">DTM rasmiy shkalasi</div>
             </div>
             <div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-emerald">98.4%</div>
-              <div data-i18n="metric_accuracy" class="text-xs text-gray-400 mt-0.5">Prognoz aniqligi</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-emerald">2025/26</div>
+              <div class="text-xs text-gray-400 mt-0.5">Rasmiy ballar tahlili</div>
             </div>
-            <div class="relative group">
-              <div class="flex items-center justify-center lg:justify-start gap-1.5">
-                <span id="userCountDisplay" class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-indigoLight transition-all duration-300">45,180</span>
-                <span id="userCountPlusBadge" class="hidden text-[11px] font-mono font-bold text-brand-emerald bg-brand-emerald/20 px-1.5 py-0.5 rounded-md border border-brand-emerald/40 animate-pulse">+1 Yangi</span>
-              </div>
-              <div class="flex items-center justify-center lg:justify-start gap-1.5 text-xs text-gray-400 mt-0.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
-                <span data-i18n="metric_users">Foydalanuvchilar (Jonli)</span>
-              </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-indigoLight">5 ta OTM</div>
+              <div class="text-xs text-gray-400 mt-0.5">Tanlov strategiyasi</div>
             </div>
           </div>
         </div>
@@ -576,7 +570,6 @@
                       <option value="milliy_a">Milliy sertifikat (A+, A) — 100% Maksimal ball (63 ball)</option>
                       <option value="milliy_b">Milliy sertifikat (B+, B) — 85% Proporsional ball (53.6 ball)</option>
                       <option value="milliy_c">Milliy sertifikat (C+, C) — 70% Proporsional ball (44.1 ball)</option>
-                      <option value="ielts_max">IELTS 5.5 - 9.0 / CEFR B2+ (100% — 63 ball)</option>
                     </select>
                   </div>
 
@@ -643,7 +636,7 @@
                 <div class="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-brand-indigo/15 to-brand-emerald/15 border border-amber-500/30 flex items-center justify-between gap-2">
                   <div>
                     <span class="text-[10px] text-gray-400 block font-medium uppercase tracking-wider">Hisoblangan Jami DTM bali:</span>
-                    <span id="calcTotalScoreSummary" class="text-xl sm:text-2xl font-mono font-extrabold text-white">154.5 ball</span>
+                    <span id="calcTotalScoreSummary" class="text-xl sm:text-2xl font-mono font-extrabold text-white">145.5 ball</span>
                   </div>
                   <button type="button" onclick="saveCalculatedScoreToProfile()" class="px-3 py-1.5 rounded-lg bg-brand-indigo hover:bg-indigo-600 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5 cursor-pointer flex-shrink-0 active:scale-95" title="Ushbu ballni shaxsiy profilingizga saqlaydi">
                     <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
@@ -658,18 +651,10 @@
             <!-- Privileges & Extra Points Toggle -->
             <div class="space-y-3">
               <label data-i18n="prog_step3_label" class="block text-sm font-semibold text-gray-200">
-                3. Mavjud imtiyoz yoki sertifikat:
+                3. Qo'shimcha davlat imtiyozi:
               </label>
               
               <div class="space-y-2">
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/15 cursor-pointer transition-all">
-                  <input type="checkbox" id="privilegeIelts" onchange="handlePrivilegeToggle(this)" class="w-4 h-4 rounded bg-brand-card text-brand-indigo focus:ring-brand-indigo border-white/20">
-                  <div class="text-xs">
-                    <span data-i18n="prog_priv_ielts_title" class="font-bold text-white block">C1 / B2 Xalqaro Til Sertifikati</span>
-                    <span data-i18n="prog_priv_ielts_desc" class="text-gray-400">Chet tili blokidan maksimal 51.0 ball avtomatik beriladi</span>
-                  </div>
-                </label>
-
                 <label class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/15 cursor-pointer transition-all">
                   <input type="checkbox" id="privilegeArmy" onchange="handlePrivilegeToggle(this)" class="w-4 h-4 rounded bg-brand-card text-brand-indigo border-white/20">
                   <div class="text-xs">
@@ -1589,11 +1574,10 @@
         <div class="flex items-center gap-4">
           <span class="inline-flex items-center gap-1.5 text-gray-400">
             <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
-            Tizim holati: Barqaror (v2.4)
+            Tizim holati: Barqaror (2026)
           </span>
-          <a href="#" class="hover:underline">Maxfiylik siyosati</a>
-          <a href="#" class="hover:underline">Foydalanish shartlari</a>
-          <a href="admin.html" class="hover:text-brand-indigoLight text-gray-400 transition-colors flex items-center gap-1"><i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin</a>
+          <a href="#" onclick="openPrivacyModal(); return false;" class="hover:underline">Maxfiylik siyosati</a>
+          <a href="#" onclick="openTermsModal(); return false;" class="hover:underline">Foydalanish shartlari</a>
         </div>
       </div>
 
@@ -1833,6 +1817,7 @@
   </div>
 
   <!-- ==================== MODULAR SCRIPTS ==================== -->
+  <script src="js/universities.js"></script>
   <script src="js/data.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/catalog.js"></script>
