@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudentCompass — Boshqaruv & Admin Paneli</title>
+  <meta name="description"
+    content="StudentCompass ma'lumotlar bazasi, universitetlar, fakultetlar va qabul ballarini boshqarish paneli.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#0B0F19', 1
+              slate: '#111827',
+              card: '#161F30',
+              border: '#1F293D',
+              indigo: '#6366F1',
+              indigoLight: '#818CF8',
+              emerald: '#10B981',
+              cyan: '#06B6D4',
+              amber: '#F59E0B',
+              rose: '#F43F5E'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-brand-dark min-h-screen text-gray-100 selection:bg-brand-indigo selection:text-white antialiased">
+
+  <!-- Background decorative light grids -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-mesh-radial"></div>
+  <div class="fixed inset-0 pointer-events-none z-0 opacity-15"
+    style="background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 32px 32px;">
+  </div>
+
+  <!-- ==================== AUTH GATEWAY / LOGIN SCREEN ==================== -->
+  <div id="adminAuthGate"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/95 backdrop-blur-xl">
+    <div
+      class="glass-card max-w-md w-full rounded-3xl p-8 border border-white/10 shadow-2xl relative overflow-hidden text-center">
+      <div class="absolute -top-24 -left-24 w-48 h-48 bg-brand-indigo/30 rounded-full blur-3xl pointer-events-none">
+      </div>
+      <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-brand-cyan/20 rounded-full blur-3xl pointer-events-none">
+      </div>
+
+      <div
+        class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-indigo to-brand-cyan flex items-center justify-center mx-auto mb-5 shadow-lg shadow-indigo-600/30">
+        <i data-lucide="shield-lock" class="w-8 h-8 text-white"></i>
+      </div>
+
+      <h1 class="text-2xl font-extrabold text-white tracking-tight">Admin Gateway</h1>
+      <p class="text-xs text-gray-400 mt-2 mb-6">StudentCompass boshqaruv tizimiga kirish uchun xavfsizlik parolini
+        kiriting</p>
+
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-left text-xs font-semibold text-gray-300 mb-1.5">Boshqaruv paroli:</label>
+          <div class="relative">
+            <input type="password" id="adminPasswordInput" placeholder="Parolni kiriting..." required
+              class="w-full bg-brand-card text-white text-sm px-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo font-mono transition-all">
+            <button type="button" onclick="togglePasswordVisibility()"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+              <i data-lucide="eye" id="pwdEyeIcon" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="loginErrorMsg"
+            class="hidden text-xs text-brand-rose font-medium text-left mt-2 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Parol noto'g'ri! Qayta urinib ko'ring.
+          </p>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-indigo to-indigo-600 hover:from-indigo-500 hover:to-brand-indigo font-bold text-sm text-white shadow-lg shadow-indigo-600/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Tizimga kirish
+        </button>
+
+        <div class="pt-4 border-t border-white/5 flex items-center justify-center text-xs text-gray-400">
+          <a href="index.html" class="hover:text-white flex items-center gap-1 transition-colors">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Asosiy saytga qaytish
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN ADMIN APPLICATION ==================== -->
+  <div id="adminMainApp" class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- Top Header -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-white/10 bg-brand-dark/80 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+
+          <!-- Logo & Title -->
+          <div class="flex items-center gap-3">
+            <a href="admin.html" class="flex items-center gap-2.5">
+              <div
+                class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-indigo to-brand-cyan flex items-center justify-center shadow-lg shadow-indigo-600/30">
+                <i data-lucide="compass" class="text-white w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-lg font-black text-white">Student<span
+                      class="text-transparent bg-clip-text bg-gradient-to-r from-brand-indigoLight to-brand-emerald">Compass</span></span>
+                  <span
+                    class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-rose/20 text-brand-rose border border-brand-rose/30 font-bold uppercase tracking-wider">Admin
+                    Panel</span>
+                </div>
+                <span class="text-[11px] text-gray-400 font-medium">OTM va Qabul Ballari Boshqaruvi</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Quick Navigation Actions -->
+          <div class="flex items-center gap-2.5">
+            <a href="index.html" target="_blank"
+              class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 text-xs font-semibold text-gray-300 hover:text-white transition-all">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-brand-cyan"></i>
+              <span>Saytni ochish</span>
+            </a>
+
+            <button onclick="switchTab('tab-sync')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-indigo/15 hover:bg-brand-indigo/25 border border-brand-indigo/30 text-xs font-semibold text-brand-indigoLight transition-all cursor-pointer">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+              <span class="hidden md:inline">Eksport (data.js)</span>
+              <span class="md:hidden">Eksport</span>
+            </button>
+
+            <button onclick="handleAdminLogout()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-rose/15 hover:bg-brand-rose/25 text-brand-rose border border-brand-rose/30 text-xs font-semibold transition-all cursor-pointer"
+              title="Chiqish">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Chiqish</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Admin Tab Navigation Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto py-2.5 border-t border-white/5 scrollbar-none">
+          <button onclick="switchTab('tab-overview')" id="navBtn-overview"
+            class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap bg-brand-indigo text-white shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tahlil & Statistika
+          </button>
+          <button onclick="switchTab('tab-univs')" id="navBtn-univs"
+            class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-gray-400 hover:text-white hover:bg-white/5">
+            <i data-lucide="building-2" class="w-4 h-4"></i> OTMlar Ro'yxati
+            <span id="badgeUnivCount"
+              class="px-1.5 py-0.2 rounded-full text-[10px] bg-brand-card border border-white/10 text-brand-indigoLight font-mono">0</span>
+          </button>
+          <button onclick="switchTab('tab-faculties')" id="navBtn-faculties"
+            class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-gray-400 hover:text-white hover:bg-white/5">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i> Fakultetlar & Ballar
+          </button>
+          <button onclick="switchTab('tab-announcement')" id="navBtn-announcement"
+            class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-gray-400 hover:text-white hover:bg-white/5">
+            <i data-lucide="megaphone" class="w-4 h-4"></i> Sayt E'loni
+            <span id="badgeAnnouncementStatus" class="w-2 h-2 rounded-full bg-gray-500"></span>
+          </button>
+          <button onclick="switchTab('tab-sync')" id="navBtn-sync"
+            class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 whitespace-nowrap text-gray-400 hover:text-white hover:bg-white/5">
+            <i data-lucide="database" class="w-4 h-4"></i> Zaxira & Eksport
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+      <!-- ==================== TAB 1: OVERVIEW & DASHBOARD ==================== -->
+      <section id="tab-overview" class="admin-tab-content space-y-8">
+
+        <!-- Welcome Hero Banner -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 relative overflow-hidden">
+          <div
+            class="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-indigo/15 rounded-full blur-3xl pointer-events-none">
+          </div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+            <div>
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-emerald/15 text-brand-emerald border border-brand-emerald/30 text-xs font-semibold mb-3">
+                <span class="w-2 h-2 rounded-full bg-brand-emerald animate-pulse"></span> Tizim faol va barqaror
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Qabul Ma'lumotlari Markazi</h2>
+              <p class="text-sm text-gray-400 mt-1 max-w-xl">
+                Barcha OTMlar, o'tish ballari, kvotalar va narxlarni boshqaring. O'zgarishlar darhol brauzerda aks etadi
+                va yangi <code class="text-brand-indigoLight font-mono">data.js</code> faylini 1 ta bosishda yuklab
+                olishingiz mumkin.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="openAddUnivModal()"
+                class="px-5 py-3 rounded-xl bg-brand-indigo hover:bg-indigo-600 font-bold text-xs text-white glow-indigo transition-all flex items-center gap-2 shadow-lg shadow-indigo-600/30 cursor-pointer">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Yangi OTM Qo'shish
+              </button>
+              <button onclick="switchTab('tab-sync')"
+                class="px-4 py-3 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 font-semibold text-xs text-gray-300 hover:text-white transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="archive" class="w-4 h-4 text-brand-cyan"></i> Zaxira Olish
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10 hover:border-brand-indigo/40 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jami OTMlar</span>
+              <div
+                class="w-9 h-9 rounded-xl bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span id="kpiTotalUnivs" class="text-3xl font-black text-white font-mono">0</span>
+              <span class="text-xs text-gray-400">ta muassasa</span>
+            </div>
+            <div class="mt-2 text-[11px] text-gray-400 flex items-center gap-2">
+              <span class="text-brand-indigoLight font-semibold" id="kpiGovUnivs">0 davlat</span> •
+              <span class="text-brand-cyan font-semibold" id="kpiPrivateUnivs">0 xususiy</span> •
+              <span class="text-brand-emerald font-semibold" id="kpiIntlUnivs">0 xalqaro</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10 hover:border-brand-emerald/40 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jami Yo'nalishlar</span>
+              <div class="w-9 h-9 rounded-xl bg-brand-emerald/20 text-brand-emerald flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span id="kpiTotalFaculties" class="text-3xl font-black text-white font-mono">0</span>
+              <span class="text-xs text-gray-400">ta yo'nalish</span>
+            </div>
+            <div class="mt-2 text-[11px] text-gray-400">
+              Barcha mutaxassisliklar va fakultetlar
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10 hover:border-brand-amber/40 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Maksimal Grant Bali</span>
+              <div class="w-9 h-9 rounded-xl bg-brand-amber/20 text-brand-amber flex items-center justify-center">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span id="kpiMaxGrantScore" class="text-3xl font-black text-brand-amber font-mono">0.0</span>
+              <span class="text-xs text-gray-400">ball (189 dan)</span>
+            </div>
+            <div class="mt-2 text-[11px] text-gray-400">
+              Min. kontrakt bali: <span id="kpiMinContractScore" class="font-mono text-white font-semibold">0.0</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-white/10 hover:border-brand-cyan/40 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">O'rtacha Kontrakt</span>
+              <div class="w-9 h-9 rounded-xl bg-brand-cyan/20 text-brand-cyan flex items-center justify-center">
+                <i data-lucide="credit-card" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span id="kpiAvgContract" class="text-2xl font-black text-white font-mono">0</span>
+              <span class="text-xs text-gray-400">so'm/yil</span>
+            </div>
+            <div class="mt-2 text-[11px] text-gray-400">
+              Bakalavriat kunduzgi ta'lim shakli
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Regional Distribution and Top Rankings -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Regional Breakdown -->
+          <div class="lg:col-span-2 glass-card rounded-3xl p-6 border border-white/10">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h3 class="font-bold text-white text-base">Hududlar Bo'yicha OTMlar Taqsimoti</h3>
+                <p class="text-xs text-gray-400">O'zbekistonning 14 ta ma'muriy hududi qamrovi</p>
+              </div>
+              <span
+                class="text-xs font-mono text-brand-indigoLight bg-brand-indigo/15 px-2.5 py-1 rounded-lg border border-brand-indigo/30">14
+                Hudud</span>
+            </div>
+            <div id="regionsBarList" class="space-y-3">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+
+          <!-- Quick Top Lists -->
+          <div class="space-y-6">
+            <!-- Highest Competition OTMs -->
+            <div class="glass-card rounded-3xl p-6 border border-white/10">
+              <h3 class="font-bold text-white text-base flex items-center gap-2 mb-4">
+                <i data-lucide="trending-up" class="w-4 h-4 text-brand-emerald"></i> Eng Yuqori Grant Balli OTMlar
+              </h3>
+              <div id="topGrantUnivsList" class="space-y-2.5">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Quick Info Card -->
+            <div
+              class="glass-card rounded-3xl p-6 border border-white/10 bg-gradient-to-br from-brand-card to-brand-slate">
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4 text-brand-cyan"></i> Eslatma va Ko'rsatma
+              </h4>
+              <p class="text-xs text-gray-400 leading-relaxed">
+                Bu yerdagi har qanday o'zgarishlar zudlik bilan mahalliy xotirada (LocalStorage) saqlanadi va
+                saytingizda aks etadi. Netlify-dagi barcha mehmonlarga doimiy ko'rinishi uchun <span
+                  class="text-brand-indigoLight font-semibold">«Zaxira & Eksport»</span> bo'limidan <code
+                  class="text-white">data.js</code> faylini yuklab olib, loyihangizdagi <code
+                  class="text-white">js/data.js</code> o'rniga qo'yishingiz kifoya!
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: UNIVERSITIES MANAGEMENT (CRUD) ==================== -->
+      <section id="tab-univs" class="admin-tab-content hidden space-y-6">
+
+        <!-- Search and Action Bar -->
+        <div
+          class="glass-card rounded-2xl p-4 sm:p-5 border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+          <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <!-- Search -->
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+              <input type="text" id="adminUnivSearch" oninput="renderAdminUnivTable()"
+                placeholder="OTM nomi yoki kodi bo'yicha qidirish..."
+                class="w-full bg-brand-dark/70 text-white text-xs pl-10 pr-4 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo transition-all">
+            </div>
+
+            <!-- Region Filter -->
+            <select id="adminRegionFilter" onchange="renderAdminUnivTable()"
+              class="bg-brand-dark/70 text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+              <option value="all">Barcha Hududlar</option>
+              <option value="Toshkent shahri">Toshkent shahri</option>
+              <option value="Toshkent viloyati">Toshkent viloyati</option>
+              <option value="Samarqand">Samarqand viloyati</option>
+              <option value="Farg'ona">Farg'ona viloyati</option>
+              <option value="Andijon">Andijon viloyati</option>
+              <option value="Namangan">Namangan viloyati</option>
+              <option value="Buxoro">Buxoro viloyati</option>
+              <option value="Navoiy">Navoiy viloyati</option>
+              <option value="Qashqadaryo">Qashqadaryo viloyati</option>
+              <option value="Surxondaryo">Surxondaryo viloyati</option>
+              <option value="Xorazm">Xorazm viloyati</option>
+              <option value="Jizzax">Jizzax viloyati</option>
+              <option value="Sirdaryo">Sirdaryo viloyati</option>
+              <option value="Qoraqalpog'iston">Qoraqalpog'iston Respublikasi</option>
+            </select>
+
+            <!-- Type Filter -->
+            <select id="adminTypeFilter" onchange="renderAdminUnivTable()"
+              class="bg-brand-dark/70 text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+              <option value="all">Barcha Turlar</option>
+              <option value="davlat">Davlat OTMlari</option>
+              <option value="xususiy">Xususiy OTMlar</option>
+              <option value="xalqaro">Xalqaro OTMlar</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openAddUnivModal()"
+              class="px-4 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 font-bold text-xs text-white glow-indigo transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+              <i data-lucide="plus" class="w-4 h-4"></i> OTM Qo'shish
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Universities Table / Grid -->
+        <div class="glass-card rounded-2xl border border-white/10 overflow-hidden shadow-xl">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-brand-card/90 border-b border-white/10 text-gray-400 font-bold uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="py-3.5 px-4">OTM Nomi va Kodi</th>
+                  <th class="py-3.5 px-4">Hudud & Turi</th>
+                  <th class="py-3.5 px-4 text-center">Fakultetlar</th>
+                  <th class="py-3.5 px-4 text-center">Min. Grant</th>
+                  <th class="py-3.5 px-4 text-center">Min. Kontrakt</th>
+                  <th class="py-3.5 px-4">O'rtacha Narx</th>
+                  <th class="py-3.5 px-4 text-right">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="adminUnivTableBody" class="divide-y divide-white/5">
+                <!-- Dynamically generated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="adminUnivEmptyState" class="hidden p-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-white/5 text-gray-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-sm font-bold text-white">Hech qanday OTM topilmadi</h4>
+            <p class="text-xs text-gray-400 mt-1">Qidiruv so'zini o'zgartiring yoki filtrlarni tozalang</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 3: FACULTIES & CUTOFF SCORES ==================== -->
+      <section id="tab-faculties" class="admin-tab-content hidden space-y-6">
+
+        <div
+          class="glass-card rounded-2xl p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">Universitetni tanlang:</label>
+            <select id="facultyUnivSelector" onchange="renderAdminFacultyList()"
+              class="bg-brand-dark/80 text-white text-sm font-bold px-4 py-2.5 rounded-xl border border-white/15 focus:outline-none focus:border-brand-indigo cursor-pointer min-w-[280px]">
+              <!-- Dynamically populated options -->
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openAddFacultyModal()"
+              class="px-4 py-2.5 rounded-xl bg-brand-emerald hover:bg-emerald-600 font-bold text-xs text-white glow-emerald transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Yangi Yo'nalish Qo'shish
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Univ Header Card -->
+        <div id="selectedUnivSummaryCard" class="glass-card rounded-2xl p-5 border border-white/10 hidden">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Faculties List Table -->
+        <div class="glass-card rounded-2xl border border-white/10 overflow-hidden shadow-xl">
+          <div class="p-4 border-b border-white/10 flex items-center justify-between">
+            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="list-ordered" class="w-4 h-4 text-brand-indigoLight"></i> Fakultetlar va O'tish Ballari
+              Jadvali
+            </h3>
+            <span id="facultiesCountBadge"
+              class="text-xs font-mono px-2 py-0.5 rounded bg-brand-indigo/20 text-brand-indigoLight">0 ta
+              yo'nalish</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-brand-card/90 border-b border-white/10 text-gray-400 font-bold uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="py-3 px-4">#</th>
+                  <th class="py-3 px-4">Yo'nalish / Mutaxassislik nomi</th>
+                  <th class="py-3 px-4 text-center">Grant Bali</th>
+                  <th class="py-3 px-4 text-center">Kontrakt Bali</th>
+                  <th class="py-3 px-4 text-center">Grant Kvota</th>
+                  <th class="py-3 px-4 text-center">Kontrakt Kvota</th>
+                  <th class="py-3 px-4 text-right">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="adminFacultyTableBody" class="divide-y divide-white/5">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 4: SITE ANNOUNCEMENT BANNER ==================== -->
+      <section id="tab-announcement" class="admin-tab-content hidden space-y-6">
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 max-w-3xl mx-auto space-y-6">
+          <div class="flex items-start justify-between">
+            <div>
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-indigo/15 text-brand-indigoLight border border-brand-indigo/30 text-xs font-semibold mb-2">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> Sayt Bosh E'loni (Banner)
+              </div>
+              <h3 class="text-xl font-bold text-white">Bosh Sahifa Yuqori Qismiga E'lon Chiqarish</h3>
+              <p class="text-xs text-gray-400 mt-1">
+                Saytga kirgan barcha foydalanuvchilar ekranining eng yuqorisida ko'rinadigan muhim xabar, qabul
+                yangiligi yoki ogohlantirish bannerini sozlang.
+              </p>
+            </div>
+
+            <!-- Active Toggle -->
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="announcementEnabled" class="sr-only peer"
+                onchange="toggleAnnouncementPreview()">
+              <div
+                class="w-11 h-6 bg-brand-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:width-5 after:transition-all peer-checked:bg-brand-indigo">
+              </div>
+            </label>
+          </div>
+
+          <!-- Banner Preview -->
+          <div class="p-4 rounded-2xl border border-white/10 bg-brand-dark/60">
+            <span class="text-[10px] font-mono text-gray-400 uppercase tracking-wider block mb-2">Jonli Ko'rinish
+              (Preview):</span>
+            <div id="announcementPreviewBar"
+              class="p-3 rounded-xl flex items-center justify-between text-xs font-semibold transition-all bg-brand-indigo/20 text-brand-indigoLight border border-brand-indigo/30">
+              <div class="flex items-center gap-2">
+                <i data-lucide="bell" id="previewBannerIcon" class="w-4 h-4 flex-shrink-0"></i>
+                <span id="previewBannerText">📢 2026-yil DTM test sinovlari bo'yicha yangi o'tish ballari va kvotalar
+                  yangilandi!</span>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10">Batafsil →</span>
+            </div>
+          </div>
+
+          <form onsubmit="handleSaveAnnouncement(event)" class="space-y-4">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Banner Uslubi / Turi:</label>
+                <select id="announcementType" onchange="toggleAnnouncementPreview()"
+                  class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+                  <option value="indigo">Moviy (Standart Yangilik)</option>
+                  <option value="emerald">Yashil (Muvaffaqiyat / Yangi Qabul)</option>
+                  <option value="amber">Sariq (Ogohlantirish / Tez Kunda)</option>
+                  <option value="rose">Qizil (Muhim / Shoshilinch)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tugma / Havola manzili
+                  (ixtiyoriy):</label>
+                <input type="text" id="announcementLink" placeholder="prognosis.html yoki tashqi havola"
+                  class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">E'lon Matni:</label>
+              <textarea id="announcementText" rows="3" required oninput="toggleAnnouncementPreview()"
+                placeholder="E'lon matnini yozing..."
+                class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo resize-none"></textarea>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-3">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 font-bold text-xs text-white glow-indigo transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-indigo-600/30">
+                <i data-lucide="check" class="w-4 h-4"></i> E'lonni Saqlash & Faollashtirish
+              </button>
+            </div>
+          </form>
+
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 5: BACKUP, EXPORT & SYNC ==================== -->
+      <section id="tab-sync" class="admin-tab-content hidden space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Netlify Production Export Box -->
+          <div
+            class="glass-card rounded-3xl p-6 sm:p-8 border border-brand-indigo/30 relative overflow-hidden space-y-4">
+            <div
+              class="w-12 h-12 rounded-2xl bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center">
+              <i data-lucide="cloud-lightning" class="w-6 h-6"></i>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-bold text-white">Netlify / Server uchun «data.js» Eksport Qilish</h3>
+              <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                Kiritgan barcha yangi OTMlaringiz, o'tish ballari va narxlaringiz bilan to'ldirilgan haqiqiy <code
+                  class="text-brand-indigoLight font-mono">js/data.js</code> faylini yarating. Uni yuklab olib,
+                loyihangiz papkasidagi eski <code class="text-white">js/data.js</code> o'rniga tashlasangiz, butun
+                internetdagi saytingiz ham doimiy yangilanadi!
+              </p>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button onclick="downloadDataJsFile()"
+                class="px-5 py-3 rounded-xl bg-brand-indigo hover:bg-indigo-600 font-bold text-xs text-white glow-indigo transition-all flex items-center gap-2 shadow-lg shadow-indigo-600/30 cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i> «data.js» Faylini Yuklab Olish
+              </button>
+              <button onclick="copyDataJsCode()"
+                class="px-4 py-3 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 font-semibold text-xs text-gray-300 hover:text-white transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4 text-brand-cyan"></i> Kodni Nusxalash
+              </button>
+            </div>
+
+            <div
+              class="p-3.5 rounded-xl bg-brand-dark/70 border border-white/5 text-[11px] text-gray-400 font-mono space-y-1">
+              <div class="text-brand-indigoLight font-bold">Qadamlar:</div>
+              <div>1. Faylni yuklab oling (<code class="text-white">data.js</code>).</div>
+              <div>2. Loyihangizning <code class="text-white">StudentCompas/js/</code> papkasiga almashtiring.</div>
+              <div>3. Netlify-ga papkani qayta tashlang. Barchasi tayyor!</div>
+            </div>
+          </div>
+
+          <!-- JSON Backup & Restore -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-brand-cyan/20 text-brand-cyan flex items-center justify-center">
+              <i data-lucide="hard-drive" class="w-6 h-6"></i>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-bold text-white">JSON Zaxira Nusxa (Backup & Restore)</h3>
+              <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                Barcha OTMlar bazasini JSON formatida kompyuteringizga saqlab qo'ying yoki avvalgi saqlangan zaxira
+                faylni bir lahzada qayta yuklang.
+              </p>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button onclick="downloadJsonBackup()"
+                class="px-4 py-3 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 font-semibold text-xs text-white transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="save" class="w-4 h-4 text-brand-emerald"></i> JSON Zaxira Olish
+              </button>
+
+              <label
+                class="px-4 py-3 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 font-semibold text-xs text-gray-300 hover:text-white transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4 text-brand-amber"></i> JSON-dan Tiklash
+                <input type="file" id="jsonFileInput" accept=".json" onchange="handleImportJson(event)" class="hidden">
+              </label>
+            </div>
+
+            <!-- Factory Reset Card -->
+            <div class="pt-4 border-t border-white/10">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-xs font-bold text-brand-rose">Standart Holatga Qaytarish (Reset)</h4>
+                  <p class="text-[11px] text-gray-400">Barcha o'zgartirishlarni bekor qilib, dastlabki bazani tiklaydi.
+                  </p>
+                </div>
+                <button onclick="handleFactoryReset()"
+                  class="px-3.5 py-2 rounded-xl bg-brand-rose/15 hover:bg-brand-rose/25 text-brand-rose border border-brand-rose/30 text-xs font-bold transition-all cursor-pointer">
+                  Asliga qaytarish
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Admin Security Settings -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 lg:col-span-2 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="key" class="w-4 h-4 text-brand-amber"></i> Admin Parolini O'zgartirish
+            </h3>
+            <p class="text-xs text-gray-400">
+              Ushbu brauzerdagi admin panelga kirish parolini yangilang.
+            </p>
+
+            <form onsubmit="handleChangeAdminPassword(event)" class="max-w-md space-y-3">
+              <div class="flex gap-2">
+                <input type="password" id="newAdminPasswordInput" required
+                  placeholder="Yangi parol (kamida 4 ta belgi)..."
+                  class="flex-1 bg-brand-dark/70 text-white text-xs px-4 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+                <button type="submit"
+                  class="px-4 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-white text-xs font-bold transition-all cursor-pointer">
+                  Yangilash
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-brand-dark/90 py-6 text-xs text-gray-500 text-center relative z-10">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>© 2026 StudentCompass Admin Panel. Maxfiy xizmat interfeysi.</span>
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="hover:text-white transition-colors">Bosh sahifaga o'tish</a>
+          <span>•</span>
+          <span class="text-brand-emerald flex items-center gap-1"><span
+              class="w-2 h-2 rounded-full bg-brand-emerald"></span> Mahalliy Xotira: Bog'langan</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT UNIVERSITY ==================== -->
+  <div id="univModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeUnivModal()" class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+    <div
+      class="relative glass-card max-w-2xl w-full rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl z-10 max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4 flex-shrink-0">
+        <div>
+          <h3 id="univModalTitle" class="text-lg font-bold text-white">Yangi OTM Qo'shish</h3>
+          <p class="text-xs text-gray-400">Universitet ma'lumotlari va parametrlarini kiriting</p>
+        </div>
+        <button onclick="closeUnivModal()"
+          class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Form Body (Scrollable) -->
+      <form id="univForm" onsubmit="handleSaveUniv(event)" class="space-y-4 overflow-y-auto pr-1 flex-1">
+        <input type="hidden" id="formUnivEditId" value="">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-gray-300 mb-1">OTM To'liq Nomi: *</label>
+            <input type="text" id="formUnivName" required placeholder="Masalan: O'zbekiston Milliy Universiteti"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Qisqa Nomi: *</label>
+            <input type="text" id="formUnivShortName" required placeholder="O'zMU"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">OTM Kodi (DTM):</label>
+            <input type="text" id="formUnivCode" placeholder="301"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Hududi: *</label>
+            <select id="formUnivRegion" required
+              class="w-full bg-brand-card text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+              <option value="Toshkent shahri">Toshkent shahri</option>
+              <option value="Toshkent viloyati">Toshkent viloyati</option>
+              <option value="Samarqand">Samarqand viloyati</option>
+              <option value="Farg'ona">Farg'ona viloyati</option>
+              <option value="Andijon">Andijon viloyati</option>
+              <option value="Namangan">Namangan viloyati</option>
+              <option value="Buxoro">Buxoro viloyati</option>
+              <option value="Navoiy">Navoiy viloyati</option>
+              <option value="Qashqadaryo">Qashqadaryo viloyati</option>
+              <option value="Surxondaryo">Surxondaryo viloyati</option>
+              <option value="Xorazm">Xorazm viloyati</option>
+              <option value="Jizzax">Jizzax viloyati</option>
+              <option value="Sirdaryo">Sirdaryo viloyati</option>
+              <option value="Qoraqalpog'iston">Qoraqalpog'iston</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Turi: *</label>
+            <select id="formUnivType" required
+              class="w-full bg-brand-card text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+              <option value="davlat">Davlat OTMi</option>
+              <option value="xususiy">Xususiy OTM</option>
+              <option value="xalqaro">Xalqaro OTM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Minimal Grant Bali:</label>
+            <input type="number" id="formUnivMinGrant" min="0" max="189" step="0.1" placeholder="150.0"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Minimal Kontrakt Bali:</label>
+            <input type="number" id="formUnivMinContract" min="0" max="189" step="0.1" placeholder="110.0"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">O'rtacha Kontrakt Narxi:</label>
+            <input type="text" id="formUnivAvgCost" placeholder="14,000,000"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Milliy/Xalqaro Reyting:</label>
+            <input type="text" id="formUnivRating" placeholder="4.8"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Yo'nalishlar Soni (Directions):</label>
+            <input type="number" id="formUnivDirectionsCount" placeholder="45"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+        </div>
+
+        <!-- Subjects tags -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Mavjud Fan Majmualari (Prognoz uchun):</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-gray-300">
+            <label
+              class="flex items-center gap-1.5 p-2 rounded-lg bg-brand-dark/50 border border-white/5 cursor-pointer">
+              <input type="checkbox" name="subjectCheck" value="math_physics" class="rounded text-brand-indigo">
+              <span>Matematika & Fizika</span>
+            </label>
+            <label
+              class="flex items-center gap-1.5 p-2 rounded-lg bg-brand-dark/50 border border-white/5 cursor-pointer">
+              <input type="checkbox" name="subjectCheck" value="bio_chem" class="rounded text-brand-indigo">
+              <span>Biologiya & Kimyo</span>
+            </label>
+            <label
+              class="flex items-center gap-1.5 p-2 rounded-lg bg-brand-dark/50 border border-white/5 cursor-pointer">
+              <input type="checkbox" name="subjectCheck" value="lang_foreign" class="rounded text-brand-indigo">
+              <span>Ona tili & Chet tili</span>
+            </label>
+            <label
+              class="flex items-center gap-1.5 p-2 rounded-lg bg-brand-dark/50 border border-white/5 cursor-pointer">
+              <input type="checkbox" name="subjectCheck" value="history_law" class="rounded text-brand-indigo">
+              <span>Tarix & Huquq</span>
+            </label>
+            <label
+              class="flex items-center gap-1.5 p-2 rounded-lg bg-brand-dark/50 border border-white/5 cursor-pointer">
+              <input type="checkbox" name="subjectCheck" value="math_foreign" class="rounded text-brand-indigo">
+              <span>Matematika & Chet tili</span>
+            </label>
+            <label
+              class="flex items-center gap-1.5 p-2 rounded-lg bg-brand-dark/50 border border-white/5 cursor-pointer">
+              <input type="checkbox" name="subjectCheck" value="math_geo" class="rounded text-brand-indigo">
+              <span>Matematika & Geografiya</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="pt-3 border-t border-white/10 flex items-center justify-end gap-3 flex-shrink-0">
+          <button type="button" onclick="closeUnivModal()"
+            class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-400 hover:text-white transition-all cursor-pointer">
+            Bekor qilish
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 font-bold text-xs text-white glow-indigo transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-indigo-600/30">
+            <i data-lucide="check" class="w-4 h-4"></i> Saqlash
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT FACULTY ==================== -->
+  <div id="facultyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeFacultyModal()" class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+    <div
+      class="relative glass-card max-w-lg w-full rounded-3xl p-6 border border-white/15 shadow-2xl z-10 flex flex-col">
+
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+        <div>
+          <h3 id="facultyModalTitle" class="text-base font-bold text-white">Yangi Fakultet / Yo'nalish</h3>
+          <p class="text-xs text-gray-400">O'tish ballari va qabul kvotalarini kiriting</p>
+        </div>
+        <button onclick="closeFacultyModal()"
+          class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="facultyForm" onsubmit="handleSaveFaculty(event)" class="space-y-3.5">
+        <input type="hidden" id="formFacultyIndex" value="-1">
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Yo'nalish Nomi: *</label>
+          <input type="text" id="formFacultyName" required placeholder="Masalan: Dasturiy injiniring"
+            class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Grant Bali: *</label>
+            <input type="number" id="formFacultyGrant" min="0" max="189" step="0.1" required placeholder="172.5"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Kontrakt Bali: *</label>
+            <input type="number" id="formFacultyContract" min="0" max="189" step="0.1" required placeholder="138.0"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Grant Kvotasi:</label>
+            <input type="number" id="formFacultyQuotaGrant" min="0" placeholder="25"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Kontrakt Kvotasi:</label>
+            <input type="number" id="formFacultyQuotaContract" min="0" placeholder="75"
+              class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo font-mono">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-white/10 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeFacultyModal()"
+            class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-400 hover:text-white transition-all cursor-pointer">
+            Bekor qilish
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-brand-emerald hover:bg-emerald-600 font-bold text-xs text-white glow-emerald transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-emerald-600/30">
+            <i data-lucide="check" class="w-4 h-4"></i> Saqlash
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="adminToastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+
+</html>

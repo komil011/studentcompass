@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>StudentCompass — Texnik Vazifa (TZ)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.6;
+      font-size: 13px;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .header-box {
+      border-bottom: 2px solid #3b82f6;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    .header-subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .header-meta {
+      text-align: right;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-size: 16px;
+      color: #1e3a8a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-top: 24px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 14px;
+      color: #0f172a;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 6px 0;
+      color: #334155;
+    }
+    ul, ol {
+      margin: 6px 0 12px 20px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+    .card-title {
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    code {
+      background: #f1f5f9;
+      color: #0f766e;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11.5px;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11px;
+      overflow-x: auto;
+      margin: 10px 0;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      page-break-inside: avoid;
+    }
+    .flow-step {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+    }
+    .flow-num {
+      width: 22px;
+      height: 22px;
+      background: #3b82f6;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .footer-note {
+      margin-top: 30px;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header-box">
+    <div>
+      <span class="badge">TEXNIK TOPSHIRIQ (TZ)</span>
+      <h1 class="header-title">StudentCompass Platformasi</h1>
+      <div class="header-subtitle">Abituriyentlar uchun OTM qabul va tahliliy navigatsiya tizimi</div>
+    </div>
+    <div class="header-meta">
+      <div><b>Versiya:</b> 2.0 (Full Functional)</div>
+      <div><b>Sana:</b> Noyabr 2026</div>
+      <div><b>Holati:</b> Tasdiqlangan / Ishga tushirilgan</div>
+    </div>
+  </div>
+
+  <!-- 1. Umumiy ma'lumotlar -->
+  <h2>1. Umumiy Ma'lumotlar va Loyihaning Maqsadi</h2>
+  <p><b>StudentCompass</b> — O'zbekiston Respublikasidagi oliy ta'lim muassasalariga (OTM) hujjat topshiruvchi abituriyentlar, ota-onalar va ta'lim markazlari uchun mo'ljallangan yagona raqamli kompasdir. Tizim abituriyentlarga o'zlarining to'plagan test ballari, imtiyozlari va maqsadli ta'lim yo'nalishlaridan kelib chiqib eng maqbul OTMlarni tanlash, grant/kontrakt ehtimolini hisoblash va ro'yxatdan o'tish imkoniyatini taqdim etadi.</p>
+
+  <div class="card">
+    <div class="card-title">🎯 Loyihaning Asosiy Vazifalari:</div>
+    <ul>
+      <li><b>Axborot shaffofligi:</b> O'zbekistondagi barcha davlat, nodavlat va xorijiy OTMlar (kirish ballari, kvotalari, kontrakt narxlari va fanlar majmuasi) haqida eng so'nggi ma'lumotlarni markazlashtirish.</li>
+      <li><b>Aqlli prognozlash (Prediction Engine):</b> DTM test ballari asosida 5 ta tanlangan OTMga kirish imkoniyatini matematik ehtimollik bilan baholash.</li>
+      <li><b>Imtiyozlar kalkulyatori:</b> Barcha turdagi davlat va xalqaro imtiyozlar (IELTS/CEFR, fan olimpiadalari, harbiy tavsiyanomalar, xotin-qizlar kvotasi) bo'yicha to'liq yo'l-yo'riq berish.</li>
+      <li><b>Tezkor autentifikatsiya:</b> Telegram Bot (<code>@studentcompass_bot</code>) orqali telefon raqamni bepul tasdiqlash, parol o'rnatish va saytga tezkor kirish.</li>
+      <li><b>Mustaqil boshqaruv:</b> Universitetlar va sayt e'lonlarini yangilab turuvchi qulay Admin paneli.</li>
+    </ul>
+  </div>
+
+  <!-- 2. Arxitektura -->
+  <h2>2. Tizim Arxitekturasi va Texnologik Stak</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">Qatlam</th>
+        <th style="width: 35%;">Texnologiyalar</th>
+        <th style="width: 40%;">Vazifasi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Frontend</b></td>
+        <td>HTML5, Tailwind CSS, Vanilla JavaScript (ES6+), Lucide Icons</td>
+        <td>Zamonaviy responsiv foydalanuvchi interfeysi, Dark Theme, ko'p tillilik (i18n).</td>
+      </tr>
+      <tr>
+        <td><b>Backend Server</b></td>
+        <td>Node.js (v24), Native HTTP server</td>
+        <td>Statik fayllarni uzatish, REST API (Login, Ro'yxatdan o'tish, Telegram sessiyalari).</td>
+      </tr>
+      <tr>
+        <td><b>Telegram Integratsiya</b></td>
+        <td>Telegram Bot API (Long Polling), bot.js</td>
+        <td><code>@studentcompass_bot</code>: raqam yuborish, parol o'rnatish, username va parolni tahrirlash.</td>
+      </tr>
+      <tr>
+        <td><b>Ma'lumotlar Qatlami</b></td>
+        <td>JSON (<code>users.json</code>, <code>data.js</code>), LocalStorage</td>
+        <td>Foydalanuvchilar va OTMlar bazasini ishonchli saqlash va kesh xotirasi.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 3. Sahifalar va Funksional Modullar -->
+  <h2>3. Sahifalar va Funksional Modullar</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">1. Bosh Sahifa (index.html)</div>
+      <p>Tezkor qidiruv, OTMlar umumiy ko'rinishi, jonli dinamik abituriyentlar hisoblagichi, 3 tilda ishlash tizimi (O'zbek, Rus, Ingliz) va favqulodda e'lonlar banneri.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">2. OTMlar Katalogi (universities.html)</div>
+      <p>14 ta hudud, muassasa turi (davlat/xususiy/xorijiy), fanlar majmuasi va kontrakt narxi bo'yicha ko'p bosqichli filtrlar hamda 5 talikka saqlash (Bookmarks).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">3. Prognozlash Tizimi (prognosis.html)</div>
+      <p>Abituriyentning DTM balli bo'yicha kirish imkoniyatini aniqlovchi ehtimollik algoritmi (Yuqori ehtimol 🟢, O'rtacha 🟡, Xavfli 🔴).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">4. Imtiyozlar Bazasi (privileges.html)</div>
+      <p>IELTS/CEFR til sertifikatlari konvertatsiyasi, harbiy tavsiyanomalar, fan olimpiadasi g'oliblari va xotin-qizlar uchun davlat kvotalari tahlili.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5. Yo'l Xaritasi (roadmap.html)</div>
+    <p>Yanvardan sentyabrgacha bo'lgan qabul jarayonlari, hujjat topshirish muddatlari, test sinovlari va apellyatsiya bo'yicha bosqichma-bosqich tayyorgarlik rejasi.</p>
+  </div>
+
+  <!-- 4. 14 ta Yo'nalishlar guruhi -->
+  <h2>4. Maqsadli Ta'lim Yo'nalishlari Tizimi</h2>
+  <p>Ro'yxatdan o'tish va profilni tahrirlash modallarida 14 ta asosiy guruhga ajratilgan to'liq yo'nalishlar klassifikatori integratsiya qilingan:</p>
+  <ul>
+    <li><b>💻 Axborot Texnologiyalari & IT:</b> Dasturiy injiniring, Sun'iy intellekt, Kiberxavfsizlik, Axborot tizimlari, Kompyuter ilmlari, Telekommunikatsiya.</li>
+    <li><b>🏥 Tibbiyot & Farmatsiya:</b> Davolash ishi, Pediatriya, Stomatologiya, Farmatsiya, Tibbiy profilaktika, Oliy hamshiralik.</li>
+    <li><b>📊 Iqtisodiyot, Moliya & Biznes:</b> Iqtisodiyot, Moliya va FinTech, Bank ishi, Buxgalteriya (ACCA), Menejment, Marketing, Ekonometrika.</li>
+    <li><b>⚖️ Yurisprudensiya & Huquq:</b> Davlat-huquqiy faoliyat, Sud va tergov, Biznes huquqi (Cyberlaw), Xalqaro huquq, Bojxona ishi.</li>
+    <li><b>📚 Pedagogika & Ta'lim:</b> Boshlang'ich va maktabgacha ta'lim, Pedagogika va psixologiya, Aniq va tabiiy fanlarni o'qitish metodikalari.</li>
+    <li><b>🌐 Filologiya & Tillar:</b> Ingliz, Nemis, Fransuz, Sharq tillari (Arab, Xitoy, Koreys), O'zbek filologiyasi, Tarjima nazariyasi.</li>
+    <li><b>⚙️ Muhandislik & Sanoat:</b> Mashinasozlik, Avtomobilsozlik, Energetika, Neft-gaz muhandisligi, Metallurgiya, Kimyoviy texnologiya.</li>
+    <li><b>🏛️ Arxitektura & Qurilish:</b> Bino arxitekturasi, Shaharsozlik, Fuqaro qurilishi, Interyer va grafik dizayn, Yo'l muhandisligi.</li>
+    <li><b>🌍 Xalqaro Munosabatlar, 🎨 San'at & Jurnalistika, 🌾 Qishloq Xo'jaligi, ✈️ Turizm & Logistika, ⚽ Sport, 🔬 Tabiiy Fanlar.</b></li>
+  </ul>
+
+  <!-- 5. Telegram Bot Integratsiyasi -->
+  <h2>5. Telegram Bot (@studentcompass_bot) Spetsifikatsiyasi</h2>
+  <div class="flow-step">
+    <div class="flow-num">1</div>
+    <div><b>Kontakt yuborish:</b> Abituriyent botga <code>/start</code> yuborganda <code>📱 Telefon raqamni yuborish</code> tugmasi chiqadi va Telegram tomonidan tasdiqlangan rasmiy raqam qabul qilinadi.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">2</div>
+    <div><b>Parol o'rnatish:</b> Bot saytga kirish uchun xavfsiz parol kiritishni so'raydi (kamida 4 ta belgi).</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">3</div>
+    <div><b>Tasdiqlash & Xush kelibsiz:</b> Foydalanuvchi <code>✅ Ro'yxatdan o'tishni tasdiqlayman</code> tugmasini bosganda, Telegramda <b>"✅ Tasdiqlandi, xush kelibsiz!"</b> alert xabari chiqadi va akkaunt <code>users.json</code> bazasiga yoziladi.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">4</div>
+    <div><b>Botda Parol va Username'ni tahrirlash:</b> Botdagi <code>✏️ Parolni o'zgartirish</code> va <code>✏️ Loginni o'zgartirish</code> tugmalari orqali abituriyent o'z ma'lumotlarini xohlagan vaqtda yangilashi mumkin.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">5</div>
+    <div><b>Saytga kirish:</b> Saytda login sifatida Telegram <code>@username</code> yoki <code>telefon raqam</code> hamda o'rnatilgan parol qabul qilinadi. Saytdagi <i>"Telegram orqali tezkor kirish"</i> tugmasi esa bir bosishda parolsiz avtomatik avtorizatsiya qiladi.</div>
+  </div>
+
+  <!-- 6. Admin Paneli -->
+  <h2>6. Boshqaruv Paneli (admin.html)</h2>
+  <ul>
+    <li><b>OTMlar boshqaruvi:</b> Universitetlar, kvotalar va o'tish ballarini to'g'ridan-to'g'ri CRUD orqali yangilash.</li>
+    <li><b>E'lonlar Tizimi (Site Announcement):</b> Saytning yuqori qismida chiqadigan yangiliklar va eslatmalar bannerini faollashtirish.</li>
+    <li><b>Ma'lumotlarni eksport qilish:</b> Yangilangan OTMlar bazasini bir tugma bilan yangi <code>data.js</code> ko'rinishida yuklab olish.</li>
+  </ul>
+
+  <!-- 7. Xavfsizlik va Unumdorlik -->
+  <h2>7. Xavfsizlik va Texnik Talablar</h2>
+  <ul>
+    <li><b>Xavfsizlik (Security):</b> XSS hujumlariga qarshi HTML belgilarni tozalash (<code>escapeHtml</code>), Directory Traversal xavfini to'liq bartaraf etish.</li>
+    <li><b>Unumdorlik (Speed):</b> 100% yengil va optimallashtirilgan kod, tashqi og'ir fremvorklarsiz ishlash, javob qaytarish vaqti &lt; 80ms.</li>
+    <li><b>Moslashuvchanlik:</b> Barcha turdagi smartfon, planshet va kompyuter ekranlariga to'liq moslashgan zamonaviy responsiv dizayn.</li>
+  </ul>
+
+  <!-- Footer -->
+  <div class="footer-note">
+    StudentCompass &copy; 2026. Barcha huquqlar himoyalangan. O'zbekiston OTMlariga kirish abituriyent axborot tizimi.
+  </div>
+
+</body>
+</html>
