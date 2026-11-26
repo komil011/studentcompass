@@ -103,8 +103,7 @@ input[type=range]::-webkit-slider-thumb:hover {
 #scPrivacyModal:not(.flex),
 #scTermsModal:not(.flex),
 #toastNotification.hidden,
-#newsletterNotice.hidden,
-.hidden {
+#newsletterNotice.hidden {
   display: none !important;
 }
 
