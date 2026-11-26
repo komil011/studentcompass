@@ -6,7 +6,7 @@
 
 let currentScore = 145.5;
 let effectiveScore = 145.5;
-let currentSelectedSubject = 'math_physics';
+let currentSelectedSubject = 'all';
 let progActiveTab = 'all';
 let progRegion = 'all';
 let progSearchQuery = '';
@@ -68,6 +68,11 @@ window.setScorePreset = setScorePreset;
  * Subject block definitions with exact DTM 1st and 2nd subject weights and certificate eligibility
  */
 const SUBJECT_CONFIGS = {
+  all: {
+    title: "Barcha yo'nalishlar va fanlar majmuasi (Barcha OTMlar)",
+    sub1: { name: "1-Asosiy mutaxassislik fani", max: 93.0, mult: 3.1, isLang: false },
+    sub2: { name: "2-Asosiy mutaxassislik fani", max: 63.0, mult: 2.1, isLang: false }
+  },
   math_physics: {
     title: "Matematika va Fizika",
     sub1: { name: "Matematika", max: 93.0, mult: 3.1, isLang: false },
@@ -218,21 +223,25 @@ function updateSubjectCalculatorUI() {
   if (sub1Label) sub1Label.innerText = cfg.sub1.name;
   if (sub2Label) sub2Label.innerText = cfg.sub2.name;
 
-  // Populate Sub 1 Certificate Options
+  // Populate Sub 1 Certificate Options (Dynamic based on whether subject is foreign language)
   if (sub1CertSelect) {
     const curVal = sub1CertSelect.value;
-    sub1CertSelect.innerHTML = cfg.sub1.isLang ? getLanguageCertOptions() : getGeneralCertOptions();
+    sub1CertSelect.innerHTML = cfg.sub1.isLang ? getLanguageCertOptions(93.0) : getGeneralCertOptions(93.0);
     if ([...sub1CertSelect.options].some(o => o.value === curVal)) {
       sub1CertSelect.value = curVal;
+    } else {
+      sub1CertSelect.value = 'none';
     }
   }
 
-  // Populate Sub 2 Certificate Options
+  // Populate Sub 2 Certificate Options (Dynamic based on whether subject is foreign language)
   if (sub2CertSelect) {
     const curVal = sub2CertSelect.value;
-    sub2CertSelect.innerHTML = cfg.sub2.isLang ? getLanguageCertOptions() : getGeneralCertOptions();
+    sub2CertSelect.innerHTML = cfg.sub2.isLang ? getLanguageCertOptions(63.0) : getGeneralCertOptions(63.0);
     if ([...sub2CertSelect.options].some(o => o.value === curVal)) {
       sub2CertSelect.value = curVal;
+    } else {
+      sub2CertSelect.value = 'none';
     }
   }
 
@@ -240,21 +249,24 @@ function updateSubjectCalculatorUI() {
 }
 window.updateSubjectCalculatorUI = updateSubjectCalculatorUI;
 
-function getGeneralCertOptions() {
+function getGeneralCertOptions(maxScore = 93.0) {
+  const is93 = maxScore === 93.0;
+  const bScore = is93 ? '79.1' : '53.6';
+  const cScore = is93 ? '65.1' : '44.1';
   return `
     <option value="none">Sertifikatim yo'q (Test savollari bo'yicha)</option>
-    <option value="milliy_a">Milliy sertifikat (A+, A) — 100% Maksimal ball</option>
-    <option value="milliy_b">Milliy sertifikat (B+, B) — 85% Proporsional ball</option>
-    <option value="milliy_c">Milliy sertifikat (C+, C) — 70% Proporsional ball</option>
+    <option value="milliy_a">Milliy sertifikat (A+, A) — 100% Maksimal ball (${maxScore.toFixed(1)} ball)</option>
+    <option value="milliy_b">Milliy sertifikat (B+, B) — 85% Proporsional ball (${bScore} ball)</option>
+    <option value="milliy_c">Milliy sertifikat (C+, C) — 70% Proporsional ball (${cScore} ball)</option>
   `;
 }
 
-function getLanguageCertOptions() {
+function getLanguageCertOptions(maxScore = 93.0) {
   return `
     <option value="none">Sertifikatim yo'q (Test savollari bo'yicha)</option>
-    <option value="ielts_max">IELTS 5.5 - 9.0 (Maksimal 100% ball beriladi)</option>
-    <option value="cefr_b2">CEFR / Milliy B2, C1 (Maksimal 100% ball beriladi)</option>
-    <option value="toefl_max">TOEFL iBT 72+ (Maksimal 100% ball beriladi)</option>
+    <option value="ielts_max">IELTS 5.5 - 9.0 (100% Maksimal ball — ${maxScore.toFixed(1)} ball)</option>
+    <option value="cefr_b2">CEFR / Milliy B2, C1 (100% Maksimal ball — ${maxScore.toFixed(1)} ball)</option>
+    <option value="toefl_max">TOEFL iBT 72+ (100% Maksimal ball — ${maxScore.toFixed(1)} ball)</option>
   `;
 }
 
@@ -510,10 +522,6 @@ window.clearPrognosisSearch = clearPrognosisSearch;
  * Toggle university in user's Top 5 choices (Official DTM 5 OTM selection limit)
  */
 function toggleTarget5Univ(univId) {
-  if (window.requireAuth && !window.requireAuth("5 ta maqsadli OTM ro'yxatini shakllantirish uchun avval ro'yxatdan o'ting!")) {
-    return;
-  }
-  const t = window.getTranslation || (k => k);
   const index = my5SelectedUnivIds.indexOf(univId);
 
   if (index > -1) {
@@ -524,17 +532,23 @@ function toggleTarget5Univ(univId) {
   } else {
     if (my5SelectedUnivIds.length >= 5) {
       if (window.showToast) {
-        window.showToast("Maksimal 5 ta OTM tanlashingiz mumkin (DTM qoidasi)", "alert");
+        window.showToast("Maksimal 5 ta OTM tanlashingiz mumkin (DTM qoidasi)", "alert", true);
       }
       return;
     }
     my5SelectedUnivIds.push(univId);
     if (window.showToast) {
-      window.showToast(`5 talikka qo'shildi (#${my5SelectedUnivIds.length})!`, "success");
+      window.showToast(`5 talikka qo'shildi (#${my5SelectedUnivIds.length})!`, "Tanlovingiz muvaffaqiyatli saqlandi.");
     }
   }
 
   localStorage.setItem('sc_target_5_univs', JSON.stringify(my5SelectedUnivIds));
+  localStorage.setItem('sc_saved_univs', JSON.stringify(my5SelectedUnivIds));
+  if (typeof savedUnivIds !== 'undefined') {
+    savedUnivIds = [...my5SelectedUnivIds];
+  }
+  if (window.updateSavedBadge) window.updateSavedBadge();
+  if (window.renderSavedDrawer) window.renderSavedDrawer();
   calculatePrognosis();
 }
 window.toggleTarget5Univ = toggleTarget5Univ;
@@ -547,21 +561,23 @@ function calculatePrognosis() {
   const displayEl = document.getElementById('effectiveScoreDisplay');
   if (!container && !displayEl) return;
 
-  const ieltsEl = document.getElementById('privilegeIelts');
   const armyEl = document.getElementById('privilegeArmy');
-  const hasIelts = ieltsEl ? ieltsEl.checked : false;
   const hasArmy = armyEl ? armyEl.checked : false;
 
-  // Effective score calculation
+  // Effective score calculation:
+  // Exactly equal to currentScore unless specific percentage privileges (e.g. +50% military recommendation) are selected
   let score = currentScore;
-  if (hasIelts) {
-    score = Math.min(189.0, score + 8.5);
-  }
   if (hasArmy) {
     score = Math.min(189.0, score * 1.5);
   }
   effectiveScore = Math.round(score * 10) / 10;
-  if (displayEl) displayEl.innerText = effectiveScore + ' ball';
+  if (displayEl) displayEl.innerText = effectiveScore.toFixed(1) + ' ball';
+
+  // Synchronize the total score summary display in the calculator as well
+  const totalDisplay = document.getElementById('calcTotalScoreSummary');
+  if (totalDisplay && activeScoreMode === 'quick') {
+    totalDisplay.innerText = currentScore.toFixed(1) + ' ball';
+  }
 
   const t = window.getTranslation || (k => k);
 
@@ -570,16 +586,16 @@ function calculatePrognosis() {
   if (statusEl) {
     if (effectiveScore >= 165) {
       statusEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/30";
-      statusEl.innerText = t('prog_status_grant');
+      statusEl.innerText = t('prog_status_grant') || "Davlat Granti";
     } else if (effectiveScore >= 130) {
       statusEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-indigo/20 text-brand-indigoLight border border-brand-indigo/30";
-      statusEl.innerText = t('prog_status_contract');
+      statusEl.innerText = t('prog_status_contract') || "To'lov-Kontrakt";
     } else if (effectiveScore >= 95) {
       statusEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-amber/20 text-brand-amber border border-brand-amber/30";
-      statusEl.innerText = t('prog_status_super');
+      statusEl.innerText = t('prog_status_super') || "Tabaqalashtirilgan (Super)";
     } else {
       statusEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-rose/20 text-brand-rose border border-brand-rose/30";
-      statusEl.innerText = t('prog_status_low');
+      statusEl.innerText = t('prog_status_low') || "Minimal ball yetarli emas";
     }
   }
 
@@ -589,10 +605,29 @@ function calculatePrognosis() {
     my5Badge.innerText = `${my5SelectedUnivIds.length}/5`;
   }
 
-  if (typeof UNIVERSITIES_DATABASE === 'undefined') return;
+  const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE) && UNIVERSITIES_DATABASE.length > 0)
+    ? UNIVERSITIES_DATABASE
+    : ((typeof window !== 'undefined' && window.UNIVERSITIES_DATABASE && window.UNIVERSITIES_DATABASE.length > 0)
+        ? window.UNIVERSITIES_DATABASE
+        : (typeof DEFAULT_UNIVERSITIES_DATABASE !== 'undefined' ? DEFAULT_UNIVERSITIES_DATABASE : []));
+
+  if (!db || db.length === 0) return;
+
+  function cleanStr(s) {
+    return (s || '').toLowerCase().replace(/['`’‘]/g, '').trim();
+  }
 
   // 1. Filter by subject
-  let matchedUnivs = UNIVERSITIES_DATABASE.filter(u => u.subjects && u.subjects.includes(currentSelectedSubject));
+  let matchedUnivs = [];
+  if (!currentSelectedSubject || currentSelectedSubject === 'all') {
+    matchedUnivs = [...db];
+  } else {
+    matchedUnivs = db.filter(u => u.subjects && u.subjects.includes(currentSelectedSubject));
+    // If no university specifically matches subject code, fallback to all so 0 is never returned
+    if (matchedUnivs.length === 0) {
+      matchedUnivs = [...db];
+    }
+  }
 
   // Update total subject matches count
   const countEl = document.getElementById('progUnivCount');
@@ -600,28 +635,33 @@ function calculatePrognosis() {
 
   // 2. Filter by Region if selected
   if (progRegion !== 'all') {
-    matchedUnivs = matchedUnivs.filter(u => u.region === progRegion);
+    const cleanReg = cleanStr(progRegion);
+    matchedUnivs = matchedUnivs.filter(u => {
+      const uReg = cleanStr(u.region);
+      return uReg === cleanReg || uReg.includes(cleanReg) || cleanReg.includes(uReg);
+    });
   }
 
   // 3. Filter by search query
   if (progSearchQuery) {
+    const cleanQuery = cleanStr(progSearchQuery);
     matchedUnivs = matchedUnivs.filter(u => 
-      u.name.toLowerCase().includes(progSearchQuery) ||
-      u.shortName.toLowerCase().includes(progSearchQuery) ||
-      (u.code && u.code.includes(progSearchQuery))
+      cleanStr(u.name).includes(cleanQuery) ||
+      cleanStr(u.shortName).includes(cleanQuery) ||
+      (u.code && u.code.includes(cleanQuery))
     );
   }
 
   // 4. Compute probability metrics for each
   const computedList = matchedUnivs.map(univ => {
-    let grantDiff = effectiveScore - univ.minGrant;
+    let grantDiff = effectiveScore - (univ.grantScore !== undefined ? univ.grantScore : univ.minGrant);
     let grantChance = 0;
     if (grantDiff >= 10) grantChance = 96;
     else if (grantDiff >= 0) grantChance = Math.min(94, 60 + Math.round(grantDiff * 3.4));
     else if (grantDiff >= -10) grantChance = Math.max(10, 50 + Math.round(grantDiff * 4));
     else grantChance = Math.max(3, 10 + Math.round(grantDiff));
 
-    let contractDiff = effectiveScore - univ.minContract;
+    let contractDiff = effectiveScore - (univ.contractScore !== undefined ? univ.contractScore : univ.minContract);
     let contractChance = 0;
     if (contractDiff >= 8) contractChance = 99;
     else if (contractDiff >= 0) contractChance = Math.min(98, 70 + Math.round(contractDiff * 3.5));
@@ -638,9 +678,16 @@ function calculatePrognosis() {
   // 5. Filter by active tab
   let finalList = computedList;
   if (progActiveTab === 'grant') {
-    finalList = computedList.filter(u => u.grantChance >= 70);
+    finalList = computedList.filter(u => u.grantChance >= 50);
+    // If strict 50% gives 0, show top grant chances
+    if (finalList.length === 0) {
+      finalList = [...computedList].sort((a, b) => b.grantChance - a.grantChance).slice(0, 5);
+    }
   } else if (progActiveTab === 'contract') {
-    finalList = computedList.filter(u => u.contractChance >= 80);
+    finalList = computedList.filter(u => u.contractChance >= 60);
+    if (finalList.length === 0) {
+      finalList = [...computedList].sort((a, b) => b.contractChance - a.contractChance).slice(0, 5);
+    }
   } else if (progActiveTab === 'my5') {
     finalList = computedList.filter(u => my5SelectedUnivIds.includes(u.id));
     // Sort in order of selection
@@ -807,7 +854,7 @@ function calculatePrognosis() {
 window.calculatePrognosis = calculatePrognosis;
 
 // Initial execution & URL parameter support
-document.addEventListener("DOMContentLoaded", () => {
+function initPrognosisOnLoad() {
   try {
     const urlParams = new URLSearchParams(window.location.search);
     const subjectParam = urlParams.get('subject');
@@ -818,10 +865,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (subjectSelect) {
         subjectSelect.value = subjectParam;
         currentSelectedSubject = subjectParam;
-        if (typeof updateSubjectCalculatorUI === 'function') {
-          updateSubjectCalculatorUI();
-        }
       }
+    }
+
+    if (typeof updateSubjectCalculatorUI === 'function') {
+      updateSubjectCalculatorUI();
     }
 
     if (univParam && typeof UNIVERSITIES_DATABASE !== 'undefined') {
@@ -839,4 +887,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   calculatePrognosis();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener("DOMContentLoaded", initPrognosisOnLoad);
+} else {
+  initPrognosisOnLoad();
+}

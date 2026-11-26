@@ -36,17 +36,39 @@ function executeFilterUniversities() {
   const type = typeSelect ? typeSelect.value : 'all';
   const sort = sortSelect ? sortSelect.value : 'grant_desc';
 
-  if (typeof UNIVERSITIES_DATABASE === 'undefined') return;
+  const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE) && UNIVERSITIES_DATABASE.length > 0)
+    ? UNIVERSITIES_DATABASE
+    : ((typeof window !== 'undefined' && window.UNIVERSITIES_DATABASE && window.UNIVERSITIES_DATABASE.length > 0)
+        ? window.UNIVERSITIES_DATABASE
+        : (typeof DEFAULT_UNIVERSITIES_DATABASE !== 'undefined' ? DEFAULT_UNIVERSITIES_DATABASE : []));
 
-  let filtered = UNIVERSITIES_DATABASE.filter(u => {
-    const matchesSearch = u.name.toLowerCase().includes(search) || 
-                          u.shortName.toLowerCase().includes(search) || 
-                          (u.code && u.code.includes(search));
+  if (!db || db.length === 0) return;
+
+  function cleanStr(s) {
+    return (s || '').toLowerCase().replace(/['`’‘]/g, '').trim();
+  }
+
+  const cleanSearch = cleanStr(search);
+  const cleanReg = cleanStr(region);
+
+  let filtered = db.filter(u => {
+    const sName = cleanStr(u.name);
+    const sShort = cleanStr(u.shortName);
+    const sCode = (u.code || '').toLowerCase();
+
+    const matchesSearch = !cleanSearch || sName.includes(cleanSearch) || sShort.includes(cleanSearch) || sCode.includes(cleanSearch);
+
+    const cleanUReg = cleanStr(u.region);
     const matchesRegion = region === 'all' || 
-                          u.region.toLowerCase() === region.toLowerCase() ||
-                          u.region.toLowerCase().includes(region.toLowerCase()) ||
-                          region.toLowerCase().includes(u.region.toLowerCase());
-    const matchesType = type === 'all' || u.type === type;
+                          cleanUReg === cleanReg ||
+                          cleanUReg.includes(cleanReg) ||
+                          cleanReg.includes(cleanUReg);
+
+    const matchesType = type === 'all' || 
+                        u.type === type ||
+                        (type === 'davlat' && (u.type === 'Davlat OTM' || u.type === 'davlat')) ||
+                        (type === 'xalqaro' && (u.type === 'Xalqaro filial' || u.type === 'xalqaro')) ||
+                        (type === 'nodavlat' && (u.type === 'Nodavlat' || u.type === 'nodavlat' || u.type === 'Nodavlat / Xususiy'));
     return matchesSearch && matchesRegion && matchesType;
   });
 
@@ -75,8 +97,8 @@ function executeFilterUniversities() {
     const t = window.getTranslation || (k => k);
     filtered.forEach(univ => {
       const isSaved = savedUnivIds.includes(univ.id);
-      const typeBadge = univ.type === 'davlat' ? t('filter_gov') : (univ.type === 'xalqaro' ? t('filter_intl') : t('filter_private'));
-      const typeBadgeStyle = univ.type === 'davlat' 
+      const typeBadge = (univ.type === 'davlat' || univ.type === 'Davlat OTM') ? t('filter_gov') : ((univ.type === 'xalqaro' || univ.type === 'Xalqaro filial') ? t('filter_intl') : t('filter_private'));
+      const typeBadgeStyle = (univ.type === 'davlat' || univ.type === 'Davlat OTM') 
         ? 'bg-brand-indigo/15 text-brand-indigoLight border-brand-indigo/30' 
         : (univ.type === 'xalqaro' ? 'bg-brand-cyan/15 text-brand-cyan border-brand-cyan/30' : 'bg-brand-amber/15 text-brand-amber border-brand-amber/30');
 
@@ -281,3 +303,12 @@ function setQuickSearch(term) {
   }
 }
 window.setQuickSearch = setQuickSearch;
+
+// Run immediate filter on ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    executeFilterUniversities();
+  });
+} else {
+  executeFilterUniversities();
+}

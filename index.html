@@ -61,6 +61,28 @@
 
   <!-- Dedicated Stylesheet -->
   <link rel="stylesheet" href="css/styles.css">
+
+  <style>
+    #loginModal:not(.flex),
+    #editProfileModal:not(.flex),
+    #univDetailModal:not(.flex),
+    #savedDrawer:not(.flex),
+    #scPrivacyModal:not(.flex),
+    #scTermsModal:not(.flex),
+    #toastNotification.hidden,
+    #newsletterNotice.hidden,
+    .hidden {
+      display: none !important;
+    }
+    #loginModal.flex,
+    #editProfileModal.flex,
+    #univDetailModal.flex,
+    #savedDrawer.flex,
+    #scPrivacyModal.flex,
+    #scTermsModal.flex {
+      display: flex !important;
+    }
+  </style>
 </head>
 <body class="bg-brand-dark min-h-screen selection:bg-brand-indigo selection:text-white">
 
@@ -419,6 +441,7 @@
   </section>
 
   <!-- ==================== CORE INTERACTIVE WIDGET: SMART BALL PROGNOZI ==================== -->
+  <div id="prognoz" class="relative -top-24"></div>
   <section id="prognosis" class="py-20 relative z-10 border-t border-white/10 bg-brand-slate/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -448,8 +471,9 @@
                 1. Fanlar majmuasini tanlang:
               </label>
               <div class="relative">
-                <select id="subjectBlockSelect" onchange="handleSubjectChange()" class="w-full bg-brand-card text-white text-sm font-medium rounded-xl px-4 py-3.5 border border-white/15 focus:outline-none focus:border-brand-indigo appearance-none cursor-pointer">
-                  <option value="math_physics" data-i18n="subj_math_physics">Matematika va Fizika (IT, Dasturlash, Muhandislik, Qurilish)</option>
+                <select id="subjectBlockSelect" onchange="handleSubjectBlockChange(this.value)" class="w-full bg-brand-slate text-white text-sm px-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer font-medium">
+                  <option value="all" selected data-i18n="subj_all">Barcha yo'nalishlar va fanlar majmuasi (Barcha OTMlar)</option>
+                   value="math_physics" data-i18n="subj_math_physics">Matematika va Fizika (IT, Dasturlash, Muhandislik, Qurilish)</option>
                   <option value="bio_chem" data-i18n="subj_bio_chem">Biologiya va Kimyo (Tibbiyot, Stomatologiya, Farmatsevtika)</option>
                   <option value="math_foreign" data-i18n="subj_math_foreign">Matematika va Chet tili (Iqtisodiyot, Moliya, Bank, Biznes)</option>
                   <option value="history_law" data-i18n="subj_history_law">Tarix va Huquq (Yurisprudensiya, Sud ekspertizasi, Davlat boshqaruvi)</option>
@@ -693,7 +717,7 @@
               <div class="flex items-center gap-2 self-start sm:self-auto">
                 <span id="progMatchingBadge" class="text-xs font-mono font-bold text-brand-emerald bg-brand-emerald/15 px-2.5 py-1 rounded-lg border border-brand-emerald/20 flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
-                  <span id="progUnivCount">0</span> <span data-i18n="univ_units">ta OTM</span>
+                  <span id="progUnivCount">33</span> <span data-i18n="univ_units">ta OTM</span>
                 </span>
                 <span data-i18n="prog_results_stat" class="hidden md:inline-block text-[11px] font-mono text-gray-400 bg-white/5 px-2 py-1 rounded-lg border border-white/5">
                   2025/2026 bazasi
@@ -777,6 +801,7 @@
   </section>
 
   <!-- ==================== UNIVERSITY GRID & EXPLORER ==================== -->
+  <div id="otmlar" class="relative -top-24"></div>
   <section id="universities" class="py-20 relative z-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -798,7 +823,7 @@
           <!-- Counter Badge -->
           <div class="flex items-center gap-2 self-start md:self-auto font-mono text-xs bg-brand-card px-3.5 py-2 rounded-xl border border-white/10 text-gray-300">
             <span class="w-2 h-2 rounded-full bg-brand-indigo animate-pulse"></span>
-            <span data-i18n="univ_found">Topilgan:</span> <span id="filteredCount" class="font-bold text-white">0</span> <span data-i18n="univ_units">ta OTM</span>
+            <span data-i18n="univ_found">Topilgan:</span> <span id="filteredCount" class="font-bold text-white">33</span> <span data-i18n="univ_units">ta OTM</span>
           </div>
         </div>
 
@@ -869,6 +894,7 @@
   </section>
 
   <!-- ==================== IMTIYOZLAR & GRANT STRATEGIYASI ==================== -->
+  <div id="imtiyozlar" class="relative -top-24"></div>
   <section id="privileges" class="py-20 relative z-10 border-t border-white/10 bg-brand-slate/30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -897,7 +923,7 @@
           </p>
           <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs font-mono">
             <span data-i18n="priv_card1_lbl" class="text-gray-400">Maksimal ball:</span>
-            <span data-i18n="priv_card1_val" class="text-brand-emerald font-bold">+51.0 ball</span>
+            <span data-i18n="priv_card1_val" class="text-brand-emerald font-bold">63.0 / 93.0 ball (100%)</span>
           </div>
         </div>
 
@@ -1024,7 +1050,7 @@
   </section>
 
   <!-- ==================== DRAWER: SAVED UNIVERSITIES ==================== -->
-  <div id="savedDrawer" class="fixed inset-0 z-50 hidden items-center justify-end">
+  <div id="savedDrawer" style="display: none !important;" class="fixed inset-0 z-50 hidden items-center justify-end">
     <div onclick="closeSavedDrawer()" class="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"></div>
     <div class="relative w-full max-w-md h-full bg-brand-dark border-l border-white/10 shadow-2xl p-6 flex flex-col z-10" id="savedDrawerPanel">
       
@@ -1053,7 +1079,7 @@
   </div>
 
   <!-- ==================== MODAL: OTM YO'NALISHLARI TAFSILOTI ==================== -->
-  <div id="univDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div id="univDetailModal" style="display: none !important;" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div onclick="closeUnivModal()" class="absolute inset-0 bg-black/70 backdrop-blur-md"></div>
     <div class="relative glass-card max-w-2xl w-full rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl max-h-[90vh] flex flex-col z-10">
       
@@ -1104,7 +1130,7 @@
   </div>
 
   <!-- ==================== MODAL: AUTHENTICATION (LOGIN & REGISTRATION) ==================== -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-xl bg-brand-dark/90">
+  <div id="loginModal" style="display: none !important;" class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-xl bg-brand-dark/90">
     <div id="loginModalBackdrop" onclick="handleBackdropClick()" class="absolute inset-0 bg-black/60"></div>
     <div id="authModalCard" class="relative glass-card max-w-lg w-full rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl z-10 max-h-[92vh] flex flex-col">
       
@@ -1479,7 +1505,7 @@
   </div>
 
   <!-- Global Toast Notification Container -->
-  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-none">
+  <div id="toastNotification" style="display: none !important;" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-none">
     <div class="glass-card px-5 py-3.5 rounded-2xl border border-white/15 shadow-2xl flex items-center gap-3 backdrop-blur-xl bg-brand-card/95">
       <div id="toastIcon" class="w-8 h-8 rounded-xl bg-brand-emerald/20 text-brand-emerald flex items-center justify-center flex-shrink-0">
         <i data-lucide="check-circle" class="w-5 h-5"></i>
@@ -1560,7 +1586,7 @@
                 Obuna
               </button>
             </div>
-            <span id="newsletterNotice" class="hidden text-[11px] text-brand-emerald font-semibold">Muvaffaqiyatli obuna bo'ldingiz!</span>
+            <span id="newsletterNotice" style="display: none !important;" class="hidden text-[11px] text-brand-emerald font-semibold">Muvaffaqiyatli obuna bo'ldingiz!</span>
           </form>
         </div>
 
@@ -1585,7 +1611,7 @@
   </footer>
 
   <!-- ==================== MODAL: EDIT PROFILE ==================== -->
-  <div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div id="editProfileModal" style="display: none !important;" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div onclick="closeEditProfileModal()" class="absolute inset-0 bg-black/75 backdrop-blur-md"></div>
     <div class="relative glass-card max-w-lg w-full rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl z-10 max-h-[92vh] flex flex-col">
       

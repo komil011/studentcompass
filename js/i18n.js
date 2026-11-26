@@ -49,7 +49,7 @@ const TRANSLATIONS = {
     prog_step2_label: "2. To'plangan / Taxminiy DTM balli:",
     prog_step3_label: "3. Mavjud imtiyoz yoki sertifikat:",
     prog_priv_ielts_title: "C1 / B2 Xalqaro Til Sertifikati",
-    prog_priv_ielts_desc: "Chet tili blokidan maksimal 51.0 ball avtomatik beriladi",
+    prog_priv_ielts_desc: "Chet tili blokidan maksimal 100% ball (63.0 yoki 93.0 ball) taqdim etiladi",
     prog_priv_army_title: "Harbiy qism qo'mondonligi tavsiyanomasi",
     prog_priv_army_desc: "To'plangan ballga nisbatan +50% qo'shimcha ball imtiyozi",
     prog_effective_score: "Hisoblangan samarali ball:",
@@ -99,7 +99,7 @@ const TRANSLATIONS = {
     priv_desc: "O'zbekiston Respublikasi qonunchiligiga muvofiq abituriyentlarga beriladigan rasmiy imtiyozlar tizimi.",
     priv_card1_title: "Chet Tili Sertifikatlari",
     priv_card1_desc: "IELTS (5.5+), CEFR B2 yoki C1 darajadagi milliy yoki xalqaro sertifikat egalariga chet tili fanidan maksimal ball taqdim etiladi.",
-    priv_card1_val: "+51.0 ball",
+    priv_card1_val: "63.0 / 93.0 ball (100%)",
     priv_card1_lbl: "Maksimal ball:",
     priv_card2_title: "Xotin-qizlar Granti",
     priv_card2_desc: "Oila va xotin-qizlar qo'mitasi tavsiyanomasiga ega bo'lgan ehtiyojmand oilalar qizlari uchun ajratilgan 4% li alohida davlat granti.",
@@ -173,6 +173,7 @@ const TRANSLATIONS = {
     edit_save_btn: "Saqlash",
 
     // Official Subject Clusters
+    subj_all: "Barcha yo'nalishlar va fanlar majmuasi (Barcha OTMlar)",
     subj_math_physics: "Matematika va Fizika (IT, Dasturlash, Muhandislik, Qurilish)",
     subj_bio_chem: "Biologiya va Kimyo (Tibbiyot, Stomatologiya, Farmatsevtika)",
     subj_math_foreign: "Matematika va Chet tili (Iqtisodiyot, Moliya, Bank, Biznes)",
@@ -275,7 +276,7 @@ const TRANSLATIONS = {
     prog_step2_label: "2. Набранный / Ожидаемый балл:",
     prog_step3_label: "3. Имеющиеся льготы или сертификаты:",
     prog_priv_ielts_title: "Сертификат по иностранному языку (C1 / B2 / IELTS)",
-    prog_priv_ielts_desc: "Автоматически начисляется максимальный балл (51.0) за блок ин. языка",
+    prog_priv_ielts_desc: "Автоматически начисляется 100% максимальный балл (63.0 или 93.0) за блок ин. языка",
     prog_priv_army_title: "Рекомендация воинской части",
     prog_priv_army_desc: "+50% дополнительных баллов к набранному тестовому результату",
     prog_effective_score: "Эффективный расчётный балл:",
@@ -325,7 +326,7 @@ const TRANSLATIONS = {
     priv_desc: "Официальная система государственных льгот для абитуриентов в соответствии с законодательством Республики Узбекистан.",
     priv_card1_title: "Сертификаты по ин. языкам",
     priv_card1_desc: "Обладателям сертификатов IELTS (5.5+), CEFR B2 или C1 начисляется максимальный балл за блок иностранного языка.",
-    priv_card1_val: "+51.0 балл",
+    priv_card1_val: "63.0 / 93.0 балла (100%)",
     priv_card1_lbl: "Максимальный балл:",
     priv_card2_title: "Грант для девушек и женщин",
     priv_card2_desc: "Специальный 4% государственный грант для девушек из нуждающихся семей по рекомендации Комитета женщин.",
@@ -399,6 +400,7 @@ const TRANSLATIONS = {
     edit_save_btn: "Сохранить",
 
     // Official Subject Clusters
+    subj_all: "Все направления и комплекс предметов (Все вузы)",
     subj_math_physics: "Математика и Физика (IT, Программирование, Инженерия, Строительство)",
     subj_bio_chem: "Биология и Химия (Медицина, Стоматология, Фармация)",
     subj_math_foreign: "Математика и Ин. язык (Экономика, Финансы, Банки, Бизнес)",
@@ -501,7 +503,7 @@ const TRANSLATIONS = {
     prog_step2_label: "2. Achieved or anticipated test score:",
     prog_step3_label: "3. Available privilege or certificate:",
     prog_priv_ielts_title: "International Language Certificate (IELTS / CEFR)",
-    prog_priv_ielts_desc: "Maximum 51.0 score automatically granted for the foreign language block",
+    prog_priv_ielts_desc: "Maximum 100% score (63.0 or 93.0) automatically granted for the foreign language block",
     prog_priv_army_title: "Military Command Recommendation",
     prog_priv_army_desc: "+50% additional bonus multiplier applied to the total score",
     prog_effective_score: "Effective Computed Score:",
@@ -551,7 +553,7 @@ const TRANSLATIONS = {
     priv_desc: "Official statutory admission quotas and privileges under the legislation of the Republic of Uzbekistan.",
     priv_card1_title: "Language Certificates",
     priv_card1_desc: "Holders of IELTS (5.5+), CEFR B2, or C1 certificates receive maximum score for the foreign language block.",
-    priv_card1_val: "+51.0 score",
+    priv_card1_val: "63.0 / 93.0 score (100%)",
     priv_card1_lbl: "Maximum score:",
     priv_card2_title: "Women's State Grant",
     priv_card2_desc: "Special 4% state grant for girls from families in need recommended by the Women's Committee.",
@@ -625,6 +627,7 @@ const TRANSLATIONS = {
     edit_save_btn: "Save Changes",
 
     // Official Subject Clusters
+    subj_all: "All directions and subject blocks (All universities)",
     subj_math_physics: "Mathematics & Physics (IT, Software, Engineering, Construction)",
     subj_bio_chem: "Biology & Chemistry (Medicine, Dentistry, Pharmacy)",
     subj_math_foreign: "Mathematics & Foreign Language (Economics, Finance, Banking, Business)",

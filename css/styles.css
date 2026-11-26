@@ -95,3 +95,25 @@ input[type=range]::-webkit-slider-thumb:hover {
   animation: authShake 0.4s ease-in-out;
 }
 
+/* Ensure modals, drawers, and notifications are strictly hidden by default until triggered */
+#loginModal:not(.flex),
+#editProfileModal:not(.flex),
+#univDetailModal:not(.flex),
+#savedDrawer:not(.flex),
+#scPrivacyModal:not(.flex),
+#scTermsModal:not(.flex),
+#toastNotification.hidden,
+#newsletterNotice.hidden,
+.hidden {
+  display: none !important;
+}
+
+#loginModal.flex,
+#editProfileModal.flex,
+#univDetailModal.flex,
+#savedDrawer.flex,
+#scPrivacyModal.flex,
+#scTermsModal.flex {
+  display: flex !important;
+}
+

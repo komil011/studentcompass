@@ -11,8 +11,14 @@ function getApiUrl(path) {
   return 'http://localhost:3000' + path;
 }
 
-// Local storage bookmarks state
-let savedUnivIds = JSON.parse(localStorage.getItem('sc_saved_univs') || '["tatu", "ozmu"]');
+// Target 5 Universities State (Unified with saved universities)
+let savedUnivIds = [];
+try {
+  savedUnivIds = JSON.parse(localStorage.getItem('sc_target_5_univs') || localStorage.getItem('sc_saved_univs') || '[]');
+  if (!Array.isArray(savedUnivIds)) savedUnivIds = [];
+} catch (e) {
+  savedUnivIds = [];
+}
 
 // Current logged in user session
 let currentUser = JSON.parse(localStorage.getItem('sc_current_user') || 'null');
@@ -28,37 +34,11 @@ window.getCurrentUser = function() {
   return currentUser;
 };
 
-// Total registered users counter state
-let totalUsersCount = parseInt(localStorage.getItem('sc_total_users') || '45180', 10);
-
-function formatNumber(num) {
-  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
 function updateUserCountUI(animated = false) {
+  // Real platform statistics displayed in hero
   const display = document.getElementById('userCountDisplay');
-  const badge = document.getElementById('userCountPlusBadge');
-  if (!display) return;
-
-  if (animated) {
-    display.classList.add('text-brand-emerald', 'scale-110');
-    display.innerText = formatNumber(totalUsersCount);
-    if (badge) {
-      badge.classList.remove('hidden');
-      badge.classList.add('inline-flex');
-    }
-    setTimeout(() => {
-      display.classList.remove('text-brand-emerald', 'scale-110');
-      display.classList.add('text-brand-indigoLight');
-      setTimeout(() => {
-        if (badge) {
-          badge.classList.remove('inline-flex');
-          badge.classList.add('hidden');
-        }
-      }, 3500);
-    }, 700);
-  } else {
-    display.innerText = formatNumber(totalUsersCount);
+  if (display) {
+    display.innerText = "5 ta OTM";
   }
 }
 window.updateUserCountUI = updateUserCountUI;
@@ -131,6 +111,8 @@ function openLoginModal(tab = 'register', isEnforced = false) {
   if (modal) {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('display', 'flex', 'important');
     document.body.classList.add('overflow-hidden');
 
     if (closeBtn) {
@@ -150,6 +132,8 @@ function closeLoginModal(force = false) {
   if (modal) {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+    modal.style.setProperty('display', 'none', 'important');
+    modal.style.setProperty('display', 'none', 'important');
     document.body.classList.remove('overflow-hidden');
   }
 }
@@ -725,14 +709,22 @@ window.showToast = showToast;
  */
 
 function toggleSaveUniv(id) {
-  if (savedUnivIds.includes(id)) {
-    savedUnivIds = savedUnivIds.filter(x => x !== id);
-    showToast("O'chirildi", "OTM saqlanganlar ro'yxatidan chiqarildi.");
+  const index = savedUnivIds.indexOf(id);
+  if (index > -1) {
+    savedUnivIds.splice(index, 1);
+    showToast("O'chirildi", "OTM 5 talik tanlovdan chiqarildi.");
   } else {
+    if (savedUnivIds.length >= 5) {
+      showToast("Maksimal 5 ta OTM", "DTM qoidasiga ko'ra ko'pi bilan 5 ta OTM tanlashingiz mumkin.", true);
+      return;
+    }
     savedUnivIds.push(id);
-    showToast("Saqlandi!", "OTM tanlanganlar ro'yxatiga qo'shildi.");
+    showToast("5 talikka qo'shildi!", `Tanlovingiz (#${savedUnivIds.length}) saqlandi.`);
   }
+
   localStorage.setItem('sc_saved_univs', JSON.stringify(savedUnivIds));
+  localStorage.setItem('sc_target_5_univs', JSON.stringify(savedUnivIds));
+
   updateSavedBadge();
   if (window.calculatePrognosis) window.calculatePrognosis();
   if (window.filterUniversities) window.filterUniversities();
@@ -743,14 +735,9 @@ window.toggleSaveUniv = toggleSaveUniv;
 function updateSavedBadge() {
   const badge = document.getElementById('savedCountBadge');
   if (!badge) return;
-  if (savedUnivIds.length > 0) {
-    badge.innerText = savedUnivIds.length;
-    badge.classList.remove('hidden');
-    badge.classList.add('flex');
-  } else {
-    badge.classList.add('hidden');
-    badge.classList.remove('flex');
-  }
+  badge.innerText = `${savedUnivIds.length}/5`;
+  badge.classList.remove('hidden');
+  badge.classList.add('flex');
 }
 window.updateSavedBadge = updateSavedBadge;
 
@@ -760,6 +747,7 @@ function openSavedDrawer() {
   if (drawer) {
     drawer.classList.remove('hidden');
     drawer.classList.add('flex');
+    drawer.style.setProperty('display', 'flex', 'important');
   }
 }
 window.openSavedDrawer = openSavedDrawer;
@@ -769,6 +757,7 @@ function closeSavedDrawer() {
   if (drawer) {
     drawer.classList.add('hidden');
     drawer.classList.remove('flex');
+    drawer.style.setProperty('display', 'none', 'important');
   }
 }
 window.closeSavedDrawer = closeSavedDrawer;
@@ -782,33 +771,41 @@ function renderSavedDrawer() {
     container.innerHTML = `
       <div class="text-center py-12 text-gray-400">
         <i data-lucide="bookmark" class="w-10 h-10 mx-auto mb-2 text-gray-600"></i>
-        <p class="text-sm font-semibold text-white">Saqlangan OTMlar mavjud emas</p>
-        <p class="text-xs text-gray-500 mt-1">Katalogdan o'zingizga ma'qul OTMlarni belgilang</p>
+        <p class="text-sm font-semibold text-white">5 talik tanlov ro'yxati bo'sh</p>
+        <p class="text-xs text-gray-500 mt-1">Katalog yoki prognozdan 5 tagacha OTM tanlang (0/5)</p>
       </div>
     `;
     safeInitLucide(container);
     return;
   }
 
-  if (typeof UNIVERSITIES_DATABASE === 'undefined') return;
+  const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE) && UNIVERSITIES_DATABASE.length > 0)
+    ? UNIVERSITIES_DATABASE
+    : ((typeof window !== 'undefined' && window.UNIVERSITIES_DATABASE) || []);
 
-  savedUnivIds.forEach(id => {
-    const univ = UNIVERSITIES_DATABASE.find(u => u.id === id);
+  savedUnivIds.forEach((id, idx) => {
+    const univ = db.find(u => u.id === id);
     if (!univ) return;
 
     const item = document.createElement('div');
-    item.className = "p-3.5 rounded-xl bg-brand-card border border-white/5 flex items-center justify-between";
+    item.className = "p-3.5 rounded-xl bg-brand-card border border-white/10 flex items-center justify-between hover:border-brand-indigo/30 transition-all";
     item.innerHTML = `
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-brand-border flex items-center justify-center font-bold text-xs text-white font-mono">
-          ${univ.shortName}
+        <div class="w-10 h-10 rounded-xl bg-brand-slate border border-white/10 flex items-center justify-center font-bold text-xs text-amber-400 font-mono relative flex-shrink-0">
+          #${idx + 1}
         </div>
         <div>
           <h4 class="font-bold text-white text-xs leading-tight">${univ.name}</h4>
-          <p class="text-[10px] text-gray-400 mt-0.5">Min. Grant: ${univ.minGrant} ball</p>
+          <div class="flex items-center gap-2 text-[10px] text-gray-400 mt-1">
+            <span>${univ.region}</span>
+            <span>•</span>
+            <span class="text-brand-emerald font-mono font-semibold">Grant: ${univ.minGrant}</span>
+            <span>•</span>
+            <span class="text-brand-indigoLight font-mono">Kontrakt: ${univ.minContract}</span>
+          </div>
         </div>
       </div>
-      <button onclick="toggleSaveUniv('${univ.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-brand-rose">
+      <button onclick="toggleSaveUniv('${univ.id}')" class="p-2 rounded-lg text-gray-400 hover:text-brand-rose hover:bg-white/5 transition-colors cursor-pointer" title="O'chirish">
         <i data-lucide="trash-2" class="w-4 h-4"></i>
       </button>
     `;
@@ -822,13 +819,109 @@ window.renderSavedDrawer = renderSavedDrawer;
 function clearAllSaved() {
   savedUnivIds = [];
   localStorage.setItem('sc_saved_univs', JSON.stringify(savedUnivIds));
+  localStorage.setItem('sc_target_5_univs', JSON.stringify(savedUnivIds));
   updateSavedBadge();
   renderSavedDrawer();
   if (window.filterUniversities) window.filterUniversities();
   if (window.calculatePrognosis) window.calculatePrognosis();
-  showToast("Tozalandi", "Barcha saqlangan OTMlar ro'yxatdan o'chirildi.");
+  showToast("Tozalandi", "5 talik tanlov ro'yxati tozalandi.");
 }
 window.clearAllSaved = clearAllSaved;
+
+/* ==================== PRIVACY POLICY & TERMS MODALS ==================== */
+function openPrivacyModal() {
+  let modal = document.getElementById('scPrivacyModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'scPrivacyModal';
+    modal.className = "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md";
+    modal.innerHTML = `
+      <div class="relative w-full max-w-xl max-h-[85vh] bg-brand-card rounded-3xl border border-white/15 shadow-2xl p-6 sm:p-8 flex flex-col space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5 text-brand-emerald"></i>
+            <h3 class="font-bold text-white text-base">Maxfiylik Siyosati — StudentCompass</h3>
+          </div>
+          <button onclick="closePrivacyModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="overflow-y-auto space-y-3 text-xs text-gray-300 leading-relaxed pr-1">
+          <p><strong>1. Umumiy qoidalar:</strong> StudentCompass platformasi abituriyentlarning shaxsiy ma'lumotlari xavfsizligini O'zbekiston Respublikasining «Shaxsiy ma'lumotlar to'g'risida»gi Qonuniga muvofiq qat'iy himoya qiladi.</p>
+          <p><strong>2. Yig'iladigan ma'lumotlar:</strong> Platformadan foydalanishda foydalanuvchining ismi, telefon raqami va tanlangan OTMlar tarixi faqat tahlil va qulaylik maqsadida saqlanadi.</p>
+          <p><strong>3. Uchinchi shaxslarga berilmaslik:</strong> Sizning shaxsiy ma'lumotlaringiz hech qanday tijoriy maqsadlarda uchinchi shaxslarga sotilmaydi yoki topshirilmaydi.</p>
+          <p><strong>4. Ma'lumotlarni o'chirish:</strong> Foydalanuvchi istalgan vaqtda o'z profilini tahrirlashi yoki ma'lumotlarini butunlay o'chirib yuborish huquqiga ega.</p>
+        </div>
+        <div class="pt-3 border-t border-white/10 flex justify-end">
+          <button onclick="closePrivacyModal()" class="px-5 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-white font-semibold text-xs transition-all cursor-pointer">
+            Tushundim
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    safeInitLucide(modal);
+  }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+window.openPrivacyModal = openPrivacyModal;
+
+function closePrivacyModal() {
+  const modal = document.getElementById('scPrivacyModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+window.closePrivacyModal = closePrivacyModal;
+
+function openTermsModal() {
+  let modal = document.getElementById('scTermsModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'scTermsModal';
+    modal.className = "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md";
+    modal.innerHTML = `
+      <div class="relative w-full max-w-xl max-h-[85vh] bg-brand-card rounded-3xl border border-white/15 shadow-2xl p-6 sm:p-8 flex flex-col space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-text" class="w-5 h-5 text-brand-indigoLight"></i>
+            <h3 class="font-bold text-white text-base">Foydalanish Shartlari — StudentCompass</h3>
+          </div>
+          <button onclick="closeTermsModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="overflow-y-auto space-y-3 text-xs text-gray-300 leading-relaxed pr-1">
+          <p><strong>1. Xizmat maqsadi:</strong> StudentCompass — abituriyentlarga O'zbekiston oliy ta'lim muassasalariga kirish ballari, kvotalari va imkoniyatlarini hisoblashda yordam beruvchi bepul axborot-tahliliy platformadir.</p>
+          <p><strong>2. Axborotning rasmiyligi:</strong> Saytdagi barcha ballar va parametrlar Bilimni baholash agentligi (DTM) hamda Oliy ta'lim vazirligining rasmiy ochiq ma'lumotlariga asoslangan.</p>
+          <p><strong>3. Mas'uliyat:</strong> Platformadagi prognozlar matematik ehtimollik algoritmlari asosida beriladi va rasmiy qabul komissiyasi qarorlarini almashtirmaydi.</p>
+          <p><strong>4. Foydalanuvchi majburiyati:</strong> Foydalanuvchi platformadan qonuniy va to'g'ri maqsadlarda foydalanish majburiyatini oladi.</p>
+        </div>
+        <div class="pt-3 border-t border-white/10 flex justify-end">
+          <button onclick="closeTermsModal()" class="px-5 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-white font-semibold text-xs transition-all cursor-pointer">
+            Roziman
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    safeInitLucide(modal);
+  }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+window.openTermsModal = openTermsModal;
+
+function closeTermsModal() {
+  const modal = document.getElementById('scTermsModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+window.closeTermsModal = closeTermsModal;
 
 function toggleMobileMenu() {
   const drawer = document.getElementById('mobileDrawer');
