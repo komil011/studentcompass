@@ -455,7 +455,7 @@ function setPrognosisTab(tab) {
   }
   progActiveTab = tab;
   
-  const tabs = ['all', 'grant', 'contract', 'my5'];
+  const tabs = ['all', 'grant', 'contract', 'masofaviy', 'my5'];
   tabs.forEach(t => {
     const btn = document.getElementById(`progTab_${t}`);
     if (!btn) return;

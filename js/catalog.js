@@ -29,11 +29,13 @@ function executeFilterUniversities() {
   const searchInput = document.getElementById('univSearchInput');
   const regionSelect = document.getElementById('regionSelect');
   const typeSelect = document.getElementById('typeSelect');
+  const studyModeSelect = document.getElementById('studyModeSelect');
   const sortSelect = document.getElementById('sortSelect');
 
   const search = searchInput ? searchInput.value.toLowerCase().trim() : '';
   const region = regionSelect ? regionSelect.value : 'all';
   const type = typeSelect ? typeSelect.value : 'all';
+  const studyMode = studyModeSelect ? studyModeSelect.value : 'all';
   const sort = sortSelect ? sortSelect.value : 'grant_desc';
 
   const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE) && UNIVERSITIES_DATABASE.length > 0)
@@ -69,7 +71,11 @@ function executeFilterUniversities() {
                         (type === 'davlat' && (u.type === 'Davlat OTM' || u.type === 'davlat')) ||
                         (type === 'xalqaro' && (u.type === 'Xalqaro filial' || u.type === 'xalqaro')) ||
                         (type === 'nodavlat' && (u.type === 'Nodavlat' || u.type === 'nodavlat' || u.type === 'Nodavlat / Xususiy'));
-    return matchesSearch && matchesRegion && matchesType;
+    const matchesMode = studyMode === 'all' || 
+                        (studyMode === 'masofaviy' && u.distanceAvailable) ||
+                        (Array.isArray(u.studyModes) && u.studyModes.includes(studyMode));
+
+    return matchesSearch && matchesRegion && matchesType && matchesMode;
   });
 
   // Sorting
@@ -113,7 +119,10 @@ function executeFilterUniversities() {
                 ${univ.shortName}
               </div>
               <div>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${typeBadgeStyle}">${typeBadge}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${typeBadgeStyle}">${typeBadge}</span>
+                  ${univ.distanceAvailable ? `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border bg-brand-cyan/15 text-brand-cyan border-brand-cyan/30 inline-flex items-center gap-1"><i data-lucide="wifi" class="w-2.5 h-2.5"></i> Masofaviy</span>` : ''}
+                </div>
                 <h3 class="font-bold text-white text-base leading-snug mt-1 group-hover:text-brand-indigoLight transition-colors cursor-pointer" onclick="openUnivModal('${univ.id}')">
                   ${univ.name}
                 </h3>
@@ -144,6 +153,16 @@ function executeFilterUniversities() {
               <span class="font-mono font-bold text-brand-indigoLight text-sm">${univ.minContract}</span>
             </div>
           </div>
+
+          ${univ.distanceAvailable ? `
+          <!-- Distance Learning Mini Highlight -->
+          <div class="px-3 py-2 rounded-xl bg-brand-cyan/5 border border-brand-cyan/15 flex items-center justify-between text-xs text-cyan-300">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="wifi" class="w-3.5 h-3.5 text-brand-cyan"></i>
+              <span>Masofaviy o'tish: <strong class="text-white font-mono">${univ.distanceScore} ball</strong></span>
+            </span>
+            <span class="font-mono font-bold text-white">${univ.distanceCost}</span>
+          </div>` : ''}
 
           <!-- Contract Cost -->
           <div class="flex items-center justify-between text-xs pt-1">
@@ -208,6 +227,41 @@ function openUnivModal(id) {
 
   if (listContainer) {
     listContainer.innerHTML = '';
+
+    // Study Modes Summary Header
+    const modesContainer = document.createElement('div');
+    modesContainer.className = "p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 mb-3";
+    const modesList = Array.isArray(univ.studyModes) ? univ.studyModes : ['kunduzgi'];
+    modesContainer.innerHTML = `
+      <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between">
+        <span>Mavjud ta'lim shakllari:</span>
+        <div class="flex items-center gap-1 flex-wrap">
+          ${modesList.map(m => {
+            if (m === 'masofaviy') return '<span class="px-2 py-0.5 rounded-md bg-brand-cyan/20 text-brand-cyan font-semibold text-[10px] border border-brand-cyan/30 flex items-center gap-1"><i data-lucide="wifi" class="w-2.5 h-2.5"></i> Masofaviy (Online)</span>';
+            if (m === 'kunduzgi') return '<span class="px-2 py-0.5 rounded-md bg-brand-indigo/20 text-brand-indigoLight font-semibold text-[10px] border border-brand-indigo/30">Kunduzgi</span>';
+            if (m === 'sirtqi') return '<span class="px-2 py-0.5 rounded-md bg-brand-amber/20 text-brand-amber font-semibold text-[10px] border border-brand-amber/30">Sirtqi</span>';
+            if (m === 'kechki') return '<span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-semibold text-[10px] border border-purple-500/30">Kechki</span>';
+            return '<span class="px-2 py-0.5 rounded-md bg-white/10 text-white text-[10px]">' + m + '</span>';
+          }).join('')}
+        </div>
+      </div>
+      ${univ.distanceAvailable ? `
+      <div class="pt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="wifi" class="w-4 h-4 text-brand-cyan flex-shrink-0"></i>
+          <span>Masofaviy o'tish bali: <strong class="text-white font-mono">${univ.distanceScore} ball</strong> (Kvota: ${univ.distanceQuota} ta)</span>
+        </div>
+        <div class="font-mono font-bold text-white bg-brand-cyan/15 border border-brand-cyan/30 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+          ${univ.distanceCost} / yil
+        </div>
+      </div>
+      ${univ.distanceDirections && univ.distanceDirections.length > 0 ? `
+      <div class="pt-1.5 flex flex-wrap gap-1">
+        ${univ.distanceDirections.map(d => `<span class="px-2 py-0.5 rounded-md bg-cyan-950/40 text-cyan-200 border border-cyan-500/20 text-[10px] font-medium">${d}</span>`).join('')}
+      </div>` : ''}
+      ` : ''}
+    `;
+    listContainer.appendChild(modesContainer);
     univ.faculties.forEach(fac => {
       const item = document.createElement('div');
       item.className = "p-3 rounded-xl bg-brand-card/70 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs";

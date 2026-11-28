@@ -1,12 +1,15 @@
 /**
  * StudentCompass — Official Universities Database (2025/2026 O'quv yili)
  * O'zbekiston Respublikasi Oliy ta'lim muassasalari, rasmiy qabul kvotalari,
- * grant/kontrakt o'tish ballari, fanlar majmuasi va to'lov-kontrakt miqdorlari.
+ * grant/kontrakt o'tish ballari, fanlar majmuasi, to'lov-kontrakt miqdorlari
+ * va Masofaviy ta'lim (Distance Learning) parametrlari.
  *
  * Har bir OTM obyektida to'liq xususiyatlar:
  * id, code, name, shortName, region, type (Davlat OTM / Xalqaro filial / Nodavlat),
  * direction (yo'nalish), subjects (fanlar majmuasi), grantScore, contractScore,
- * grantQuota, contractQuota, contractPrice, minGrant, minContract, avgContractCost, faculties.
+ * grantQuota, contractQuota, contractPrice, minGrant, minContract, avgContractCost,
+ * studyModes (kunduzgi, masofaviy, sirtqi, kechki), distanceAvailable, distanceScore,
+ * distanceCost, distanceQuota, distanceDirections, faculties.
  */
 
 var UNIVERSITIES_RAW_DATA = [
@@ -80,6 +83,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 65
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 84.5,
+    "distanceCost": "8,200,000 so'm",
+    "distanceQuota": 220,
+    "distanceDirections": [
+      "Amaliy matematika (Masofaviy)",
+      "Iqtisodiyot (Masofaviy)",
+      "Axborot tizimlari (Masofaviy)"
     ]
   },
   {
@@ -133,6 +151,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 50,
         "quotaContract": 120
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 82,
+    "distanceCost": "7,500,000 so'm",
+    "distanceQuota": 300,
+    "distanceDirections": [
+      "Dasturiy injiniring (Masofaviy)",
+      "Kompyuter injiniringi (Masofaviy)",
+      "AKT sohasida iqtisodiyot (Masofaviy)"
     ]
   },
   {
@@ -186,6 +219,20 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 85
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 75,
+    "distanceCost": "7,800,000 so'm",
+    "distanceQuota": 200,
+    "distanceDirections": [
+      "Muhandislik kommunikatsiyalari (Masofaviy)",
+      "Texnologik mashinalar (Masofaviy)"
     ]
   },
   {
@@ -239,7 +286,17 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 110
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "tdiu",
@@ -292,6 +349,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 110
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 85,
+    "distanceCost": "8,500,000 so'm",
+    "distanceQuota": 250,
+    "distanceDirections": [
+      "Iqtisodiyot (Masofaviy)",
+      "Buxgalteriya va audit (Masofaviy)",
+      "Moliya va moliya texnologiyalari (Masofaviy)"
     ]
   },
   {
@@ -345,6 +417,19 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 70
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 81,
+    "distanceCost": "8,200,000 so'm",
+    "distanceQuota": 200,
+    "distanceDirections": [
+      "Bank ishi va audit (Masofaviy)",
+      "Soliqlar va soliqqa tortish (Masofaviy)"
     ]
   },
   {
@@ -397,7 +482,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 40,
         "quotaContract": 100
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "jidu",
@@ -444,7 +537,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 65
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "ozdjtu",
@@ -497,6 +598,18 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 100
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 88.5,
+    "distanceCost": "8,800,000 so'm",
+    "distanceQuota": 120,
+    "distanceDirections": [
+      "Gid hamrohligi va tarjimonlik faoliyati (Masofaviy)"
     ]
   },
   {
@@ -551,7 +664,16 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 65
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "kechki"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "tdpu",
@@ -607,6 +729,20 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 80
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 78,
+    "distanceCost": "7,200,000 so'm",
+    "distanceQuota": 350,
+    "distanceDirections": [
+      "Pedagogika va psixologiya (Masofaviy)",
+      "Boshlang'ich ta'lim (Masofaviy)"
     ]
   },
   {
@@ -653,6 +789,18 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 90
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 76,
+    "distanceCost": "7,800,000 so'm",
+    "distanceQuota": 140,
+    "distanceDirections": [
+      "Bino va inshootlar qurilishi (Masofaviy)"
     ]
   },
   {
@@ -699,6 +847,19 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 75
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 71.5,
+    "distanceCost": "7,400,000 so'm",
+    "distanceQuota": 150,
+    "distanceDirections": [
+      "Oziq-ovqat texnologiyasi (Masofaviy)",
+      "Kimyoviy texnologiya (Masofaviy)"
     ]
   },
   {
@@ -745,7 +906,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 80
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "wiut",
@@ -791,7 +960,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 140
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "turin",
@@ -836,7 +1013,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 110
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "cau",
@@ -890,6 +1075,18 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 140
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 68,
+    "distanceCost": "11,500,000 so'm",
+    "distanceQuota": 200,
+    "distanceDirections": [
+      "Biznes boshqaruvi va Marketing (Masofaviy)",
+      "Axborot texnologiyalari (Masofaviy)"
     ]
   },
   {
@@ -936,7 +1133,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 150
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "samdu",
@@ -994,6 +1199,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 80
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 80,
+    "distanceCost": "7,500,000 so'm",
+    "distanceQuota": 250,
+    "distanceDirections": [
+      "Amaliy matematika (Masofaviy)",
+      "Filologiya (Masofaviy)",
+      "Tarix (Masofaviy)"
     ]
   },
   {
@@ -1039,7 +1259,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 100
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "samdaqi",
@@ -1078,6 +1306,19 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 95
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 73.5,
+    "distanceCost": "7,200,000 so'm",
+    "distanceQuota": 120,
+    "distanceDirections": [
+      "Qurilish muhandisligi (Masofaviy)",
+      "Geodeziya va kartografiya (Masofaviy)"
     ]
   },
   {
@@ -1136,6 +1377,20 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 90
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 77,
+    "distanceCost": "7,200,000 so'm",
+    "distanceQuota": 220,
+    "distanceDirections": [
+      "Amaliy matematika va informatika (Masofaviy)",
+      "Boshlang'ich ta'lim (Masofaviy)"
     ]
   },
   {
@@ -1182,6 +1437,19 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 30,
         "quotaContract": 90
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 72,
+    "distanceCost": "7,000,000 so'm",
+    "distanceQuota": 160,
+    "distanceDirections": [
+      "Avtomatlashtirish va boshqaruv (Masofaviy)",
+      "Mashinasozlik texnologiyasi (Masofaviy)"
     ]
   },
   {
@@ -1233,6 +1501,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 75
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 75.5,
+    "distanceCost": "7,000,000 so'm",
+    "distanceQuota": 200,
+    "distanceDirections": [
+      "Biologiya (Masofaviy)",
+      "Boshlang'ich ta'lim (Masofaviy)",
+      "Matematika (Masofaviy)"
     ]
   },
   {
@@ -1278,7 +1561,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 20,
         "quotaContract": 90
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "namdu",
@@ -1329,6 +1620,20 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 75
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 74,
+    "distanceCost": "7,000,000 so'm",
+    "distanceQuota": 190,
+    "distanceDirections": [
+      "Axborot tizimlari va texnologiyalari (Masofaviy)",
+      "Iqtisodiyot (Masofaviy)"
     ]
   },
   {
@@ -1367,6 +1672,19 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 80
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 71,
+    "distanceCost": "6,900,000 so'm",
+    "distanceQuota": 130,
+    "distanceDirections": [
+      "Transport logistikasi (Masofaviy)",
+      "Energetika (Masofaviy)"
     ]
   },
   {
@@ -1425,6 +1743,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 35,
         "quotaContract": 120
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 77.5,
+    "distanceCost": "7,500,000 so'm",
+    "distanceQuota": 220,
+    "distanceDirections": [
+      "Turizm va mehmondo'stlik (Masofaviy)",
+      "Amaliy matematika (Masofaviy)",
+      "Xorijiy til va adabiyoti (Masofaviy)"
     ]
   },
   {
@@ -1463,7 +1796,15 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 95
       }
-    ]
+    ],
+    "studyModes": [
+      "kunduzgi"
+    ],
+    "distanceAvailable": false,
+    "distanceScore": null,
+    "distanceCost": null,
+    "distanceQuota": 0,
+    "distanceDirections": []
   },
   {
     "id": "urdu",
@@ -1514,6 +1855,20 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 35,
         "quotaContract": 110
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 74.5,
+    "distanceCost": "7,200,000 so'm",
+    "distanceQuota": 180,
+    "distanceDirections": [
+      "Matematika va axborot texnologiyalari (Masofaviy)",
+      "Filologiya (Masofaviy)"
     ]
   },
   {
@@ -1566,6 +1921,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 40,
         "quotaContract": 120
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 73,
+    "distanceCost": "7,200,000 so'm",
+    "distanceQuota": 190,
+    "distanceDirections": [
+      "Neft-gaz ishi (Masofaviy)",
+      "Geografiya (Masofaviy)",
+      "Boshlang'ich ta'lim (Masofaviy)"
     ]
   },
   {
@@ -1610,6 +1980,21 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 80
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 70,
+    "distanceCost": "6,800,000 so'm",
+    "distanceQuota": 160,
+    "distanceDirections": [
+      "Biologiya (Masofaviy)",
+      "Tarix (Masofaviy)",
+      "Pedagogika (Masofaviy)"
     ]
   },
   {
@@ -1661,6 +2046,20 @@ var UNIVERSITIES_RAW_DATA = [
         "quotaGrant": 25,
         "quotaContract": 65
       }
+    ],
+    "studyModes": [
+      "kunduzgi",
+      "masofaviy",
+      "sirtqi",
+      "kechki"
+    ],
+    "distanceAvailable": true,
+    "distanceScore": 69,
+    "distanceCost": "6,800,000 so'm",
+    "distanceQuota": 170,
+    "distanceDirections": [
+      "Ekologiya va atrof-muhit muhofazasi (Masofaviy)",
+      "Amaliy matematika (Masofaviy)"
     ]
   }
 ];

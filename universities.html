@@ -239,13 +239,13 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
           <!-- Main Search Input -->
-          <div class="sm:col-span-2 lg:col-span-4 relative">
+          <div class="sm:col-span-2 lg:col-span-3 relative">
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input 
               type="text" 
               id="univSearchInput" 
               oninput="filterUniversities()" 
-              placeholder="OTM nomi, qisqartmasi (TATU, O'zMU) yoki kodi..." 
+              placeholder="OTM nomi, qisqartmasi yoki kodi..." 
               class="w-full bg-brand-slate text-white text-sm pl-10 pr-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo transition-colors"
             >
           </div>
@@ -281,12 +281,23 @@
             </select>
           </div>
 
+          <!-- Study Mode Filter -->
+          <div class="lg:col-span-2">
+            <select id="studyModeSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer font-medium">
+              <option value="all">Barcha shakllar</option>
+              <option value="kunduzgi">Kunduzgi ta'lim</option>
+              <option value="masofaviy">🌐 Masofaviy (Online)</option>
+              <option value="sirtqi">Sirtqi ta'lim</option>
+              <option value="kechki">Kechki ta'lim</option>
+            </select>
+          </div>
+
           <!-- Sort Filter -->
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
             <select id="sortSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
-              <option value="grant_desc">Grant bali: Yuqoridan pastga</option>
-              <option value="grant_asc">Grant bali: Pastdan yuqoriga</option>
-              <option value="contract_asc">Kontrakt narxi arzonroq</option>
+              <option value="grant_desc">Grant bali: Yuqori</option>
+              <option value="grant_asc">Grant bali: Past</option>
+              <option value="contract_asc">Kontrakt: Arzon</option>
             </select>
           </div>
         </div>
