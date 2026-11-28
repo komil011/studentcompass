@@ -183,6 +183,44 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+    // 5. AI Chat Assistant API
+  if (pathname === '/api/ai-chat' && req.method === 'POST') {
+    const body = await parseJsonBody(req);
+    const message = body.message || '';
+    const currentScore = body.currentScore || 145.5;
+
+    const geminiKey = process.env.GEMINI_API_KEY;
+
+    if (geminiKey) {
+      try {
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`;
+        const systemInstruction = "Siz StudentCompass platformasining Compass AI nomli qabul va OTM maslahatchisi agentisiz. O'zbekiston OTMlari, DTM qabul qoidalari, grant va kontrakt ballari, masofaviy ta'lim bo'yicha aniq, do'stona va yordam beruvchi tarzda o'zbek tilida javob bering.";
+        
+        const gRes = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${systemInstruction}\nAbituriyent balli: ${currentScore}\nSavol: ${message}` }] }]
+          })
+        });
+
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          const reply = gData.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) {
+            sendJson(res, 200, { success: true, reply });
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Gemini API call failed, falling back to local reasoning:', err.message);
+      }
+    }
+
+    sendJson(res, 200, { success: true, fallbackToLocal: true });
+    return;
+  }
+
   // ==================== STATIC FILE SERVING ====================
 
   let reqPath = decodeURI(pathname);
