@@ -1073,7 +1073,7 @@
   <script src="js/app.js"></script>
   <script src="js/ai-agent.js"></script>
 
-  <!-- ==================== COMPASS AI AGENT FLOATING WIDGET ==================== -->
+  <!-- ==================== COMPASS AI AGENT FLOATING WIDGET (v2.0 Elite) ==================== -->
   <!-- 1. Floating Trigger Button -->
   <div id="aiAgentTrigger" class="fixed bottom-6 right-6 z-40 flex items-center">
     <button 
@@ -1107,12 +1107,79 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h3 class="font-bold text-white text-sm leading-tight">Compass AI</h3>
+            <h3 class="font-bold text-white text-sm leading-tight">Compass AI <span class="text-[10px] text-brand-cyan font-mono font-normal">v2.0</span></h3>
             <span class="px-1.5 py-0.2 rounded-full bg-brand-emerald/20 text-brand-emerald text-[9px] font-bold border border-brand-emerald/30">Online</span>
           </div>
-          <p class="text-[10px] text-gray-400">33 ta OTM va DTM 2026 qoidalari bazasi</p>
+          <p class="text-[10px] text-gray-400">33 ta OTM, Masofaviy & DTM 2026 bazasi</p>
         </div>
       </div>
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="toggleAiMaximize()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Kattalashtirish / Kichraytirish">
+          <i id="aiMaxIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <button type="button" onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Chatni tozalash">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+        <button type="button" onclick="toggleAiChat(false)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Yopish">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat Messages Scroll Container -->
+    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
+      <!-- Dynamic messages inserted here -->
+    </div>
+
+    <!-- Quick Prompt Suggestions Chips -->
+    <div class="px-3 py-2 border-t border-white/5 bg-black/20 flex-shrink-0 overflow-x-auto flex gap-1.5 scrollbar-none text-[11px]">
+      <button type="button" onclick="sendAiMessage('Menga 5 ta OTM tanlab ber (Oltin strategiya bo\'yicha)')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30 whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1">
+        ⚡ 5 ta OTM tanlab ber
+      </button>
+      <button type="button" onclick="sendAiMessage('Kalkulyatordagi ballim bo\'yicha qaysi OTMlarga kirsam bo\'ladi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        🎯 Ballimni tahlil qil
+      </button>
+      <button type="button" onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar qaysilar va ularning kontrakt narxi qancha?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        🌐 Masofaviy OTMlar
+      </button>
+      <button type="button" onclick="sendAiMessage('Eng arzon to\'lov-kontraktli OTMlar qaysilar?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        💰 Eng arzon kontraktlar
+      </button>
+      <button type="button" onclick="sendAiMessage('IELTS va chet tili sertifikati necha ball beradi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-purple-500/20 hover:text-purple-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        🎖️ IELTS / CEFR bali
+      </button>
+    </div>
+
+    <!-- Chat Input Area with Voice (STT) and Send -->
+    <div class="p-3 border-t border-white/10 bg-brand-slate/40 flex-shrink-0">
+      <form onsubmit="event.preventDefault(); sendAiMessage();" class="flex items-center gap-2">
+        <button 
+          type="button" 
+          id="aiVoiceBtn" 
+          onclick="toggleAiVoice()" 
+          class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0 border border-white/10"
+          title="Ovoz bilan gapirish (Mikrofon)"
+        >
+          <i data-lucide="mic" class="w-4 h-4"></i>
+        </button>
+        <input 
+          type="text" 
+          id="aiChatInput" 
+          placeholder="Savol bering yoki ovoz bilan gapiring..." 
+          autocomplete="off"
+          class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors"
+        >
+        <button 
+          type="submit" 
+          id="aiChatSendBtn"
+          class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95"
+          title="Yuborish"
+        >
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
       <div class="flex items-center gap-1">
         <button onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Chatni tozalash">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
