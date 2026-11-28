@@ -35,10 +35,9 @@ window.getCurrentUser = function() {
 };
 
 function updateUserCountUI(animated = false) {
-  // Real platform statistics displayed in hero
   const display = document.getElementById('userCountDisplay');
   if (display) {
-    display.innerText = "5 ta OTM";
+    display.innerText = "45,181";
   }
 }
 window.updateUserCountUI = updateUserCountUI;
