@@ -150,19 +150,23 @@
   }
 
   // Welcome Message with Rich Actions
+  const dbForWelcome = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE)) ? UNIVERSITIES_DATABASE : [];
+  const distCountForWelcome = dbForWelcome.filter(u => u.distanceAvailable).length || 22;
+  const univCountForWelcome = dbForWelcome.length || 33;
+
   const INITIAL_WELCOME = {
     sender: 'ai',
     time: getCurrentTime(),
-    text: `Assalomu alaykum! Men **Compass AI (v2.0)** — abituriyentlarning shaxsiy aqlli maslahatchisiman. ✨
+    text: `Assalomu alaykum! Men **Compass AI (v3.0)** — **${univCountForWelcome} ta OTMning 2026-yilgi rasmiy natijalari** bazasiga ulangan shaxsiy qabul maslahatchisiman. ✨
 
-Sizga quyidagi professional masalalarda yordam bera olaman:
-* ⚡ **5 ta OTMni tanlab berish:** Ballingizga mos 5 talik kafolatlangan OTM strategiyasini tuzib, bitta bosishda shaxsiy ro'yxatingizga saqlash;
-* 🎯 **Ball tahlili:** To'plagan ballingiz bo'yicha Davlat Granti va Kontrakt ehtimolligini hisoblash;
-* 🌐 **Masofaviy ta'lim (Online):** 22 ta OTMdagi masofaviy o'tish ballari, arzon kontrakt narxlari va kvotalari;
-* 📍 **Hududiy tavsiya:** Viloyatingizdagi eng qulay OTMlarni saralash;
-* 🎖️ **Sertifikat va imtiyozlar:** IELTS, CEFR (100% ball berish), Milliy sertifikat va harbiy tavsiyanomalar.
+Sizga quyidagi masalalarda real ma'lumotlar asosida yordam beraman:
+* ⚡ **5 ta OTMni tanlab berish:** Ballingizga mos 5 talik kafolatlangan OTM strategiyasini tuzib, ro'yxatingizga saqlash;
+* 🎯 **Ball tahlili:** Balingiz bo'yicha ${univCountForWelcome} ta OTM ichidan Grant va Kontrakt ehtimolligini hisoblash;
+* 🌐 **Masofaviy ta'lim (Online):** ${distCountForWelcome} ta OTMdagi masofaviy o'tish ballari, real kontrakt narxlari va kvotalari;
+* 🏛️ **Aniq OTM & Taqqoslash:** Istalgan OTMning fakultetlari, kvotalari va narxlarini ko'rish yoki 2 ta OTMni solishtirish;
+* 🎖️ **Sertifikat va imtiyozlar:** IELTS, CEFR (100% ball), Milliy sertifikat va harbiy tavsiyanomalar.
 
-*Mikrofon orqali ovoz bilan gapirishingiz yoki tayyor tugmalardan birini tanlashingiz mumkin!*`
+*Savolingizni yozing yoki mikrofon orqali gapiring!*`
   };
 
   function getCurrentTime() {
@@ -281,6 +285,9 @@ Sizga quyidagi professional masalalarda yordam bera olaman:
    * Batch Apply Top 5 Target Universities to User's Official Target List
    */
   function applyAutoTop5Univs(idsStr) {
+    if (window.requireAuth && !window.requireAuth("5 ta OTMni saqlash uchun avval ro'yxatdan o'ting!")) {
+      return;
+    }
     const ids = idsStr.split(',').map(s => s.trim()).filter(Boolean);
     if (!ids || ids.length === 0) return;
 
@@ -288,11 +295,11 @@ Sizga quyidagi professional masalalarda yordam bera olaman:
     if (typeof my5SelectedUnivIds !== 'undefined') {
       my5SelectedUnivIds = [...ids];
       try {
-        localStorage.setItem('student_compass_my5_univs', JSON.stringify(my5SelectedUnivIds));
+        localStorage.setItem('sc_target_5_univs', JSON.stringify(my5SelectedUnivIds));
       } catch (err) {}
     } else {
       try {
-        localStorage.setItem('student_compass_my5_univs', JSON.stringify(ids));
+        localStorage.setItem('sc_target_5_univs', JSON.stringify(ids));
       } catch (err) {}
     }
 
@@ -300,7 +307,7 @@ Sizga quyidagi professional masalalarda yordam bera olaman:
     if (typeof savedUnivIds !== 'undefined') {
       savedUnivIds = [...ids];
       try {
-        localStorage.setItem('student_compass_saved_univs', JSON.stringify(savedUnivIds));
+        localStorage.setItem('sc_saved_univs', JSON.stringify(savedUnivIds));
       } catch (err) {}
     }
 
@@ -518,653 +525,395 @@ Sizga quyidagi professional masalalarda yordam bera olaman:
    * Advanced Contextual Reasoning & Knowledge Engine (v3.0 Ultra)
    * Answers ANY question intelligently, specifically, and contextually.
    */
-  function generateAdvancedAiResponse(query) {
-    const originalQ = (query || '').trim();
-    const q = originalQ.toLowerCase()
+  function normalizeAiText(s) {
+    return (s || '').toLowerCase()
       .replace(/[ʻʼ`']/g, "'")
       .replace(/g[''ʼ`]/g, "g'")
       .replace(/o[''ʼ`]/g, "o'");
+  }
+
+  function findMatchingUniversitiesInQuery(q, db) {
+    const aliasMap = [
+      { id: 'ozmu', keys: ["o'zmu", 'ozmu', 'milliy universitet'] },
+      { id: 'tatu', keys: ['tatu', 'axborot texnologiyalari', 'tuit'] },
+      { id: 'tdtu', keys: ['tdtu', 'texnika universiteti', 'politex'] },
+      { id: 'tdyu', keys: ['tdyu', 'yuridik universitet', 'tdyi'] },
+      { id: 'tdiu', keys: ['tdiu', 'narxoz', 'iqtisodiyot universiteti'] },
+      { id: 'tmi', keys: ['tmi', 'moliya instituti'] },
+      { id: 'tta', keys: ['tta', 'toshkent tibbiyot akademiyasi', 'med akademiya'] },
+      { id: 'jidu', keys: ['jidu', 'jahon iqtisodiyoti va diplomatiya', 'diplomatiya'] },
+      { id: 'ozdjtu', keys: ["o'zdjtu", 'ozdjtu', 'jahon tillari'] },
+      { id: 'tdshu', keys: ['tdshu', 'sharqshunoslik'] },
+      { id: 'tdpu', keys: ['tdpu', 'nizomiy', 'pedagogika universiteti'] },
+      { id: 'taqu', keys: ['taqu', 'arxitektura va qurilish', 'taqi'] },
+      { id: 'tkti', keys: ['tkti', 'kimyo-texnologiya'] },
+      { id: 'inha', keys: ['inha'] },
+      { id: 'wiut', keys: ['wiut', 'westminster', 'vestminster'] },
+      { id: 'turin', keys: ['turin'] },
+      { id: 'cau', keys: ['cau', 'central asian', 'akfa'] },
+      { id: 'webster', keys: ['webster', 'vebster'] },
+      { id: 'samdu', keys: ['samdu', 'samarqand davlat universiteti'] },
+      { id: 'samdtu', keys: ['samdtu', 'samarqand tibbiyot'] },
+      { id: 'samdaqi', keys: ['samdaqi', 'samarqand arxitektura'] },
+      { id: 'fardu', keys: ['fardu', "farg'ona davlat universiteti"] },
+      { id: 'farpi', keys: ['farpi', "farg'ona politexnika"] },
+      { id: 'anddu', keys: ['anddu', 'andijon davlat universiteti'] },
+      { id: 'adti', keys: ['adti', 'andijon tibbiyot'] },
+      { id: 'namdu', keys: ['namdu', 'namangan davlat universiteti'] },
+      { id: 'nammqi', keys: ['nammqi', 'namangan muhandislik'] },
+      { id: 'buxdu', keys: ['buxdu', 'buxoro davlat universiteti'] },
+      { id: 'bdti', keys: ['bdti', 'buxoro tibbiyot'] },
+      { id: 'urdu', keys: ['urdu', 'urganch davlat'] },
+      { id: 'qardu', keys: ['qardu', 'qarshi davlat'] },
+      { id: 'terdu', keys: ['terdu', 'termiz davlat'] },
+      { id: 'qdu', keys: ['qdu', 'qoraqalpoq davlat', 'berdax'] }
+    ];
+
+    const matched = [];
+    for (const u of db) {
+      const sName = normalizeAiText(u.shortName);
+      const id = normalizeAiText(u.id);
+      const code = (u.code || '').toLowerCase();
+      const aliasEntry = aliasMap.find(a => a.id === id);
+      const aliasHit = aliasEntry ? aliasEntry.keys.some(k => q.includes(k)) : false;
+      const regexSName = sName ? new RegExp('\\b' + sName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i') : null;
+      const regexId = id ? new RegExp('\\b' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i') : null;
+      if (aliasHit || (regexSName && regexSName.test(q)) || (regexId && regexId.test(q)) || (code && q.includes(code))) {
+        matched.push(u);
+      }
+    }
+    return matched;
+  }
+
+  function formatUnivBullet(u, includeCost = true) {
+    let line = `* **${u.name}** (${u.shortName}): Grant **${u.grantScore}**, Kontrakt **${u.contractScore}**`;
+    if (includeCost) line += `, Narxi: ${u.avgContractCost}`;
+    if (u.distanceAvailable) line += ` • 🌐 *Masofaviy: ${u.distanceScore} ball (${u.distanceCost})*`;
+    line += ` [TUGMA:${u.id}:Ko'rish]`;
+    return line;
+  }
+
+  function generateAdvancedAiResponse(query) {
+    const originalQ = (query || '').trim();
+    const q = normalizeAiText(originalQ);
 
     const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE) && UNIVERSITIES_DATABASE.length > 0)
       ? UNIVERSITIES_DATABASE
       : (window.UNIVERSITIES_DATABASE || []);
 
-    const curScore = window.currentScore || window.effectiveScore || 145.5;
-
-    // Detect languages
+    const curScore = window.effectiveScore || window.currentScore || 145.5;
     const isRussian = /[а-яё]/i.test(q);
-    const isEnglish = (q.includes('where') || q.includes('university') || q.includes('score') || q.includes('apply') || q.includes('scholarship') || q.includes('contract') || q.includes('hello') || q.includes('how to'));
+    const isEnglish = /(where|university|score|apply|scholarship|contract|hello|how to)/i.test(q);
 
-    // Extract explicit score if mentioned
     const scoreMatch = q.match(/\b([5-9]\d|1[0-8]\d)(\.\d)?\b/);
     const score = scoreMatch ? parseFloat(scoreMatch[0]) : null;
+    const distUnivs = db.filter(u => u.distanceAvailable);
 
-    // -------------------------------------------------------------
-    // 1. SALOMLASHISH VA ERKIN SUHBAT / GREETINGS
-    // -------------------------------------------------------------
+    // 1. GREETINGS
     if (
-      q.startsWith('salom') || q.includes('assalomu alaykum') || q.includes('assalom') ||
-      q.includes('qalaysiz') || q.includes('qalaysan') || q.includes('yaxshimisiz') ||
-      q.includes('privet') || q.includes('привет') || q.includes('здравствуй') ||
-      q.includes('hello') || q.includes('hi ') || q === 'hi' ||
-      q.includes('kim bu') || q.includes('kimsen') || q.includes('vazifang nima') || q.includes('nima qila olasan')
+      q.startsWith('salom') || q.includes('assalom') || q.includes('qalaysiz') || q.includes('qalaysan') ||
+      q.includes('yaxshimisiz') || q.includes('privet') || q.includes('привет') || q.includes('здравствуй') ||
+      q.includes('hello') || q === 'hi' || q.startsWith('hi ') ||
+      q.includes('kim bu') || q.includes('vazifang') || q.includes('nima qila olasan')
     ) {
       if (isRussian) {
-        return "Здравствуйте! Я **Compass AI** — ваш персональный умный консультант по поступлению в вузы Узбекистана. ✨\n\nЯ могу помочь вам:\n* Выбрать **5 оптимальных вузов** по вашему баллу;\n* Рассчитать шансы на **Грант и Контракт**;\n* Найти лучшие направления (**IT, Медицина, Юриспруденция, Экономика**);\n* Узнать всё о **дистанционном обучении, стоимости контрактов и льготах**.\n\nЗадайте любой вопрос или укажите ваш балл!";
+        return `Здравствуйте! Я **Compass AI** — консультант, подключённый к официальной базе **${db.length} вузов Узбекистана** (итоги 2026 года). ✨\n\nПомогу вам:\n* Подобрать **5 оптимальных вузов** под ваш балл;\n* Рассчитать шансы на Грант и Контракт;\n* Сравнить вузы, факультеты и цены контрактов;\n* Рассказать о **${distUnivs.length} вузах с дистанционным обучением**.`;
       }
-      return "Assalomu alaykum! Men **Compass AI** — abituriyentlarning shaxsiy qabul va OTM bo'yicha aqlli maslahatchisiman. ✨\n\nSizga quyidagi masalalarda to'liq va aniq yordam bera olaman:\n* 🎯 **5 ta OTM tanlash:** Ballingizga qarab eng to'g'ri va kafolatlangan 5 talik OTMlar ro'yxatini shakllantirish;\n* 📊 **Ball tahlili:** To'plagan balingiz bilan Grant yoki Kontraktga kirish ehtimolini hisoblash;\n* 🏛️ **Yo'nalishlar va OTMlar:** IT, Huquq, Tibbiyot, Iqtisodiyot va boshqa sohalar bo'yicha OTMlar tahlili;\n* 🌐 **Masofaviy ta'lim (Online):** 22 ta OTMdagi arzon kontraktlar, o'tish ballari va qonuniy kuch;\n* 🎖️ **Sertifikatlar va imtiyozlar:** IELTS/CEFR (100% ball berish), Milliy sertifikat, harbiy tavsiyanoma va maxsus kvotalar.\n\n*Marhamat, o'zingizni qiziqtirgan savolni bering yoki to'plagan balingizni ayting!*";
+      return `Assalomu alaykum! Men **Compass AI** — saytdagi **${db.length} ta OTMning 2026-yilgi real ballari va narxlari** bazasiga ulangan aqlli maslahatchiman. ✨\n\nSizga quyidagilarda yordam bera olaman:\n* ⚡ **5 ta OTM tanlab berish:** Ballingiz bo'yicha real o'tish ballariga tayangan 5 talik strategiya;\n* 📊 **Ball tahlili:** ${db.length} ta OTM ichidan Grant va Kontrakt imkoniyatingizni hisoblash;\n* 🏛️ **OTM va taqqoslash:** Istalgan OTM fakultetlari, kvotasi va narxi (yoki 2 ta OTMni taqqoslash);\n* 🌐 **Masofaviy ta'lim:** Bazadagi ${distUnivs.length} ta masofaviy OTMning aniq bali va narxi.`;
     }
 
-    // Rahmat / Minnatdorchilik
-    if (q.includes('rahmat') || q.includes('tashakkur') || q.includes('katta rahmat') || q.includes('spasibo') || q.includes('спасибо') || q.includes('thank you') || q.includes('thanks')) {
-      return "Arzimaydi! Sizga yordam bera olganimdan juda xursandman. 😊\n\nKelajakdagi imtihonlaringizda va talabalik sari qadamingizda ulkan zafarlar tilayman! Agar yana qandaydir savolingiz yoki ikkilanishlaringiz bo'lsa, bemalol so'rashingiz mumkin.";
+    if (q.includes('rahmat') || q.includes('tashakkur') || q.includes('спасибо') || q.includes('thank')) {
+      return "Arzimaydi! Yordam bera olganimdan xursandman. 😊 Imtihonlarda muvaffaqiyat tilayman! Yana biror OTM yoki ball bo'yicha savol bo'lsa, bemalol yozing.";
     }
 
-    // -------------------------------------------------------------
-    // 2. ANIQ OTM HAQIDA SO'ROV (Specific University Lookup FIRST)
-    // -------------------------------------------------------------
-    const foundUniv = db.find(u => {
-      const sName = (u.shortName || '').toLowerCase();
-      const id = (u.id || '').toLowerCase();
-      const code = (u.code || '').toLowerCase();
-      const regexSName = new RegExp('\\b' + sName + '\\b', 'i');
-      const regexId = new RegExp('\\b' + id + '\\b', 'i');
-      const isWiut = (id === 'wiut' || sName === 'wiut') && (q.includes('westminster') || q.includes('vestminster') || q.includes('wiut'));
-      const isCau = (id === 'cau') && (q.includes('cau') || q.includes('akfa'));
-      return regexSName.test(q) || regexId.test(q) || (code && q.includes(code)) || isWiut || isCau;
-    });
-
-    if (foundUniv && (q.includes('haqida') || q.includes('universitet') || q.includes('qanday') || q.includes('otm') || q.includes('malumot') || q.includes("ma'lumot") || q.includes('balli') || q.includes('qayerda') || q.includes('narxi'))) {
-      return `🏛️ **${foundUniv.name} (${foundUniv.shortName})**\n\n` +
-        `* 📍 **Hudud:** ${foundUniv.region};\n` +
-        `* 🏷️ **Turi:** ${foundUniv.type};\n` +
-        `* 🏆 **Davlat Granti o'tish bali:** **${foundUniv.grantScore} ball** (Kvota: ~${foundUniv.grantQuota} ta);\n` +
-        `* 📜 **To'lov-kontrakt o'tish bali:** **${foundUniv.contractScore} ball** (Kvota: ~${foundUniv.contractQuota} ta);\n` +
-        `* 💰 **Kontrakt narxi:** ${foundUniv.avgContractCost};\n` +
-        `* 🎓 **Ta'lim shakllari:** ${(foundUniv.studyModes || ['kunduzgi']).join(', ')};\n` +
-        (foundUniv.distanceAvailable ? `* 🌐 **Masofaviy ta'lim:** Mavjud! O'tish bali: **${foundUniv.distanceScore}**, Narxi: **${foundUniv.distanceCost}** (Kvota: ${foundUniv.distanceQuota} ta);\n` : '') +
-        `* 📖 **Asosiy yo'nalishi:** ${foundUniv.direction}.\n\n` +
-        `[TUGMA:${foundUniv.id}:Fakultetlar va kvotalarni ko'rish]`;
+    // 2. UNIVERSITY COMPARISON OR SPECIFIC UNIVERSITY LOOKUP (FROM REAL 33-UNIV DB)
+    const mentionedUnivs = findMatchingUniversitiesInQuery(q, db);
+    if (mentionedUnivs.length >= 2) {
+      const u1 = mentionedUnivs[0];
+      const u2 = mentionedUnivs[1];
+      return `⚖️ **${u1.shortName} vs ${u2.shortName} — Real Baza Taqqoslash (2026 natijalari):**\n\n` +
+        `**1. ${u1.name} (${u1.shortName}):**\n` +
+        `* Hudud & Turi: ${u1.region} • ${u1.type}\n` +
+        `* Grant o'tish bali: **${u1.grantScore} ball** (Kvota: ${u1.grantQuota})\n` +
+        `* Kontrakt o'tish bali: **${u1.contractScore} ball** (Kvota: ${u1.contractQuota})\n` +
+        `* Kontrakt narxi: **${u1.avgContractCost}**\n` +
+        (u1.distanceAvailable ? `* 🌐 Masofaviy: **${u1.distanceScore} ball** (${u1.distanceCost})\n` : `* 🌐 Masofaviy: Mavjud emas\n`) +
+        `[TUGMA:${u1.id}:${u1.shortName} batafsil]\n\n` +
+        `**2. ${u2.name} (${u2.shortName}):**\n` +
+        `* Hudud & Turi: ${u2.region} • ${u2.type}\n` +
+        `* Grant o'tish bali: **${u2.grantScore} ball** (Kvota: ${u2.grantQuota})\n` +
+        `* Kontrakt o'tish bali: **${u2.contractScore} ball** (Kvota: ${u2.contractQuota})\n` +
+        `* Kontrakt narxi: **${u2.avgContractCost}**\n` +
+        (u2.distanceAvailable ? `* 🌐 Masofaviy: **${u2.distanceScore} ball** (${u2.distanceCost})\n` : `* 🌐 Masofaviy: Mavjud emas\n`) +
+        `[TUGMA:${u2.id}:${u2.shortName} batafsil]`;
     }
 
-    // -------------------------------------------------------------
-    // 3. IMTIHON SANALARI VA DTM QABUL KALENDARI (2025/2026)
-    // -------------------------------------------------------------
-    if (
-      (q.includes('imtihon') && (q.includes('qachon') || q.includes('vaqti') || q.includes('kuni') || q.includes('boshlanadi'))) ||
-      q.includes('qabul qachon') || q.includes('hujjat topshirish qachon') ||
-      q.includes('dtm qachon') || q.includes('mandat qachon') || q.includes('qabul boshlanadi') ||
-      q.includes('test qachon') || q.includes('qabul sanalari') || q.includes('royxatdan otish qachon') ||
-      q.includes("ro'yxatdan o'tish qachon") || q.includes('dtm sanalari') || q.includes('когда экзамен')
-    ) {
-      return `📅 **2025/2026-o'quv yili uchun Rasmiy DTM Qabul Kalendari:**\n\n` +
-        `**1-bosqich: Onlayn ro'yxatdan o'tish va test fanlarini tanlash**\n` +
-        `* **Muddat:** **20-iyundan 20-iyulgacha** (bir oy davomida);\n` +
-        `* **Qayerda:** Bilimni baholash agentligining rasmiy **my.uzbmb.uz** portali yoki **my.gov.uz** orqali;\n` +
-        `* Ushbu bosqichda abituriyent faqat test topshirish hududi, ta'lim tili va fanlar majmuasini tanlaydi (OTM tanlanmaydi).\n\n` +
-        `**2-bosqich: Test sinovlari o'tkazilishi**\n` +
-        `* **Muddat:** **Iyul oyining oxiri – Avgust oyining boshi**;\n` +
-        `* Test natijalari test topshirilgan kunning ertasigayoq abituriyentning shaxsiy kabinetida e'lon qilinadi.\n\n` +
-        `**3-bosqich: 5 ta OTM va ta'lim shakllarini tanlash**\n` +
-        `* **Muddat:** Barcha hududlarda test sinovlari to'liq yakunlangandan so'ng **15 kun mobaynida**;\n` +
-        `* Abituriyent o'zining aniq to'plagan bali bilan 5 tagacha OTM, ta'lim yo'nalishi va ta'lim shaklini (kunduzgi, sirtqi, kechki, masofaviy) tanlaydi.\n\n` +
-        `**4-bosqich: Yakuniy tanlov natijalari (Mandat)**\n` +
-        `* **Muddat:** 5 ta OTM tanlash muddati tugagandan so'ng 7-10 kun ichida (avgust oyining o'rtalarida) to'liq e'lon qilinadi.`;
-    }
-
-    // -------------------------------------------------------------
-    // 4. SERTIFIKATLAR VA TIL BALLARI (IELTS, CEFR, MILLIY SERTIFIKAT)
-    // -------------------------------------------------------------
-    if (
-      q.includes('ielts') || q.includes('cefr') || q.includes('toefl') || q.includes('milliy sertifikat') ||
-      q.includes('til sertifikat') || q.includes('sertifikat ball') || q.includes('sertifikat necha ball') ||
-      q.includes('ingliz tili sertifikat') || q.includes('sertifikat imtiyozi') || q.includes('сертификат')
-    ) {
-      return `🎖️ **DTM Qabulida Til va Fan Sertifikatlari bo'yicha Rasmiy Qoidalar:**\n\n` +
-        `**1. Chet tili sertifikatlari (IELTS, CEFR, TOEFL, TestDaF va h.k.):**\n` +
-        `Hozirgi amaldagi tartibga ko'ra, **B2 va undan yuqori (IELTS 5.5+)** darajadagi xalqaro yoki milliy sertifikatga ega bo'lgan abituriyentga chet tili fanidan **100% MAKSIMAL BALL** beriladi va ular bu fandan test topshirmaydi:\n` +
-        `* Agar Chet tili **1-mutaxassislik fani** bo'lsa: **93.0 ball (100%)** beriladi;\n` +
-        `* Agar Chet tili **2-mutaxassislik fani** bo'lsa: **63.0 ball (100%)** beriladi;\n` +
-        `* Majburiy fanlar blokidagi chet tili uchun esa: **10.0 ball (100%)** beriladi.\n` +
-        `* *Eslatma: B1 daraja faqat pedagogik bo'lmagan ba'zi sirtqi yoki texnikum yo'nalishlarida qisman inobatga olinishi mumkin, oliy ta'limda 100% ball uchun kamida B2 talab etiladi.*\n\n` +
-        `**2. Boshqa umumta'lim fanlari (Milliy sertifikat — Matematika, Fizika, Ona tili va h.k.):**\n` +
-        `* **A+, A daraja:** Ushbu fanning maksimal baliga nisbatan **100% ball**;\n` +
-        `* **B+, B daraja:** Ushbu fanning maksimal baliga nisbatan **85% proporsional ball**;\n` +
-        `* **C+, C daraja:** Ushbu fanning maksimal baliga nisbatan **70% proporsional ball** beriladi.\n\n` +
-        `💡 *Maslahat: Sertifikatingizni my.uzbmb.uz orqali ro'yxatdan o'tish paytida shaxsiy kabinetingizga kiritib tasdiqlatishingiz shart!*`;
-    }
-
-    // -------------------------------------------------------------
-    // 5. HARBIY IMTIYOZ VA TAVSIYANOMA
-    // -------------------------------------------------------------
-    if (q.includes('harbiy') || q.includes('muddatli harbiy') || (q.includes('tavsiyanoma') && !q.includes('xotin'))) {
-      return `🎖️ **Muddatli Harbiy Xizmatni O'taganlar Imtiyozi (Rasmiy Qoidalar):**\n\n` +
-        `Qurolli Kuchlar safida muddatli harbiy xizmatni o'tab, qism qo'mondonligining **tegishli tavsiyanomasiga** ega bo'lgan abituriyentlar uchun quyidagi 2 ta kuchli imtiyoz beriladi:\n\n` +
-        `**1. To'plangan ballga +50% ball qo'shilishi:**\n` +
-        `* Abituriyent DTM testida to'plagan umumiy balining 50 foizi miqdorida qo'shimcha ball oladi (masalan: 100.0 ball to'plasangiz, unga +50.0 ball qo'shilib, yakuniy balingiz **150.0 ball** bo'ladi);\n` +
-        `* Bu ball sizga kontrakt yoki grantga kirish imkoniyatini keskin oshiradi.\n\n` +
-        `**2. Alohida harbiy kvota tanlovi:**\n` +
-        `* Harbiy tavsiyanomaga ega bo'lganlar OTMning umumiy kvotasidan tashqari alohida ajratilgan **5% lik kvota** doirasida faqat o'zaro bellashadilar.\n\n` +
-        `⚠️ *Eslatma: Tavsiyanomaning amal qilish muddati berilgan kundan boshlab 3 yil hisoblanadi.*`;
-    }
-
-    // -------------------------------------------------------------
-    // 6. XOTIN-QIZLAR KVOTASI VA ZULFIYA MUKOFOTI
-    // -------------------------------------------------------------
-    if (q.includes('xotin-qiz') || q.includes('xotin qiz') || q.includes('ayollar daftari') || q.includes('qizlar kvotasi') || q.includes('zulfiya')) {
-      return `👩‍🎓 **Xotin-Qizlar Uchun 4% lik Qo'shimcha Davlat Granti Kvotasi:**\n\n` +
-        `**1. Tavsiyanoma kimlarga beriladi?**\n` +
-        `* Kam ta'minlangan oilalardagi xotin-qizlar;\n` +
-        `* To'liqsiz oilada tarbiyalanayotgan, otasi yoki onasi vafot etgan qizlar;\n` +
-        `* I va II guruh nogironligi bo'lgan shaxslar oilasidagi qizlar.\n\n` +
-        `**2. Tanlov va qabul tartibi:**\n` +
-        `* Oila va xotin-qizlar qo'mitasi tavsiyanomasiga ega qizlar uchun umumiy qabul parametrlariga qo'shimcha ravishda **4 foizli davlat granti** ajratiladi;\n` +
-        `* Ular DTM testida kamida **56.7 ball** to'plagan holda, faqat o'zaro tavsiyanomaga ega bo'lgan qizlar ichida grant kvotasi uchun tanlovda qatnashadilar;\n` +
-        `* Shuningdek, talaba bo'lgan xotin-qizlar uchun yillik ta'lim krediti **0% (mutlaqo foizsiz)** taqdim etiladi!`;
-    }
-
-    // -------------------------------------------------------------
-    // 7. NOGIRONLIK VA BOSHQA MAXSUS KVOTALAR
-    // -------------------------------------------------------------
-    if (q.includes('nogironlik') || q.includes('temir daftar') || q.includes('chin yetim') || q.includes('mehribonlik uyi')) {
-      return `🎗️ **Ijtimoiy Himoyaga Muhtoj Abituriyentlar Uchun Davlat Kvotalari:**\n\n` +
-        `* **Nogironligi bo'lgan shaxslar:** I va II guruh nogironligi bo'lgan shaxslar uchun umumiy qabul kvotalariga qo'shimcha **2% lik davlat granti** ajratiladi (minimal ball: 56.7 ball);\n` +
-        `* **Chin yetimlar:** "Mehribonlik uyi" bitiruvchilari va ota-ona qaramog'idan mahrum bo'lgan bolalar uchun qo'shimcha 1% lik grant kvotasi beriladi;\n` +
-        `* **Ijtimoiy reyestr:** Ijtimoiy himoya reyestriga kiritilgan oilalar farzandlari uchun kontrakt to'lovlarini qoplash bo'yicha davlat subsidiya va yordam dasturlari mavjud.`;
-    }
-
-    // -------------------------------------------------------------
-    // 8. MASOFAVIY TA'LIM (ONLINE DIPLOM, QONUNIY KUCHI, NARXLARI)
-    // -------------------------------------------------------------
-    if (
-      q.includes('masofaviy') || q.includes('дистанционн') || q.includes("online ta'lim") || q.includes('online talim') ||
-      q.includes("diplomi o'tadimi") || q.includes('diplom otadimi') || q.includes('masofaviy diplom') ||
-      q.includes("masofaviy o'qish") || q.includes('masofaviy qanday')
-    ) {
-      const distUnivs = db.filter(u => u.distanceAvailable);
-      return `🌐 **Masofaviy ta'lim (Online ta'lim) — Qonuniyligi, Narxlari va OTMlar:**\n\n` +
-        `**1. Diplomi qonuniy kuchga egami va ishga o'tadimi?**\n` +
-        `* **Ha, 100% qonuniy va teng kuchga ega!** O'zbekiston Respublikasi "Ta'lim to'g'risida"gi Qonunining 15-moddasiga muvofiq, masofaviy ta'lim rasmiy davlat ta'lim shakli hisoblanadi.\n` +
-        `* Bitiruvchilarga **davlat namunasidagi rasmiy bakalavr diplomi** beriladi. Unda "masofaviy" so'zi yozilmaydi, diplom kunduzgi diplom bilan huquqiy jihatdan mutlaqo tengdir!\n` +
-        `* Davlat idoralari, vazirliklar, xalqaro kompaniyalar va xususiy sektorda ishlash yoki magistraturaga topshirishda hech qanday cheklov yo'q.\n\n` +
-        `**2. Afzalliklari:**\n` +
-        `* **Uyda yoki ishdan ajralmagan holda o'qish:** Darslar LMS platformasi orqali onlayn olib boriladi;\n` +
-        `* **O'tish ballari pastroq:** 70 – 90 ball to'plagan abituriyentlar ham erkin qabul qilinadi;\n` +
-        `* **To'lov-kontrakti juda hamyonbop:** Yiliga atigi **6.8 mln – 8.5 mln so'm**.\n\n` +
-        `**3. Masofaviy ta'lim mavjud asosiy OTMlar (${distUnivs.length} ta OTM):**\n` +
-        `* **TATU** (Axborot texnologiyalari): 82.5 ball, 7.8 mln so'm [TUGMA:tatu:Ko'rish]\n` +
-        `* **O'zMU** (Iqtisodiyot va IT): 86.4 ball, 7.5 mln so'm [TUGMA:ozmu:Ko'rish]\n` +
-        `* **SamDU** (Filologiya va Aniq fanlar): 78.5 ball, 7.0 mln so'm [TUGMA:samdu:Ko'rish]\n` +
-        `* **FarDU** (Gumanitar va Pedagogika): 74.0 ball, 6.8 mln so'm [TUGMA:fardu:Ko'rish]\n` +
-        `* **CAU (Central Asian University)**: 85.0 ball, 8.5 mln so'm [TUGMA:cau:Ko'rish]\n\n` +
-        `⚠️ *Muhim eslatma: Tibbiyot (Davolash, Stomatologiya) va Huquqshunoslik (bakalavr) bo'yicha qonunan masofaviy ta'lim taqiqlangan, ular faqat kunduzgi shaklda o'qitiladi.*`;
-    }
-
-    // -------------------------------------------------------------
-    // 9. TA'LIM SHAKLLARI — SIRTQI VA KECHKI TA'LIM
-    // -------------------------------------------------------------
-    if (
-      q.includes('sirtqi') || q.includes('kechki') || q.includes("ta'lim shakli") ||
-      q.includes('sirtqi bormi') || q.includes("sirtqi ta'lim") || q.includes("kechki ta'lim")
-    ) {
-      return `📚 **Sirtqi va Kechki Ta'lim Shakllari bo'yicha To'liq Ma'lumot:**\n\n` +
-        `**1. Sirtqi ta'lim:**\n` +
-        `* O'qish muddati odatda **5 yil** (ba'zi yo'nalishlarda 4 yil);\n` +
-        `* Talaba semestr davomida mustaqil o'qiydi va faqat sessiya paytida (yiliga 2 marta, 1 oydan) universitetga boradi;\n` +
-        `* Ishlayotgan talabalar uchun sessiya davrida ish joyidan maoshi saqlangan holda o'quv ta'tili beriladi;\n` +
-        `* *Eslatma: Pedagogika sohasidagi sirtqi ta'limga faqat maktab yoki bog'chada kamida 5 yillik pedagogik stajga ega bo'lganlar qabul qilinadi. Boshqa sohalarda staj shart emas.*\n\n` +
-        `**2. Kechki ta'lim:**\n` +
-        `* Darslar dushanbadan jumagacha, soat 17:00 yoki 18:00 dan keyin boshlanadi;\n` +
-        `* Kunduzi bemalol ishlash va kechqurun to'g'ridan-to'g'ri universitetda jonli dars olish imkoniyati;\n` +
-        `* O'qish muddati: **4 yil**;\n` +
-        `* O'tish ballari kunduzgiga qaraganda ancha pastroq bo'ladi.\n\n` +
-        `💡 *Maslahat: 5 ta OTM tanlash vaqtida siz bir yo'la ham kunduzgi, ham sirtqi, ham masofaviy ta'lim shakllarini aralashtirib tanlashingiz mumkin!*`;
-    }
-
-    // -------------------------------------------------------------
-    // 10. TO'LOV-KONTRAKT, BO'LIB TO'LASH VA TA'LIM KREDITI
-    // -------------------------------------------------------------
-    if (
-      q.includes("ta'lim kredit") || q.includes('talim kredit') || q.includes('kredit foiz') ||
-      q.includes('kredit qanday olinadi') || q.includes('qizlarga kredit') || q.includes('foizsiz kredit') ||
-      q.includes("kontrakt to'lash") || q.includes("bo'lib to'lash") || q.includes('kontrakt muddati')
-    ) {
-      return `💳 **Ta'lim Krediti va To'lov-Kontraktni Bo'lib To'lash Tartibi:**\n\n` +
-        `**1. Imtiyozli Ta'lim Krediti (Talabalar uchun):**\n` +
-        `* **Xotin-qizlar va talaba qizlar uchun: 0% (MUTLAQO FOIZSIZ)!** Foiz stavkasi Moliya vazirligi huzuridagi Ta'lim kreditini moliyalashtirish jamg'armasi tomonidan 100% to'liq qoplanadi.\n` +
-        `* **Yigitlar uchun:** Markaziy bankning amaldagi asosiy stavkasida (yillik 14-17% atrofida);\n` +
-        `* **Qaytarish muddati:** O'qish rasman tamomlangandan keyin, **7-oydan boshlab 7 yil davomida** qaytariladi! Ya'ni o'qish paytida faqat foiz to'lanishi mumkin (yigitlar uchun), asosiy qarz ishga kirgandan keyin to'lanadi.\n` +
-        `* **Qayerdan olinadi:** **talim-krediti.mf.uz** portali yoki istalgan tijorat banki (Xalq banki, Agrobank, Mikrokreditbank, Ipoteka bank va h.k.) orqali onlayn ariza beriladi.\n\n` +
-        `**2. To'lov-kontraktni 4 qismga bo'lib to'lash:**\n` +
-        `Davlat OTMlarida yillik kontraktni birato'la to'lash shart emas, qonun bo'yicha 4 qismga bo'linadi:\n` +
-        `* 1-qism (kamida 25%): **15-sentabrgacha** (1-kurslar uchun 15-oktabrgacha);\n` +
-        `* 2-qism (25%): **1-yanvargacha**;\n` +
-        `* 3-qism (25%): **1-aprelgacha**;\n` +
-        `* 4-qism (25%): **1-iyulgacha**.`;
-    }
-
-    // -------------------------------------------------------------
-    // 11. SUPER-KONTRAKT (TABAQALASHTIRILGAN TO'LOV-KONTRAKT)
-    // -------------------------------------------------------------
-    if (
-      q.includes('super kontrakt') || q.includes('superkontrakt') || q.includes('super-kontrakt') ||
-      q.includes('tabaqalashtirilgan') || q.includes('ball yetmasa') || q.includes("qo'shimcha qabul")
-    ) {
-      return `📈 **Super-Kontrakt (Tabaqalashtirilgan to'lov-kontrakt) Qoidalari:**\n\n` +
-        `Agar siz tanlagan yo'nalishingiz bo'yicha kontrakt chegarasiga yetmay qolsangiz, lekin **56.7 balldan yuqori** to'plagan bo'lsangiz, super-kontrakt asosida o'qishga qabul qilinishingiz mumkin:\n\n` +
-        `**1. Kontrakt chegarasiga 4 ballgacha yetmaganlar uchun (eng yengil tarif):**\n` +
-        `* **1.0 ballgacha yetmasa:** Oddiy bazaviy kontraktning **1.5 barobari**;\n` +
-        `* **1.1 balldan 2.0 ballgacha yetmasa:** Oddiy kontraktning **2.0 barobari**;\n` +
-        `* **2.1 balldan 3.0 ballgacha yetmasa:** Oddiy kontraktning **2.5 barobari**;\n` +
-        `* **3.1 balldan 4.0 ballgacha yetmasa:** Oddiy kontraktning **3.0 barobari**.\n\n` +
-        `**2. 4 balldan ko'p yetmagan, lekin 56.7 balldan oshganlar uchun:**\n` +
-        `* Yo'nalish nufuziga qarab **8 barobardan 25 barobargacha** belgilangan (masalan, Yurisprudensiyada 20-25 barobar, Pedagogika va ITda 8-10 barobar);\n` +
-        `* ⚠️ **Eng muhim qoida:** Super-kontrakt miqdori **faqat birinchi o'quv yili (1-kurs) uchun** to'lanadi! 2-kursdan boshlab talaba oddiy kontrakt to'lab o'qishni davom ettiradi.`;
-    }
-
-    // -------------------------------------------------------------
-    // 12. YOTOQXONA (TTJ) VA IJARA SUBSIDIYASI
-    // -------------------------------------------------------------
-    if (q.includes('yotoqxona') || q.includes('ttj') || q.includes('turar joy') || q.includes('ijara') || q.includes('общежити')) {
-      return `🏠 **Talabalar Yotoqxonasi (TTJ) va Ijara Subsidiyasi:**\n\n` +
-        `**1. Talabalar yotoqxonasiga (TTJ) ariza topshirish:**\n` +
-        `* Barcha davlat OTMlari yotoqxonalariga arizalar **my.gov.uz** portali orqali avgust oyidan onlayn qabul qilinadi;\n` +
-        `* 1-kurs talabalari, chekka viloyatdan kelganlar, xotin-qizlar va ijtimoiy himoyaga muhtoj talabalar navbatsiz joylashtiriladi;\n` +
-        `* Yotoqxona to'lovi o'rtacha oyiga 150,000 – 250,000 so'm atrofida bo'lib, kommunal xizmatlarni o'z ichiga oladi.\n\n` +
-        `**2. Ijara to'lovi uchun 50% davlat subsidiyasi:**\n` +
-        `* Yotoqxonaga sig'magan talabalar ijara xonadonida tursa, davlat oylik ijara haqining **50 foizini (Toshkentda 1 BHM = ~375,000 so'mgacha, viloyatlarda 0.5 BHM)** qoplab beradi;\n` +
-        `* Buning uchun ijara shartnomasi soliq idorasida ro'yxatdan o'tkazilib, fakultet tyutoriga topshiriladi.`;
-    }
-
-    // -------------------------------------------------------------
-    // 13. STIPENDIYA VA TALABALARGA TO'LOVLAR
-    // -------------------------------------------------------------
-    if (q.includes('stipendiya') || q.includes('stipendiya qancha') || q.includes('stipendiya bormi') || q.includes('стипенди')) {
-      return `💵 **Talabalar Stipendiyasi va Moddiy Rag'batlantirish:**\n\n` +
-        `**1. Davlat granti talabalari:**\n` +
-        `* Davlat granti asosida qabul qilingan barcha 1-kurs talabalariga 1-semestrda bazaviy stipendiya (~600,000+ so'm) kafolatlangan holda to'lanadi;\n` +
-        `* 2-semestrdan boshlab sessiyadagi baholarga qarab stipendiya miqdori oshirilishi mumkin (A'lochi talabalar uchun +20% ustama).\n\n` +
-        `**2. To'lov-kontrakt talabalari:**\n` +
-        `* Kontraktda o'qiydigan talabalar shartnoma tuzish vaqtida "Stipendiyali" yoki "Stipendiyasiz" to'lov shaklini o'zlari tanlaydilar (stipendiyasiz kontrakt arzonroq bo'ladi).\n\n` +
-        `**3. Davlat nomli stipendiyalari:**\n` +
-        `* Yuqori ilmiy va jamoatchilik faolligi ko'rsatgan 3-4 kurs talabalari uchun Beruniy, Navoiy, Ibn Sino, Ulug'bek va Prezident davlat stipendiyalari beriladi (~1.5 – 2.5 mln so'm/oy).`;
-    }
-
-    // -------------------------------------------------------------
-    // 14. O'QISHNI KO'CHIRISH (PEREVOD)
-    // -------------------------------------------------------------
-    if (
-      q.includes('perevod') || q.includes("o'qishni ko'chirish") || q.includes('oqishni kochirish') ||
-      q.includes('xususiy otmdan davlatga') || q.includes('chet eldan perevod') || q.includes('transfer') || q.includes('перевод')
-    ) {
-      return `🔄 **O'qishni Ko'chirish (Perevod) Bo'yicha Rasmiy Tartib:**\n\n` +
-        `**1. Ariza topshirish muddatlari va portali:**\n` +
-        `* Arizalar har yili yozda **15-iyuldan 5-avgustga qadar** Oliy ta'lim vazirligining rasmiy **transfer.edu.uz** portali orqali topshiriladi.\n\n` +
-        `**2. Xususiy va xorijiy OTMlardan davlat OTMlariga ko'chirish:**\n` +
-        `* Maxsus DTM test sinovi topshiriladi;\n` +
-        `* O'sha yo'nalish bo'yicha belgilangan minimal o'tish balini to'plagan talabalargina davlat OTMlariga to'lov-kontrakt asosida qabul qilinadi;\n` +
-        `* Ball yetmagan taqdirda super-kontrakt asosida ko'chirishga ruxsat berilishi mumkin.\n\n` +
-        `**3. Davlat OTMlari o'rtasida ko'chirish (Uzrli sabablar):**\n` +
-        `* Talaba turmushga chiqqanda (turmush o'rtog'ining yashash joyiga);\n` +
-        `* Davlat xizmatchisi bo'lgan ota-ona boshqa viloyatga ish yuzasidan ko'chirilganda imtihonsiz ko'chirishga ruxsat etiladi.`;
-    }
-
-    // -------------------------------------------------------------
-    // 15. YURISPRUDENSIYA / HUQUQSHUNOSLIK SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('huquq') || q.includes('yurist') || q.includes('yurisprudensiya') ||
-      q.includes('advokat') || q.includes('sudya') || q.includes('prokuror') || q.includes('tergov') || q.includes('юрист') || q.includes('юриспруденц')
-    ) {
-      const lawUnivs = db.filter(u => 
-        u.shortName === 'TDYU' || 
-        (u.direction && (u.direction.toLowerCase().includes('yurisprudensiya') || u.direction.toLowerCase().includes('huquq')))
-      );
-
-      let reply = `⚖️ **Yurisprudensiya va Huquqshunoslik OTMlari bo'yicha Tahlil:**\n\n` +
-        `**Fanlar majmuasi (DTM):**\n` +
-        `1. **Tarix** — 30 ta savol × 3.1 ball = **93.0 ball**;\n` +
-        `2. **Chet tili** — 30 ta savol × 2.1 ball = **63.0 ball**;\n` +
-        `* Majburiy fanlar (Ona tili, Matematika, O'zbekiston tarixi) — 30 ta savol = **33.0 ball**.\n` +
-        `* **Jami maksimal ball:** 189.0 ball.\n\n` +
-        `**Yetakchi Huquq OTMlari:**\n`;
-
-      lawUnivs.forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore} ball**, Kontrakt: **${u.contractScore} ball**, Narxi: ${u.avgContractCost} [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-
-      reply += `\n💡 *Muhim: Yuridik yo'nalishlarda raqobat juda kuchli bo'lgani uchun Chet tili bo'yicha kamida B2/IELTS 5.5+ sertifikati olish tavsiya etiladi (bu sizga 63 ballni 100% kafolatlaydi).*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 16. IT, DASTURLASH VA AXBOROT XAVFSIZLIGI SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('it ') || q.includes('dastur') || q.includes('kompyuter') || q.includes('kiberxavfsizlik') ||
-      q.includes("sun'iy intellekt") || q.includes('suniy intellekt') || q.includes('software') || q.includes('dasturchi') ||
-      q.includes('программир') || q.includes('информатик')
-    ) {
-      const itUnivs = db.filter(u => 
-        u.shortName === 'TATU' || u.shortName === 'Inha' || u.shortName === 'CAU' ||
-        (u.direction && (u.direction.toLowerCase().includes('dastur') || u.direction.toLowerCase().includes('axborot') || u.direction.toLowerCase().includes('kompyuter') || u.direction.toLowerCase().includes('intellekt')))
-      );
-
-      let reply = `💻 **IT, Dasturlash va Kiberxavfsizlik OTMlari Tahlili:**\n\n` +
-        `**Fanlar majmuasi (DTM):**\n` +
-        `1. **Matematika** — 3.1 ball (Maksimal: 93.0 ball);\n` +
-        `2. **Fizika** (yoki Chet tili) — 2.1 ball (Maksimal: 63.0 ball);\n` +
-        `* Majburiy 3 ta fan — 33.0 ball.\n\n` +
-        `**Asosiy IT OTMlari va ballari:**\n`;
-
-      itUnivs.slice(0, 6).forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore}**, Kontrakt: **${u.contractScore}**`;
-        if (u.distanceAvailable) {
-          reply += ` • 🌐 *Masofaviy: ${u.distanceScore} ball (${u.distanceCost})*`;
-        }
-        reply += ` [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-
-      reply += `\n💡 *Tavsiya: IT yo'nalishida TATU va O'zMUda masofaviy ta'lim ham mavjud (o'tish bali 82-86 ball atrofida, to'lov 7.5-7.8 mln so'm).*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 17. TIBBIYOT VA FARMATSEVTIKA SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('tibbiyot') || q.includes('shifokor') || q.includes('doktor') || q.includes('vrach') ||
-      q.includes('stomatolog') || q.includes('davolash') || q.includes('pediatriya') || q.includes('farmatsevt') ||
-      q.includes('медицин') || q.includes('врач')
-    ) {
-      const medUnivs = db.filter(u => 
-        u.shortName === 'TTA' || u.shortName === 'SamDTU' || u.shortName === 'ADTI' || u.shortName === 'BDTI' ||
-        (u.direction && (u.direction.toLowerCase().includes('davolash') || u.direction.toLowerCase().includes('tibbiyot') || u.direction.toLowerCase().includes('stomatolog')))
-      );
-
-      let reply = `🩺 **Tibbiyot, Stomatologiya va Farmatsevtika OTMlari Tahlili:**\n\n` +
-        `**Fanlar majmuasi (DTM):**\n` +
-        `1. **Biologiya** — 30 ta savol × 3.1 ball = **93.0 ball**;\n` +
-        `2. **Kimyo** — 30 ta savol × 2.1 ball = **63.0 ball**;\n` +
-        `* Majburiy blok — 33.0 ball.\n\n` +
-        `**Asosiy Davlat Tibbiyot OTMlari:**\n`;
-
-      medUnivs.forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore} ball**, Kontrakt: **${u.contractScore} ball** [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-
-      reply += `\n⚠️ *Diqqat: Tibbiyotda sirtqi yoki masofaviy ta'lim mutlaqo mavjud emas, faqat 100% kunduzgi shaklda o'qitiladi. Shifokorlikka kirish uchun kamida 130-140+ ball to'plash talab etiladi.*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 18. IQTISODIYOT, MOLIYA, BANK VA BUXGALTERIYA SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('iqtisod') || q.includes('moliya') || q.includes('bank') || q.includes('buxgalter') ||
-      q.includes('biznes') || q.includes('menejment') || q.includes('marketing') || q.includes('audit') ||
-      q.includes('эконом') || q.includes('финанс')
-    ) {
-      const econUnivs = db.filter(u => 
-        u.shortName === 'TDIU' || u.shortName === 'TMI' || u.shortName === 'WIUT' ||
-        (u.direction && (u.direction.toLowerCase().includes('iqtisod') || u.direction.toLowerCase().includes('moliya') || u.direction.toLowerCase().includes('bank')))
-      );
-
-      let reply = `📊 **Iqtisodiyot, Moliya va Biznes Boshqaruvi OTMlari:**\n\n` +
-        `**Fanlar majmuasi (DTM):**\n` +
-        `1. **Matematika** — 3.1 ball (Maksimal: 93.0 ball);\n` +
-        `2. **Chet tili** — 2.1 ball (Maksimal: 63.0 ball);\n` +
-        `* Majburiy fanlar bloki — 33.0 ball.\n\n` +
-        `**Asosiy Iqtisodiyot OTMlari:**\n`;
-
-      econUnivs.slice(0, 5).forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore}**, Kontrakt: **${u.contractScore}**`;
-        if (u.distanceAvailable) {
-          reply += ` • 🌐 *Masofaviy: ${u.distanceScore} ball*`;
-        }
-        reply += ` [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-
-      reply += `\n💡 *TDIU va TMIda kunduzgidan tashqari masofaviy, sirtqi va kechki ta'lim shakllari ham keng joriy etilgan.*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 19. FILOLOGIYA, CHET TILLARI VA TARJIMONLIK SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('tilshunoslik') || q.includes('filologiya') || q.includes('ingliz tili') ||
-      q.includes('tarjimon') || q.includes('chet tili') || q.includes('jahon tillari') || q.includes('иностранн')
-    ) {
-      const langUnivs = db.filter(u => 
-        u.shortName === "O'zDJTU" || u.shortName === 'TDShU' ||
-        (u.direction && (u.direction.toLowerCase().includes('filologiya') || u.direction.toLowerCase().includes('tarjima') || u.direction.toLowerCase().includes('xorijiy')))
-      );
-
-      let reply = `🌍 **Xorijiy Tillar, Filologiya va Tarjimonlik OTMlari:**\n\n` +
-        `**Fanlar majmuasi (DTM):**\n` +
-        `1. **Chet tili** (Ingliz, Nemis, Fransuz va h.k.) — 3.1 ball (93.0 ball);\n` +
-        `2. **Ona tili va adabiyot** — 2.1 ball (63.0 ball);\n` +
-        `* Majburiy blok — 33.0 ball.\n\n` +
-        `**Asosiy Til OTMlari:**\n`;
-
-      langUnivs.slice(0, 5).forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore}**, Kontrakt: **${u.contractScore}** [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-
-      reply += `\n💡 *Eslatma: Agar sizda IELTS 5.5+ yoki CEFR B2 bo'lsa, 1-blokdagi Chet tili fanidan to'g'ridan-to'g'ri 93.0 ball (100%) hisoblanadi!*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 20. PEDAGOGIKA VA O'QITUVCHILIK SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('pedagogika') || q.includes('oqituvchi') || q.includes("o'qituvchi") ||
-      q.includes("boshlang'ich ta'lim") || q.includes('maktabgacha') || q.includes('педагогик')
-    ) {
-      const pedUnivs = db.filter(u => 
-        u.shortName === 'TDPU' ||
-        (u.direction && (u.direction.toLowerCase().includes('pedagogika') || u.direction.toLowerCase().includes("boshlang'ich")))
-      );
-
-      let reply = `👩‍🏫 **Pedagogika va O'qituvchilik OTMlari:**\n\n` +
-        `* **Bosh Pedagogika OTM:** Toshkent davlat pedagogika universiteti (TDPU - Nizomiy);\n` +
-        `* Shuningdek, deyarli barcha viloyat davlat universitetlarida (SamDU, FarDU, AndDU, BuxDU, QarDU) pedagogika fakultetlari mavjud.\n\n` +
-        `**Kirish ko'rsatkichlari:**\n` +
-        `* Davlat granti o'tish bali: **125.0 – 148.0 ball**;\n` +
-        `* To'lov-kontrakt o'tish bali: **85.0 – 115.0 ball**;\n` +
-        `* To'lov-kontrakt narxi: O'rtacha 7.5 – 8.2 mln so'm.\n\n` +
-        `💡 *Eslatma: Pedagogika sohasidagi sirtqi ta'limga faqat maktab yoki bog'chada kamida 5 yillik rasmiy stajga ega bo'lganlar qabul qilinadi.*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 21. ARXITEKTURA, QURILISH VA MUHANDISLIK SOHASI
-    // -------------------------------------------------------------
-    if (
-      q.includes('arxitektura') || q.includes('qurilish') || q.includes('muhandis') ||
-      q.includes('energetika') || q.includes('mashinasozlik') || q.includes('texnika') ||
-      q.includes('архитектур') || q.includes('строитель')
-    ) {
-      const engUnivs = db.filter(u => 
-        u.shortName === 'TDTU' || u.shortName === 'TAQU' || u.shortName === 'Turin' || u.shortName === 'SamDAQI' || u.shortName === 'FarPI' || u.shortName === 'NamMQI'
-      );
-
-      let reply = `🏗️ **Muhandislik, Energetika, Arxitektura va Qurilish OTMlari:**\n\n` +
-        `**Asosiy OTMlar:**\n`;
-
-      engUnivs.slice(0, 6).forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore}**, Kontrakt: **${u.contractScore}** [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-
-      reply += `\n💡 *Arxitektura yo'nalishida DTM testidan tashqari OTMning o'zida Ijodiy imtihon (Chizmachilik va Rasm) ham topshiriladi.*`;
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 22. HUDUDLAR BO'YICHA OTMlar (VILOYATLAR)
-    // -------------------------------------------------------------
-    const regionNames = [
-      { name: "Toshkent", reg: "Toshkent shahri" },
-      { name: "Samarqand", reg: "Samarqand" },
-      { name: "Farg'ona", reg: "Farg'ona" },
-      { name: "Andijon", reg: "Andijon" },
-      { name: "Namangan", reg: "Namangan" },
-      { name: "Buxoro", reg: "Buxoro" },
-      { name: "Qashqadaryo", reg: "Qashqadaryo" },
-      { name: "Qarshi", reg: "Qashqadaryo" },
-      { name: "Surxondaryo", reg: "Surxondaryo" },
-      { name: "Termiz", reg: "Surxondaryo" },
-      { name: "Xorazm", reg: "Xorazm" },
-      { name: "Urganch", reg: "Xorazm" },
-      { name: "Jizzax", reg: "Jizzax" },
-      { name: "Sirdaryo", reg: "Sirdaryo" },
-      { name: "Navoiy", reg: "Navoiy" },
-      { name: "Qoraqalpog'iston", reg: "Qoraqalpog'iston" },
-      { name: "Nukus", reg: "Qoraqalpog'iston" }
-    ];
-
-    const matchedRegion = regionNames.find(r => q.includes(r.name.toLowerCase()));
-    if (matchedRegion) {
-      const regUnivs = db.filter(u => u.region && u.region.toLowerCase().includes(matchedRegion.name.toLowerCase()));
-      if (regUnivs.length > 0) {
-        let reply = `📍 **${matchedRegion.name} bo'yicha OTMlar (${regUnivs.length} ta OTM mavjud):**\n\n`;
-        regUnivs.forEach(u => {
-          reply += `* **${u.name}** (${u.shortName}): Grant: **${u.grantScore}**, Kontrakt: **${u.contractScore}**`;
-          if (u.distanceAvailable) {
-            reply += ` • 🌐 *Masofaviy: ${u.distanceScore} ball (${u.distanceCost})*`;
-          }
-          reply += ` [TUGMA:${u.id}:Ko'rish]\n`;
+    if (mentionedUnivs.length === 1) {
+      const u = mentionedUnivs[0];
+      let reply = `🏛️ **${u.name} (${u.shortName}) — Bazadagi Rasmiy Ma'lumot:**\n\n` +
+        `* 📍 **Hudud & Turi:** ${u.region} • ${u.type} (Kod: ${u.code})\n` +
+        `* 🏆 **Grant o'tish bali (2026):** **${u.grantScore} ball** (Kvota: ${u.grantQuota} ta)\n` +
+        `* 📜 **Kontrakt o'tish bali (2026):** **${u.contractScore} ball** (Kvota: ${u.contractQuota} ta)\n` +
+        `* 💰 **Yillik kontrakt narxi:** **${u.avgContractCost}**\n` +
+        `* 🎓 **Ta'lim shakllari:** ${(u.studyModes || ['kunduzgi']).join(', ')}\n`;
+      if (u.distanceAvailable) {
+        reply += `* 🌐 **Masofaviy ta'lim:** Mavjud! O'tish bali: **${u.distanceScore} ball**, Narxi: **${u.distanceCost}** (Kvota: ${u.distanceQuota} ta)\n`;
+      }
+      if (Array.isArray(u.faculties) && u.faculties.length > 0) {
+        reply += `\n**Asosiy yo'nalishlari va o'tish ballari:**\n`;
+        u.faculties.slice(0, 5).forEach(f => {
+          reply += `* **${f.name}:** Grant **${f.grant}**, Kontrakt **${f.contract}** (Kvota: ${f.quotaGrant}/${f.quotaContract})\n`;
         });
-        reply += `\n*Ushbu OTMlardan qaysi birining fakultetlari yoki aniq kvotalari qiziqtirmoqda?*`;
-        return reply;
       }
+      if (score !== null) {
+        const gDiff = (score - u.grantScore).toFixed(1);
+        const cDiff = (score - u.contractScore).toFixed(1);
+        reply += `\n🎯 **Sizning ${score} ballingiz bilan holat:** ${score >= u.grantScore ? `Grantga kirish imkoniyati yuqori (+${gDiff} ball zaxira)` : (score >= u.contractScore ? `Kontrakt kafolatlangan (+${cDiff} ball), grantga ${Math.abs(gDiff)} ball yetmayapti` : `Kontrakt chegarasiga ${Math.abs(cDiff)} ball yetmayapti`)}`;
+      }
+      reply += `\n[TUGMA:${u.id}:Barcha fakultetlar va kvotalar]`;
+      return reply;
     }
 
-    // -------------------------------------------------------------
-    // 23. 5 TA OTM TANLAB BERISH (OLTIN STRATEGIYA)
-    // -------------------------------------------------------------
+    // 3. 5 TA OTM TANLAB BERISH
     if (
       q.includes('5 ta otm tanlab ber') || q.includes('tanlab ber') || q.includes('5 ta otm') ||
-      q.includes('menga 5 ta') || q.includes('5 talik') || q.includes('qanday tanlay') || q.includes('strategiya')
+      q.includes('menga 5 ta') || q.includes('5 talik') || q.includes('strategiya')
     ) {
       return generateAutoTop5Strategy(score || curScore, db, isRussian, isEnglish);
     }
 
-    // -------------------------------------------------------------
-    // 24. HAR QANDAY BALL BO'YICHA TAHLIL (SON ISHTIROK ETGANDA)
-    // -------------------------------------------------------------
-    if (score !== null && score >= 50 && score <= 189) {
-      return analyzeUserScore(score, db, isRussian, isEnglish);
+    // 4. IMTIHON SANALARI (2027/2028 QABULI)
+    if (
+      (q.includes('imtihon') && (q.includes('qachon') || q.includes('vaqti') || q.includes('kuni') || q.includes('boshlanadi'))) ||
+      q.includes('qabul qachon') || q.includes('hujjat topshirish qachon') || q.includes('dtm qachon') ||
+      q.includes('mandat qachon') || q.includes('test qachon') || q.includes('qabul sanalari') || q.includes('когда экзамен')
+    ) {
+      return `📅 **2027/2028-o'quv yili Qabul Bosqichlari (Rasmiy DTM Tartibi):**\n\n` +
+        `* **1-bosqich (5-iyun — 25-iyun):** **my.uzbmb.uz** portali orqali onlayn ro'yxatdan o'tish va fanlar majmuasini tanlash;\n` +
+        `* **2-bosqich (Iyul oyi):** DTM test sinovlari (3 ta majburiy + 2 ta mutaxassislik fani, jami 189.0 ball);\n` +
+        `* **3-bosqich (Avgust boshi, 15 kun):** Test balingizga qarab 5 tagacha OTM va ta'lim shaklini (kunduzgi, masofaviy, sirtqi, kechki) tanlash;\n` +
+        `* **4-bosqich (Avgust o'rtasi):** Yakuniy tanlov natijalari (Mandat) e'lon qilinishi.\n\n` +
+        `*Hozirgi (dekabr) tayyorgarlik davrida «Blok Testlar» bo'limida bilimingizni muntazam tekshirib borishingiz mumkin!*`;
     }
 
-    // Agar so'rovda kalkulyator yoki foydalanuvchi bali so'ralsa
-    if (q.includes('kalkulyator') || q.includes('mening ballim') || q.includes('hisoblangan ballim')) {
+    // 5. SERTIFIKATLAR VA TIL BALLARI
+    if (
+      q.includes('ielts') || q.includes('cefr') || q.includes('toefl') || q.includes('milliy sertifikat') ||
+      q.includes('til sertifikat') || q.includes('sertifikat') || q.includes('сертификат')
+    ) {
+      return `🎖️ **DTM Qabulida Til va Fan Sertifikatlari (Amaldagi Qoidalar):**\n\n` +
+        `* **IELTS 5.5+ / CEFR B2 va yuqori:** Chet tili **1-blok** bo'lsa **93.0 ball (100%)**, **2-blok** bo'lsa **63.0 ball (100%)**, majburiy blokda **10.0 ball** beriladi;\n` +
+        `* **Milliy fan sertifikati:** **A+, A** — 100%, **B+, B** — 85% (79.1 / 53.6 ball), **C+, C** — 70% (65.1 / 44.1 ball).\n\n` +
+        `💡 *«Ball Prognozi» sahifasida «Fanlar & Sertifikatlar» bo'limiga o'tib, sertifikatingiz bilan aniq ballingizni hisoblashingiz mumkin.*`;
+    }
+
+    // 6. HARBIY, XOTIN-QIZLAR VA IJTIMOIY IMTIYOZLAR
+    if (q.includes('harbiy') || q.includes('muddatli harbiy') || (q.includes('tavsiyanoma') && !q.includes('xotin'))) {
+      return `🎖️ **Harbiy Tavsiyanoma Imtiyozi:**\n\n` +
+        `* Muddatli harbiy xizmat tavsiyanomasiga ega abituriyentlar to'plagan baliga **+50% qo'shimcha ball** oladi (masalan: 110 ball -> 165.0 ball);\n` +
+        `* Bundan tashqari, umumiy kvotadan tashqari **5% alohida harbiy kvota** doirasida tanlovda qatnashadi.`;
+    }
+    if (q.includes('xotin-qiz') || q.includes('xotin qiz') || q.includes('qizlar kvotasi') || q.includes('zulfiya')) {
+      return `👩‍🎓 **Xotin-Qizlar Granti (4% Kvota) & 0% Ta'lim Krediti:**\n\n` +
+        `* Ehtiyojmand oilalardagi xotin-qizlar uchun kamida **56.7 ball** to'plagan holda **4% qo'shimcha davlat granti** kvotasi ajratiladi;\n` +
+        `* Shuningdek, to'lov-kontraktga kirgan barcha xotin-qizlarga **0% foizsiz ta'lim krediti** (o'qish tugagandan 7 oy o'tib 7 yilda qaytarish sharti bilan) beriladi.`;
+    }
+
+    // 7. MASOFAVIY TA'LIM (REAL DB DAN OLINADI)
+    if (
+      q.includes('masofaviy') || q.includes('дистанционн') || q.includes('online ta') || q.includes('diplomi')
+    ) {
+      const sortedDist = [...distUnivs].sort((a, b) => a.distanceScore - b.distanceScore);
+      let reply = `🌐 **Masofaviy ta'lim (Online) — Bazadagi ${distUnivs.length} ta OTM Real Ma'lumotlari:**\n\n` +
+        `* **Diplom kuchi:** O'zR "Ta'lim to'g'risida"gi qonuni 15-moddasiga ko'ra, masofaviy diplom kunduzgi diplom bilan **100% teng yuridik kuchga ega** (diplomda "masofaviy" deb yozilmaydi).\n` +
+        `* **O'tish ballari diapazoni:** ${sortedDist[0]?.distanceScore || 69} – ${sortedDist[sortedDist.length - 1]?.distanceScore || 88} ball\n\n` +
+        `**Eng hamyonbop va mashhur masofaviy OTMlar (bazadan):**\n`;
+      sortedDist.slice(0, 6).forEach(u => {
+        reply += `* **${u.name}** (${u.shortName}): O'tish bali **${u.distanceScore}**, Narxi **${u.distanceCost}**, Kvota ${u.distanceQuota} ta [TUGMA:${u.id}:Ko'rish]\n`;
+      });
+      reply += `\n⚠️ *Eslatma: Tibbiyot va Huquqshunoslik bakalavrida masofaviy ta'lim mavjud emas.*`;
+      return reply;
+    }
+
+    // 8. SIRTQI VA KECHKI, TA'LIM KREDITI, SUPER-KONTRAKT, YOTOQXONA, STIPENDIYA, PEREVOD
+    if (q.includes('sirtqi') || q.includes('kechki')) {
+      const sirtqiUnivs = db.filter(u => Array.isArray(u.studyModes) && u.studyModes.includes('sirtqi'));
+      let reply = `📚 **Sirtqi va Kechki Ta'lim (Bazada ${sirtqiUnivs.length} ta OTMda mavjud):**\n\n` +
+        `* **Sirtqi:** 5 yil, sessiya vaqtida yiliga 2 marta boriladi (pedagogikada 5 yillik staj talab qilinadi).\n` +
+        `* **Kechki:** 4 yil, darslar soat 17:00/18:00 dan keyin.\n\n**Sirtqi ta'limi bor OTMlardan namunalar:**\n`;
+      sirtqiUnivs.slice(0, 5).forEach(u => { reply += formatUnivBullet(u) + '\n'; });
+      return reply;
+    }
+    if (q.includes("ta'lim kredit") || q.includes('talim kredit') || q.includes('kredit')) {
+      return `💳 **Ta'lim Krediti va Kontraktni Bo'lib To'lash:**\n\n` +
+        `* **Qizlar uchun: 0% (Mutlaqo foizsiz!)** — foizni Moliya vazirligi jamg'armasi qoplaydi;\n` +
+        `* **Yigitlar uchun:** Markaziy bank asosiy stavkasida (~14-17%);\n` +
+        `* **Qaytarish:** O'qish tugagandan 7 oy o'tib, 7 yil davomida (**talim-krediti.mf.uz**);\n` +
+        `* **Bo'lib to'lash:** Kontraktni yiliga 4 qismga bo'lib to'lash mumkin.`;
+    }
+    if (q.includes('super kontrakt') || q.includes('superkontrakt') || q.includes('super-kontrakt') || q.includes('tabaqalashtirilgan')) {
+      return `📈 **Super-Kontrakt Qoidalari (56.7+ ball uchun):**\n\n` +
+        `* Kontrakt chegarasiga **1 ballgacha** yetmasa — 1.5x, **2 ballgacha** — 2.0x, **3 ballgacha** — 2.5x, **4 ballgacha** — 3.0x barobar;\n` +
+        `* **4 balldan ko'p yetmaganda** (56.7+ ball): yo'nalishga qarab 8x – 25x barobar;\n` +
+        `* ⚠️ Super-kontrakt **faqat 1-kurs uchun** to'lanadi, 2-kursdan oddiy kontraktga o'tiladi.`;
+    }
+    if (q.includes('yotoqxona') || q.includes('ttj') || q.includes('ijara')) {
+      return `🏠 **Yotoqxona (TTJ) va Ijara Subsidiyasi:**\n\n` +
+        `* **my.gov.uz** orqali avgust oyidan onlayn ariza topshiriladi (1-kurslar ustuvor);\n` +
+        `* Ijara shartnomasi rasmiylashtirilsa, davlat oylik ijara to'lovining **50% qismini** (Toshkentda 1 BHM gacha, viloyatlarda 0.5 BHM) subsidiya sifatida qoplab beradi.`;
+    }
+    if (q.includes('stipendiya')) {
+      return `💵 **Talabalar Stipendiyasi:**\n\n` +
+        `* Davlat granti talabalariga 1-semestrdan bazaviy stipendiya to'lanadi (~600,000+ so'm, a'lochilarga +20%);\n` +
+        `* Kontrakt talabalari shartnomani "Stipendiyali" yoki "Stipendiyasiz" shaklda tanlashi mumkin.`;
+    }
+    if (q.includes('perevod') || q.includes("ko'chirish") || q.includes('kochirish') || q.includes('перевод')) {
+      return `🔄 **O'qishni Ko'chirish (Perevod):**\n\n` +
+        `* Arizalar **15-iyuldan 5-avgustgacha** **transfer.edu.uz** orqali topshiriladi;\n` +
+        `* Xususiy va xorijiy OTMlardan davlat OTMiga ko'chirishda maxsus test orqali o'tish balini to'plash talab qilinadi.`;
+    }
+
+    // 9. SUBJECT CLUSTERS GROUNDED IN REAL 33 UNIVERSITIES
+    const subjectGroups = [
+      { code: 'history_law', title: '⚖️ Yurisprudensiya va Huquqshunoslik', match: q.includes('huquq') || q.includes('yurist') || q.includes('yurisprudensiya') || q.includes('advokat') || q.includes('sudya') },
+      { code: 'math_physics', title: '💻 IT, Dasturlash va Muhandislik', match: q.includes('it ') || q === 'it' || q.includes('dastur') || q.includes('kompyuter') || q.includes('kiber') || q.includes('intellekt') || q.includes('muhandis') || q.includes('energetik') || q.includes('texnika') },
+      { code: 'bio_chem', title: '🩺 Tibbiyot va Farmatsevtika', match: q.includes('tibbiyot') || q.includes('shifokor') || q.includes('doktor') || q.includes('vrach') || q.includes('stomatolog') || q.includes('davolash') || q.includes('farmatsevt') },
+      { code: 'math_foreign', title: '📊 Iqtisodiyot, Moliya va Biznes', match: q.includes('iqtisod') || q.includes('moliya') || q.includes('bank') || q.includes('buxgalter') || q.includes('biznes') || q.includes('menejment') },
+      { code: 'lang_foreign', title: '🌍 Xorijiy Tillar va Filologiya', match: q.includes('filologiya') || q.includes('ingliz') || q.includes('tarjimon') || q.includes('chet tili') || q.includes('tilshunos') },
+      { code: 'pedagogy_math', title: "👩‍🏫 Pedagogika va Ta'lim", match: q.includes('pedagogika') || q.includes("o'qituvchi") || q.includes('oqituvchi') || q.includes("boshlang'ich") || q.includes('maktabgacha') }
+    ];
+
+    const matchedGroup = subjectGroups.find(g => g.match);
+    if (matchedGroup) {
+      let list = db.filter(u => Array.isArray(u.subjects) && (u.subjects.includes(matchedGroup.code) || (matchedGroup.code === 'pedagogy_math' && u.subjects.includes('pedagogy_lang'))));
+      list.sort((a, b) => b.grantScore - a.grantScore);
+      let reply = `${matchedGroup.title} — Bazadagi ${list.length} ta Mos OTM (2026 natijalari):\n\n`;
+      list.slice(0, 6).forEach(u => {
+        reply += formatUnivBullet(u) + '\n';
+      });
+      if (score !== null) {
+        const passGrant = list.filter(u => score >= u.grantScore).length;
+        const passContract = list.filter(u => score >= u.contractScore).length;
+        reply += `\n🎯 **Sizning ${score} ballingiz bo'yicha:** ${passGrant} tasiga Grant, ${passContract} tasiga Kontrakt imkoniyati mavjud!`;
+      }
+      return reply;
+    }
+
+    // 10. REGIONAL INQUIRIES (REAL DB)
+    const regionNames = [
+      { name: "Toshkent", match: "toshkent" }, { name: "Samarqand", match: "samarqand" },
+      { name: "Farg'ona", match: "farg'ona" }, { name: "Andijon", match: "andijon" },
+      { name: "Namangan", match: "namangan" }, { name: "Buxoro", match: "buxoro" },
+      { name: "Qashqadaryo", match: "qashqadaryo" }, { name: "Qarshi", match: "qarshi" },
+      { name: "Surxondaryo", match: "surxondaryo" }, { name: "Termiz", match: "termiz" },
+      { name: "Xorazm", match: "xorazm" }, { name: "Urganch", match: "urganch" },
+      { name: "Qoraqalpog'iston", match: "qoraqalpog" }, { name: "Nukus", match: "nukus" }
+    ];
+    const matchedReg = regionNames.find(r => q.includes(r.match));
+    if (matchedReg) {
+      const regKey = matchedReg.match === 'qarshi' ? 'qashqadaryo' : (matchedReg.match === 'termiz' ? 'surxondaryo' : (matchedReg.match === 'urganch' ? 'xorazm' : (matchedReg.match === 'nukus' ? 'qoraqalpog' : matchedReg.match)));
+      const regUnivs = db.filter(u => normalizeAiText(u.region).includes(regKey));
+      if (regUnivs.length > 0) {
+        let reply = `📍 **${matchedReg.name} hududidagi OTMlar (Bazada ${regUnivs.length} ta):**\n\n`;
+        regUnivs.forEach(u => { reply += formatUnivBullet(u) + '\n'; });
+        return reply;
+      }
+    }
+
+    // 11. CHEAPEST TUITION (REAL DB SORT)
+    if (q.includes('arzon') || q.includes('kontrakt narx') || q.includes("to'lov") || q.includes('qancha turadi') || q.includes('стоимость')) {
+      const sortedByCost = [...db].sort((a, b) => {
+        const cA = parseInt(String(a.contractPrice || a.avgContractCost).replace(/\D/g, ''), 10) || 0;
+        const cB = parseInt(String(b.contractPrice || b.avgContractCost).replace(/\D/g, ''), 10) || 0;
+        return cA - cB;
+      });
+      let reply = `💰 **Bazamizdagi Eng Hamyonbop Kontraktli OTMlar (33 ta OTM ichidan):**\n\n`;
+      reply += `**Kunduzgi ta'lim bo'yicha eng arzonlari:**\n`;
+      sortedByCost.slice(0, 5).forEach(u => { reply += formatUnivBullet(u) + '\n'; });
+      const distCheap = [...distUnivs].sort((a, b) => parseInt(String(a.distanceCost).replace(/\D/g, ''), 10) - parseInt(String(b.distanceCost).replace(/\D/g, ''), 10));
+      if (distCheap.length > 0) {
+        reply += `\n**Masofaviy (Online) bo'yicha eng arzonlari:**\n`;
+        distCheap.slice(0, 3).forEach(u => {
+          reply += `* **${u.name}**: **${u.distanceCost}** (O'tish bali: ${u.distanceScore}) [TUGMA:${u.id}:Ko'rish]\n`;
+        });
+      }
+      return reply;
+    }
+
+    // 12. SCORE ANALYSIS
+    if (score !== null && score >= 40 && score <= 189) {
+      return analyzeUserScore(score, db, isRussian, isEnglish);
+    }
+    if (q.includes('kalkulyator') || q.includes('mening ballim') || q.includes('ballimni tahlil') || q.includes('hisoblangan')) {
       return analyzeUserScore(curScore, db, isRussian, isEnglish);
     }
 
-    // -------------------------------------------------------------
-    // 25. ENG ARZON KONTRAKT VA HAMYONBOP OTMLAR
-    // -------------------------------------------------------------
-    if (q.includes('arzon') || q.includes('kontrakt narx') || q.includes("kam to'lov") || q.includes('qancha turadi') || q.includes('стоимость') || (q.includes('сколько') && q.includes('контракт'))) {
-      const sortedByCost = [...db].sort((a, b) => {
-        const cA = parseInt(String(a.contractPrice || a.avgContractCost).replace(/\D/g, '')) || 0;
-        const cB = parseInt(String(b.contractPrice || b.avgContractCost).replace(/\D/g, '')) || 0;
-        return cA - cB;
-      });
-
-      let reply = `💰 **Eng Hamyonbop To'lov-Kontraktli OTMlar:**\n\n` +
-        `**1. Masofaviy ta'lim (Eng arzon variant):**\n` +
-        `* O'rtacha yillik to'lov: **6,800,000 – 8,500,000 so'm**;\n` +
-        `* Diplomi kunduzgi diplom bilan 100% teng yuridik kuchga ega.\n\n` +
-        `**2. Kunduzgi ta'limda eng maqbul narxdagi davlat OTMlari:**\n`;
-
-      sortedByCost.slice(0, 5).forEach(u => {
-        reply += `* **${u.name}**: ${u.avgContractCost} (Grant: ${u.grantScore}, Kontrakt: ${u.contractScore}) [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-      return reply;
-    }
-
-    // -------------------------------------------------------------
-    // 26. UNIVERSAL DYNAMIC CONTEXTUAL REASONING (MUTLAQO HAR QANDAY SAVOLGA)
-    // -------------------------------------------------------------
-    const words = q.split(/\s+/).filter(w => w.length > 3 && !['qaysi', 'haqida', 'bilan', 'uchun', 'qanday', 'nima', 'kerak', 'bormi', 'qayerda', 'boladi', 'mumkin'].includes(w));
-    
-    let contextualUnivs = [];
+    // 13. DYNAMIC SEARCH ACROSS ALL 33 UNIVERSITIES & 111 FACULTIES
+    const stopWords = ['qaysi', 'haqida', 'bilan', 'uchun', 'qanday', 'nima', 'kerak', 'bormi', 'qayerda', 'boladi', 'mumkin', 'necha', 'qancha', 'menga', 'bering', 'otm', 'universitet'];
+    const words = q.split(/\s+/).filter(w => w.length >= 3 && !stopWords.includes(w));
     if (words.length > 0) {
-      contextualUnivs = db.filter(u => {
-        const hay = (u.name + ' ' + u.direction + ' ' + (u.faculties || []).join(' ') + ' ' + (u.admissionNotes || '')).toLowerCase();
-        return words.some(w => hay.includes(w));
-      });
+      const scoredMatches = db.map(u => {
+        const hay = normalizeAiText(u.name + ' ' + u.shortName + ' ' + u.region + ' ' + u.direction + ' ' + (u.faculties || []).map(f => f.name).join(' ') + ' ' + (u.distanceDirections || []).join(' '));
+        let hits = 0;
+        words.forEach(w => { if (hay.includes(w)) hits++; });
+        return { u, hits };
+      }).filter(x => x.hits > 0).sort((a, b) => b.hits - a.hits);
+
+      if (scoredMatches.length > 0) {
+        let reply = `🎯 **«${originalQ}» bo'yicha bazadagi ${scoredMatches.length} ta mos OTM:**\n\n`;
+        scoredMatches.slice(0, 5).forEach(({ u }) => { reply += formatUnivBullet(u) + '\n'; });
+        reply += `\n💡 *Aniq ballingizni aytsangiz (masalan: "142 ball"), shu OTMlarga kirish foizingizni hisoblab beraman.*`;
+        return reply;
+      }
     }
 
-    if (contextualUnivs.length > 0) {
-      let reply = `🎯 **«${originalQ}» bo'yicha tahlil va mos OTMlar:**\n\n`;
-      reply += `Sizning so'rovingiz bo'yicha platformamizdagi **${contextualUnivs.length} ta OTM** mos keladi:\n\n`;
-      contextualUnivs.slice(0, 4).forEach(u => {
-        reply += `* **${u.name}** (${u.shortName}):\n   - Asosiy yo'nalish: ${u.direction}\n   - Grant o'tish bali: **${u.grantScore}**, Kontrakt: **${u.contractScore}** [TUGMA:${u.id}:Ko'rish]\n`;
-      });
-      reply += `\n💡 Agar siz to'plagan balingizni aytsangiz, ushbu OTMlarga kirish ehtimolingizni foizlarda hisoblab, to'g'ri 5 talik tanlov tuzib beraman!`;
-      return reply;
-    }
-
-    // Fallback but highly informative and question-specific
-    if (isRussian) {
-      return `По вашему вопросу **«${originalQ}»**:\n\n` +
-        `Вступительная кампания в вузы Узбекистана регулируется Агентством по оценке знаний (ББА).\n` +
-        `* Максимальный балл: **189.0 баллов** (3 обязательных + 2 профильных предмета);\n` +
-        `* Минимальный порог: **56.7 баллов**;\n` +
-        `* Абитуриент имеет право выбрать **до 5 вузов** одновременно.\n\n` +
-        `Уточните, пожалуйста: вас интересует конкретный вуз, проходной балл или выбор направления?`;
-    }
-
-    return `Sizning **«${originalQ}»** mavzusidagi savolingiz bo'yicha rasmiy ma'lumot:\n\n` +
-      `O'zbekiston oliy ta'lim tizimida qabul jarayonlari Bilimni baholash agentligi (DTM) tomonidan 189.0 ballik shkala asosida amalga oshiriladi.\n\n` +
-      `* **Minimal o'tish chegarasi:** 56.7 ball;\n` +
-      `* **Tanlov huquqi:** 5 tagacha OTM va ta'lim shakllari (kunduzgi, sirtqi, masofaviy);\n` +
-      `* **Imtiyozlar:** B2+ til sertifikatlari chet tili fanidan 100% ball beradi.\n\n` +
-      `Savolingizga yanada aniq va batafsil javob berishim uchun: qaysi yo'nalish yoki qaysi OTM haqida to'liqroq ma'lumot kerakligini aytsangiz, barcha statistika va kvotalarni taqdim etaman!`;
+    // 14. GROUNDED DEFAULT GUIDANCE WITH REAL DB OVERVIEW
+    const lowestContractUniv = [...db].sort((a, b) => a.contractScore - b.contractScore)[0];
+    const highestGrantUniv = [...db].sort((a, b) => b.grantScore - a.grantScore)[0];
+    return `Sizning **«${originalQ}»** savolingiz bo'yicha **${db.length} ta OTM bazasi (2026 natijalari)** asosida ma'lumot:\n\n` +
+      `* **Eng yuqori grant bali:** ${highestGrantUniv ? `${highestGrantUniv.shortName} (${highestGrantUniv.grantScore} ball)` : '180+ ball'}\n` +
+      `* **Eng past kontrakt chegarasi:** ${lowestContractUniv ? `${lowestContractUniv.shortName} (${lowestContractUniv.contractScore} ball, ${lowestContractUniv.avgContractCost})` : '68+ ball'}\n` +
+      `* **Masofaviy ta'lim:** ${distUnivs.length} ta OTMda mavjud (69–88 ball)\n\n` +
+      `Aniq javob olish uchun **ballingizni** (masalan: *"138 ball"*), **OTM nomini** (masalan: *"TATU va Inha taqqosla"*) yoki **sohani** (*IT, Tibbiyot, Huquq, Iqtisod*) yozing!`;
   }
 
   /**
-   * Automatic 5 Target Strategy Algorithm (Golden Strategy)
+   * Automatic 5 Target Strategy Algorithm (Grounded in 33-univ DB)
    */
   function generateAutoTop5Strategy(score, db, isRussian, isEnglish) {
     if (score < 56.7) {
-      return `⚠️ **To'plangan ball: ${score} ball.** Minimal o'tish chegarasi 56.7 ball bo'lganligi sababli davlat OTMlariga 5 talik tanlov shakllantirish tavsiya etilmaydi. Xususiy OTMlar yoki texnikumlarni ko'rib chiqing.`;
+      const privates = db.filter(u => u.type !== 'Davlat OTM');
+      let r = `⚠️ **To'plangan ball: ${score} ball.** Davlat OTMlari uchun minimal o'tish chegarasi 56.7 ball. Lekin nodavlat/xalqaro hamkor OTMlarni ko'rishingiz mumkin:\n\n`;
+      privates.slice(0, 3).forEach(u => { r += formatUnivBullet(u) + '\n'; });
+      return r;
     }
 
-    // 1-Target: Dream/Grant (slightly higher than score)
-    const dreamUnivs = db.filter(u => u.grantScore >= score && u.grantScore <= (score + 15));
-    const target1 = dreamUnivs[0] || db[0];
+    const sortedByGrant = [...db].sort((a, b) => b.grantScore - a.grantScore);
+    const dreamUnivs = sortedByGrant.filter(u => u.grantScore >= score && u.grantScore <= (score + 15));
+    const target1 = dreamUnivs[0] || sortedByGrant[0];
 
-    // 2-Target: Real Grant (around score)
-    const realGrantUnivs = db.filter(u => u.grantScore <= score && u.id !== target1.id);
+    const realGrantUnivs = sortedByGrant.filter(u => u.grantScore <= score && u.id !== target1.id);
     const target2 = realGrantUnivs[0] || db.filter(u => u.id !== target1.id)[0];
 
-    // 3-Target: Solid Contract (contract score well below score)
-    const solidContract = db.filter(u => u.contractScore <= score && u.id !== target1.id && u.id !== target2.id);
+    const solidContract = db.filter(u => u.contractScore <= score && u.id !== target1.id && u.id !== target2.id).sort((a, b) => b.contractScore - a.contractScore);
     const target3 = solidContract[0] || db[1];
 
-    // 4-Target: Safe Contract (safe margin)
-    const safeContract = db.filter(u => u.contractScore <= (score - 10) && u.id !== target1.id && u.id !== target2.id && u.id !== target3.id);
+    const safeContract = db.filter(u => u.contractScore <= (score - 8) && u.id !== target1.id && u.id !== target2.id && u.id !== target3.id);
     const target4 = safeContract[0] || solidContract[1] || db[2];
 
-    // 5-Target: Backup / Distance Learning (Guaranteed)
     const distanceUnivs = db.filter(u => u.distanceAvailable && u.distanceScore <= score && u.id !== target1.id && u.id !== target2.id && u.id !== target3.id && u.id !== target4.id);
     const target5 = distanceUnivs[0] || db.filter(u => u.distanceAvailable)[0] || db[3];
 
     const selectedIds = [target1.id, target2.id, target3.id, target4.id, target5.id].filter(Boolean);
 
-    let reply = `⚡ **${score} ball uchun "Oltin 5 talik" tanlov strategiyasi:**\n\n`;
-    reply += `* **1-OTM (Orzu / Katta Grant):** **${target1.name}**\n   Grant bali: **${target1.grantScore}** [TUGMA:${target1.id}:Ko'rish]\n`;
-    reply += `* **2-OTM (Real Grant):** **${target2.name}**\n   Grant bali: **${target2.grantScore}**, Kontrakt: ${target2.contractScore} [TUGMA:${target2.id}:Ko'rish]\n`;
-    reply += `* **3-OTM (Mustahkam Kontrakt):** **${target3.name}**\n   Kontrakt bali: **${target3.contractScore}**, To'lov: ${target3.avgContractCost} [TUGMA:${target3.id}:Ko'rish]\n`;
-    reply += `* **4-OTM (Kafolatlangan Kontrakt):** **${target4.name}**\n   Kontrakt bali: **${target4.contractScore}** [TUGMA:${target4.id}:Ko'rish]\n`;
-    reply += `* **5-OTM (100% Zaxira / Masofaviy):** **${target5.name}**\n   ${target5.distanceAvailable ? `🌐 Masofaviy o'tish bali: **${target5.distanceScore}** (To'lov: ${target5.distanceCost})` : `Kontrakt bali: ${target5.contractScore}`} [TUGMA:${target5.id}:Ko'rish]\n\n`;
+    let reply = `⚡ **${score} ball uchun "Oltin 5 talik" tanlov strategiyasi (2026 ballari asosida):**\n\n`;
+    reply += `* **1-OTM (Orzu / Grant):** **${target1.name}** — Grant: **${target1.grantScore}**, Kontrakt: ${target1.contractScore} [TUGMA:${target1.id}:Ko'rish]\n`;
+    reply += `* **2-OTM (Real Grant):** **${target2.name}** — Grant: **${target2.grantScore}**, Kontrakt: ${target2.contractScore} [TUGMA:${target2.id}:Ko'rish]\n`;
+    reply += `* **3-OTM (Mustahkam Kontrakt):** **${target3.name}** — Kontrakt: **${target3.contractScore}**, Narxi: ${target3.avgContractCost} [TUGMA:${target3.id}:Ko'rish]\n`;
+    reply += `* **4-OTM (Kafolatlangan Kontrakt):** **${target4.name}** — Kontrakt: **${target4.contractScore}**, Narxi: ${target4.avgContractCost} [TUGMA:${target4.id}:Ko'rish]\n`;
+    reply += `* **5-OTM (100% Zaxira / Masofaviy):** **${target5.name}** — ${target5.distanceAvailable ? `🌐 Masofaviy: **${target5.distanceScore} ball** (${target5.distanceCost})` : `Kontrakt: ${target5.contractScore} ball`} [TUGMA:${target5.id}:Ko'rish]\n\n`;
 
-    reply += `Ushbu 5 ta OTMni profilingizdagi rasmiy tanlovga joylash uchun quyidagi tugmani bosing:\n`;
+    reply += `Ushbu 5 ta OTMni profilingizga saqlash uchun quyidagi tugmani bosing:\n`;
     reply += `[SAQLASH:${selectedIds.join(',')}:Ushbu 5 ta OTMni tanlovimga saqlash]`;
 
     return reply;
@@ -1172,44 +921,44 @@ Sizga quyidagi professional masalalarda yordam bera olaman:
 
   function analyzeUserScore(score, db, isRussian, isEnglish) {
     if (score < 56.7) {
-      return `⚠️ **To'plangan ball: ${score} ball.** Minimal o'tish chegarasidan (56.7 ball) past. Davlat OTMlarida tanlovda qatnasha olmaysiz. Xususiy OTMlar yoki texnikumlarni tanlashingiz mumkin.`;
+      return `⚠️ **To'plangan ball: ${score} ball.** Minimal o'tish chegarasidan (56.7 ball) past. Davlat OTMlarida tanlovda qatnasha olmaysiz. Nodavlat OTMlar yoki qayta tayyorlov blok testlaridan foydalaning.`;
     }
 
-    const grantMatches = db.filter(u => score >= u.grantScore);
-    const contractMatches = db.filter(u => score >= u.contractScore && score < u.grantScore);
-    const distanceMatches = db.filter(u => u.distanceAvailable && score >= u.distanceScore);
+    const grantMatches = db.filter(u => score >= u.grantScore).sort((a, b) => b.grantScore - a.grantScore);
+    const contractMatches = db.filter(u => score >= u.contractScore && score < u.grantScore).sort((a, b) => b.contractScore - a.contractScore);
+    const distanceMatches = db.filter(u => u.distanceAvailable && score >= u.distanceScore).sort((a, b) => b.distanceScore - a.distanceScore);
 
-    let reply = `🎯 **Ballingiz: ${score} ball (Rasmiy DTM 2026 Tahlili):**\n\n`;
+    let reply = `🎯 **Ballingiz: ${score} ball (Bazamizdagi ${db.length} ta OTMning 2026 ballari asosida):**\n\n`;
 
     if (grantMatches.length > 0) {
       reply += `🏆 **Davlat Granti ehtimoli yuqori (${grantMatches.length} ta OTM):**\n`;
-      grantMatches.slice(0, 3).forEach(u => {
-        reply += `* **${u.name}**: Grant bali: **${u.grantScore}** [TUGMA:${u.id}:Ko'rish]\n`;
+      grantMatches.slice(0, 4).forEach(u => {
+        reply += `* **${u.name}**: Grant **${u.grantScore} ball** (Kvota: ${u.grantQuota}) [TUGMA:${u.id}:Ko'rish]\n`;
       });
       reply += `\n`;
     }
 
     if (contractMatches.length > 0) {
-      reply += `✅ **To'lov-Kontrakt kafolatlangan OTMlar:**\n`;
-      contractMatches.slice(0, 3).forEach(u => {
-        reply += `* **${u.name}**: Kontrakt bali: **${u.contractScore}**, To'lov: ${u.avgContractCost} [TUGMA:${u.id}:Ko'rish]\n`;
+      reply += `✅ **To'lov-Kontrakt kafolatlangan (${contractMatches.length} ta OTM):**\n`;
+      contractMatches.slice(0, 4).forEach(u => {
+        reply += `* **${u.name}**: Kontrakt **${u.contractScore} ball**, Narxi: ${u.avgContractCost} [TUGMA:${u.id}:Ko'rish]\n`;
       });
       reply += `\n`;
     }
 
     if (distanceMatches.length > 0) {
-      reply += `🌐 **Masofaviy ta'limda 95%+ kirish ehtimoli:**\n`;
-      distanceMatches.slice(0, 2).forEach(u => {
-        reply += `* **${u.name}**: Masofaviy o'tish: **${u.distanceScore} ball**, Narxi: **${u.distanceCost}** [TUGMA:${u.id}:Ko'rish]\n`;
+      reply += `🌐 **Masofaviy ta'limda 95%+ imkoniyat (${distanceMatches.length} ta OTM):**\n`;
+      distanceMatches.slice(0, 3).forEach(u => {
+        reply += `* **${u.name}**: Masofaviy **${u.distanceScore} ball**, Narxi: **${u.distanceCost}** [TUGMA:${u.id}:Ko'rish]\n`;
       });
       reply += `\n`;
     }
 
-    reply += `💡 **Maslahat:** Ushbu ball bo'yicha tayyor ro'yxat olish uchun **«Menga 5 ta OTM tanlab ber»** deb yozishingiz mumkin!`;
+    reply += `💡 **Maslahat:** Ushbu natija asosida tayyor 5 talik strategiya tuzish uchun **«Menga 5 ta OTM tanlab ber»** deb yozing!`;
     return reply;
   }
 
-    // Keyboard shortcut listener
+  // Keyboard shortcut listener
   document.addEventListener("DOMContentLoaded", () => {
     const input = document.getElementById('aiChatInput');
     if (input) {

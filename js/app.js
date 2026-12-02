@@ -35,9 +35,10 @@ window.getCurrentUser = function() {
 };
 
 function updateUserCountUI(animated = false) {
-  const display = document.getElementById('userCountDisplay');
-  if (display) {
-    display.innerText = "45,181";
+  // Real metrics only (no synthetic live user counts)
+  const univCountEl = document.getElementById('realUnivCountMetric');
+  if (univCountEl && typeof UNIVERSITIES_DATABASE !== 'undefined') {
+    univCountEl.innerText = UNIVERSITIES_DATABASE.length + ' ta';
   }
 }
 window.updateUserCountUI = updateUserCountUI;
@@ -328,20 +329,10 @@ function handleRegisterSubmit(e) {
   localStorage.setItem('sc_authenticated', 'true');
   localStorage.setItem('sc_current_user', JSON.stringify(currentUser));
   
-  // Real-time dynamic counter increment (+1)
-  totalUsersCount += 1;
-  localStorage.setItem('sc_total_users', totalUsersCount.toString());
-  updateUserCountUI(true);
-
   closeLoginModal(true);
   renderAuthUI();
 
-  // If user selected a specific region, also sync the catalog region filter!
-  const regionSelect = document.getElementById('regionSelect');
-  if (regionSelect && region) {
-    regionSelect.value = region;
-    if (window.filterUniversities) window.filterUniversities();
-  }
+  
 
   showToast("Tabriklaymiz!", `Xush kelibsiz, ${name}! Shaxsiy kabinetingiz muvaffaqiyatli yaratildi.`);
 }
@@ -562,12 +553,7 @@ function handleProfileUpdateSubmit(e) {
 
   localStorage.setItem('sc_current_user', JSON.stringify(currentUser));
 
-  // Sync region filter in catalog
-  const catalogRegion = document.getElementById('regionSelect');
-  if (catalogRegion && region) {
-    catalogRegion.value = region;
-    if (window.filterUniversities) window.filterUniversities();
-  }
+  
 
   renderAuthUI();
   closeEditProfileModal();
@@ -687,6 +673,7 @@ function showToast(title, message, isError = false) {
   safeInitLucide(toast);
 
   toast.classList.remove('hidden');
+  toast.style.setProperty('display', 'flex', 'important');
   setTimeout(() => {
     toast.classList.remove('translate-y-4', 'opacity-0');
     toast.classList.add('translate-y-0', 'opacity-100');
@@ -698,6 +685,7 @@ function showToast(title, message, isError = false) {
     toast.classList.add('translate-y-4', 'opacity-0');
     setTimeout(() => {
       toast.classList.add('hidden');
+      toast.style.setProperty('display', 'none', 'important');
     }, 300);
   }, 4000);
 }
@@ -708,6 +696,9 @@ window.showToast = showToast;
  */
 
 function toggleSaveUniv(id) {
+  if (!requireAuth("5 ta OTMni saqlash uchun avval ro'yxatdan o'ting!")) {
+    return;
+  }
   const index = savedUnivIds.indexOf(id);
   if (index > -1) {
     savedUnivIds.splice(index, 1);
@@ -930,9 +921,6 @@ window.toggleMobileMenu = toggleMobileMenu;
 
 function handleNewsletterSubmit(e) {
   e.preventDefault();
-  if (!requireAuth("Yangiliklarga obuna bo'lish uchun avval ro'yxatdan o'ting!")) {
-    return;
-  }
   const emailInput = document.getElementById('newsletterEmail');
   const email = emailInput ? emailInput.value : '';
   showToast("Obuna bo'ldingiz!", `${email} manziliga yangi qabul xabarlari yuboriladi.`);

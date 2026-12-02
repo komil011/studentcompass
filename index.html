@@ -83,9 +83,8 @@
     }
   </style>
 </head>
-<body class="bg-brand-dark min-h-screen selection:bg-brand-indigo selection:text-white">
 
-  <!-- Background decorative light grids -->
+<body class="bg-brand-dark min-h-screen selection:bg-brand-indigo selection:text-white">
   <div class="fixed inset-0 pointer-events-none z-0 bg-mesh-radial"></div>
   <div class="fixed inset-0 pointer-events-none z-0 opacity-15" style="background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 32px 32px;"></div>
 
@@ -93,9 +92,8 @@
   <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300" id="mainHeader">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6">
       <div class="flex items-center justify-between h-18 sm:h-20">
-        
         <!-- Logo -->
-        <a href="#" class="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0">
+        <a href="index.html" class="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-brand-indigo to-brand-cyan flex items-center justify-center p-2 sm:p-2.5 glow-indigo group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
             <i data-lucide="compass" class="text-white w-full h-full stroke-[2.2]"></i>
           </div>
@@ -104,71 +102,65 @@
               <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white group-hover:text-brand-indigoLight transition-colors whitespace-nowrap">Student<span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-indigoLight to-brand-emerald">Compass</span></span>
               <span class="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-indigo/20 text-brand-indigoLight border border-brand-indigo/30">UZ</span>
             </div>
-            <span class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wider uppercase -mt-0.5 hidden xs:inline-block">Qabul Navigatsiyasi</span>
+            <span class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wider uppercase -mt-0.5 hidden sm:inline-block">Qabul Navigatsiyasi</span>
           </div>
         </a>
 
-        <!-- Desktop Navigation (Compact, No Wrap, Fully Fitted) -->
+        <!-- Desktop Navigation -->
         <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-brand-card/70 p-1 rounded-full border border-white/5 flex-shrink-0">
-          <a href="index.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-semibold text-white bg-brand-indigo/30 rounded-full transition-all">Asosiy</a>
-          <a href="prognosis.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5">
-            <span>Ball Prognozi</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
-          </a>
-          <a href="universities.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all">OTMlar Bazasi</a>
-          <a href="privileges.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all">Imtiyozlar</a>
-          <a href="roadmap.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all">Qabul 2026</a>
+          <a href="index.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-semibold text-white bg-brand-indigo rounded-full shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5"><span data-i18n="nav_home">Asosiy</span></a>
+          <a href="prognosis.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_prognosis">Ball Prognozi</span><span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span></a>
+          <a href="universities.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_universities">OTMlar Bazasi</span></a>
+          <a href="tests.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_tests">Blok Testlar</span></a>
+          <a href="privileges.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_privileges">Imtiyozlar</span></a>
+          <a href="roadmap.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_roadmap">Qabul 2027</span></a>
+          <a href="centers.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_centers">Markazlar</span></a>
         </nav>
 
-        <!-- Right Action Buttons (Unified Mobile & Desktop) -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-          <!-- Language Switcher Pills -->
+        <!-- Right Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <div class="flex items-center p-0.5 rounded-xl bg-brand-card border border-white/10 font-mono text-[11px] flex-shrink-0">
             <button id="langBtn_uz" onclick="setLanguage('uz')" class="px-2 py-0.5 sm:py-1 text-xs font-bold rounded-lg bg-brand-indigo text-white shadow-sm transition-all cursor-pointer">UZ</button>
             <button id="langBtn_ru" onclick="setLanguage('ru')" class="px-2 py-0.5 sm:py-1 text-xs font-medium rounded-lg text-gray-400 hover:text-white transition-all cursor-pointer">RU</button>
             <button id="langBtn_en" onclick="setLanguage('en')" class="px-2 py-0.5 sm:py-1 text-xs font-medium rounded-lg text-gray-400 hover:text-white transition-all cursor-pointer">EN</button>
           </div>
 
-          <button onclick="openSavedDrawer()" class="relative p-2 sm:p-2.5 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0" title="Saqlangan OTMlar">
+          <button onclick="openSavedDrawer()" class="relative p-2 sm:p-2.5 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0" title="Saqlangan 5 ta OTM">
             <i data-lucide="bookmark" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            <span id="savedCountBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-brand-indigo text-white text-[10px] sm:text-[11px] font-bold rounded-full items-center justify-center">0</span>
+            <span id="savedCountBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-brand-indigo text-white text-[10px] sm:text-[11px] font-bold rounded-full items-center justify-center">0/5</span>
           </button>
-          
+
           <div id="navAuthContainer" class="flex-shrink-0">
-            <button onclick="openLoginModal('login')" class="relative inline-flex items-center justify-center px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition-all duration-300 rounded-xl bg-gradient-to-r from-brand-indigo to-indigo-600 hover:from-indigo-500 hover:to-brand-indigo glow-indigo active:scale-95 cursor-pointer whitespace-nowrap">
+            <button onclick="openLoginModal('login')" class="relative inline-flex items-center justify-center px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-all duration-300 rounded-xl bg-gradient-to-r from-brand-indigo to-indigo-600 hover:from-indigo-500 hover:to-brand-indigo glow-indigo active:scale-95 cursor-pointer whitespace-nowrap">
               <i data-lucide="user-check" class="w-4 h-4 mr-1.5"></i>
               <span data-i18n="nav_login">Kabinetga kirish</span>
             </button>
           </div>
 
-          <!-- Mobile Menu Hamburger -->
           <button onclick="toggleMobileMenu()" id="menuToggleBtn" class="flex lg:hidden p-2 sm:p-2.5 rounded-xl bg-brand-card border border-white/10 text-gray-300 hover:text-white cursor-pointer flex-shrink-0">
             <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5" id="menuIcon"></i>
           </button>
         </div>
-
       </div>
     </div>
 
     <!-- Mobile Drawer Dropdown -->
     <div id="mobileDrawer" class="hidden lg:hidden px-4 pt-3 pb-6 border-t border-white/10 bg-brand-dark/95 backdrop-blur-xl">
       <div class="flex flex-col space-y-2">
-        <a href="index.html" onclick="toggleMobileMenu()" class="px-4 py-3 text-base font-bold rounded-xl text-white bg-brand-indigo">Asosiy</a>
-        <a href="prognosis.html" onclick="toggleMobileMenu()" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between">
-          <span>Ball Prognozi</span>
-          <span class="text-xs bg-brand-emerald/20 text-brand-emerald px-2 py-0.5 rounded-full border border-brand-emerald/30 font-semibold">Jonli AI</span>
-        </a>
-        <a href="universities.html" onclick="toggleMobileMenu()" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5">OTMlar Bazasi</a>
-        <a href="privileges.html" onclick="toggleMobileMenu()" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5">Imtiyozlar & Sertifikatlar</a>
-        <a href="roadmap.html" onclick="toggleMobileMenu()" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5">Qabul Xaritasi 2026</a>
-        
+        <a href="index.html" class="px-4 py-3 text-base font-bold rounded-xl text-white bg-brand-indigo flex items-center justify-between"><span data-i18n="nav_home">Asosiy</span></a>
+        <a href="prognosis.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_prognosis">Ball Prognozi</span><span class="text-xs bg-brand-emerald/20 text-brand-emerald px-2 py-0.5 rounded-full border border-brand-emerald/30 font-semibold">AI</span></a>
+        <a href="universities.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_universities">OTMlar Bazasi</span></a>
+        <a href="tests.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_tests">Blok Testlar</span></a>
+        <a href="privileges.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_privileges">Imtiyozlar</span></a>
+        <a href="roadmap.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_roadmap">Qabul 2027</span></a>
+        <a href="centers.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_centers">Markazlar</span></a>
         <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
-          <button onclick="openSavedDrawer(); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-card text-gray-300 font-semibold border border-white/10">
-            <i data-lucide="bookmark" class="w-4 h-4"></i> Saqlangan OTMlar
+          <button onclick="openSavedDrawer(); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-card text-gray-300 font-semibold border border-white/10 cursor-pointer">
+            <i data-lucide="bookmark" class="w-4 h-4"></i> Saqlangan 5 ta OTM
           </button>
           <div id="mobileAuthContainer">
-            <button onclick="openLoginModal('login'); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-indigo text-white font-semibold glow-indigo">
-              <i data-lucide="log-in" class="w-4 h-4"></i> Kabinetga kirish
+            <button onclick="openLoginModal('login'); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-indigo text-white font-semibold glow-indigo cursor-pointer">
+              <i data-lucide="user-check" class="w-4 h-4"></i> Kabinetga kirish
             </button>
           </div>
         </div>
@@ -177,9 +169,9 @@
   </header>
 
   <!-- ==================== HERO SECTION ==================== -->
-  <section id="hero" class="relative pt-36 pb-20 lg:pt-44 lg:pb-32 overflow-hidden z-10">
+  <section id="hero" class="relative pt-32 pb-16 lg:pt-40 lg:pb-24 overflow-hidden z-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Top Live Badge -->
       <div class="flex justify-center mb-6">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-card/90 border border-brand-indigo/30 shadow-lg shadow-indigo-950/40 backdrop-blur-md">
@@ -187,14 +179,14 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-emerald opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-emerald"></span>
           </span>
-          <span data-i18n="live_badge" class="text-xs font-semibold text-gray-200">2026/2027 O'quv yili uchun yangilangan kvotalar bazasi</span>
+          <span data-i18n="live_badge" class="text-xs font-semibold text-gray-200">2026-yilgi rasmiy qabul natijalari • 2027/2028 qabul bazasi</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-brand-indigoLight"></i>
         </div>
       </div>
 
       <!-- Headline & Subheadline Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        
+
         <div class="lg:col-span-7 text-center lg:text-left space-y-6">
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-white">
             <span data-i18n="hero_title_1">Talabalik sari</span> <br>
@@ -204,7 +196,7 @@
           </h1>
 
           <p data-i18n="hero_desc" class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
-            O'zbekistondagi barcha davlat va xususiy OTMlar bazasi, o'tgan yillardagi real o'tish ballari tahlili hamda DTM balingiz bo'yicha grant va kontrakt imkoniyatingizni matematik aniqlikda bashorat qiluvchi platforma.
+            O'zbekistonning 33 ta yetakchi davlat, xalqaro va xususiy OTMlari bazasi, 2026-yilgi real o'tish ballari tahlili hamda DTM balingiz bo'yicha grant va kontrakt imkoniyatingizni matematik aniqlikda hisoblovchi platforma.
           </p>
 
           <!-- Dual CTAs -->
@@ -219,37 +211,28 @@
             </a>
           </div>
 
-          <!-- Proof Metrics -->
+          <!-- Real Verified Metrics (No fake user counts or fake percentages) -->
           <div class="pt-8 grid grid-cols-3 gap-4 border-t border-white/10 text-center lg:text-left max-w-lg mx-auto lg:mx-0">
             <div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white">160+</div>
-              <div data-i18n="metric_univs" class="text-xs text-gray-400 mt-0.5">Universitetlar</div>
+              <div id="realUnivCountMetric" class="text-2xl sm:text-3xl font-extrabold font-mono text-white">33 ta</div>
+              <div data-i18n="metric_univs" class="text-xs text-gray-400 mt-0.5">Rasmiy OTMlar bazasi</div>
             </div>
             <div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-emerald">98.4%</div>
-              <div data-i18n="metric_accuracy" class="text-xs text-gray-400 mt-0.5">Prognoz aniqligi</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-emerald">111 ta</div>
+              <div data-i18n="metric_accuracy" class="text-xs text-gray-400 mt-0.5">Yo'nalish va ixtisoslik</div>
             </div>
-            <div class="relative group">
-              <div class="flex items-center justify-center lg:justify-start gap-1.5">
-                <span id="userCountDisplay" class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-indigoLight transition-all duration-300">45,181</span>
-                <span id="userCountPlusBadge" class="hidden text-[11px] font-mono font-bold text-brand-emerald bg-brand-emerald/20 px-1.5 py-0.5 rounded-md border border-brand-emerald/40 animate-pulse">+1 Yangi</span>
-              </div>
-              <div class="flex items-center justify-center lg:justify-start gap-1.5 text-xs text-gray-400 mt-0.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
-                <span data-i18n="metric_users">Foydalanuvchilar (Jonli)</span>
-              </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-indigoLight">189.0</div>
+              <div data-i18n="metric_users" class="text-xs text-gray-400 mt-0.5">DTM rasmiy shkalasi</div>
             </div>
           </div>
         </div>
 
-        <!-- Hero Interactive Floating Card Preview -->
+        <!-- Hero Interactive Floating Card Preview (lg:col-span-5 preserved) -->
         <div class="lg:col-span-5 relative">
-          <!-- Ambient Glow Orb -->
           <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-brand-indigo via-brand-cyan to-brand-emerald opacity-30 blur-2xl animate-pulse-slow"></div>
-          
+
           <div class="relative glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-            
-            <!-- Card Header -->
             <div class="flex items-center justify-between border-b border-white/10 pb-4">
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-indigo/40 to-brand-cyan/20 border border-brand-indigo/40 flex items-center justify-center font-bold text-white text-lg font-mono">
@@ -265,18 +248,16 @@
               </span>
             </div>
 
-            <!-- Dynamic Mock Calculation Status -->
             <div class="space-y-4">
               <div class="flex justify-between items-center text-sm">
                 <span data-i18n="mock_sim_score" class="text-gray-400">Simulyatsiya balli:</span>
                 <span class="font-mono font-bold text-white px-2.5 py-1 rounded bg-white/5 border border-white/10">164.8 / 189.0</span>
               </div>
 
-              <!-- Grant Progress Bar -->
               <div class="space-y-1.5">
                 <div class="flex justify-between text-xs">
                   <span class="text-brand-emerald font-semibold flex items-center gap-1">
-                    <i data-lucide="award" class="w-3.5 h-3.5"></i> <span data-i18n="mock_quota_grant">Davlat Granti (Kvota: 25)</span>
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i> <span data-i18n="mock_quota_grant">Davlat Granti (Kvota: 30)</span>
                   </span>
                   <span data-i18n="mock_high" class="font-mono text-brand-emerald font-bold">Yuqori (85%)</span>
                 </div>
@@ -285,11 +266,10 @@
                 </div>
               </div>
 
-              <!-- Contract Progress Bar -->
               <div class="space-y-1.5">
                 <div class="flex justify-between text-xs">
                   <span class="text-brand-indigoLight font-semibold flex items-center gap-1">
-                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span data-i18n="mock_quota_contract">To'lov-shartnoma (Kvota: 75)</span>
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span data-i18n="mock_quota_contract">To'lov-shartnoma (Kvota: 80)</span>
                   </span>
                   <span data-i18n="mock_guaranteed" class="font-mono text-brand-indigoLight font-bold">Kafolatlangan (99%)</span>
                 </div>
@@ -298,27 +278,24 @@
                 </div>
               </div>
 
-              <!-- Mini Cutoff Insights -->
               <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
                 <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span data-i18n="mock_min_grant" class="text-gray-400 block text-[11px]">2025 Grant o'tish balli:</span>
-                  <span class="font-mono font-bold text-white text-sm">158.2 ball</span>
+                  <span data-i18n="mock_min_grant" class="text-gray-400 block text-[11px]">2026 Grant o'tish balli:</span>
+                  <span class="font-mono font-bold text-white text-sm">164.8 ball</span>
                 </div>
                 <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span data-i18n="mock_min_contract" class="text-gray-400 block text-[11px]">2025 Kontrakt o'tish:</span>
+                  <span data-i18n="mock_min_contract" class="text-gray-400 block text-[11px]">2026 Kontrakt o'tish:</span>
                   <span class="font-mono font-bold text-white text-sm">122.4 ball</span>
                 </div>
               </div>
             </div>
 
-            <!-- Card Bottom Callout -->
             <div class="p-3.5 rounded-2xl bg-brand-indigo/10 border border-brand-indigo/20 flex items-center gap-3">
               <i data-lucide="shield-check" class="w-5 h-5 text-brand-indigo flex-shrink-0"></i>
               <p data-i18n="mock_agency_note" class="text-xs text-indigo-200">
-                DTM rasmiy Bilimni baholash agentligi statistik modeli asosida real vaqtda yangilanadi.
+                Bilimni baholash agentligi (DTM) 2026-yilgi rasmiy o'tish ballari asosida hisoblanadi.
               </p>
             </div>
-
           </div>
         </div>
 
@@ -326,64 +303,56 @@
     </div>
   </section>
 
-  <!-- ==================== PLATFORM 4 MAIN PAGES PORTAL HUBS ==================== -->
-  <section class="py-14 relative z-10 border-t border-white/10 bg-brand-card/40">
+  <!-- ==================== 6 INDEPENDENT PLATFORM HUBS ==================== -->
+  <section class="py-16 relative z-10 border-t border-white/10 bg-brand-card/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="text-center max-w-3xl mx-auto space-y-3 mb-12">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-indigo/15 text-brand-indigoLight text-xs font-bold border border-brand-indigo/30">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> <span>Abituriyent Ekotizimi</span>
         </div>
         <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white">
-          Platformaning 4 ta Asosiy Bo'limi
+          Har bir yo'nalish — alohida qulay sahifada
         </h2>
         <p class="text-gray-400 text-sm sm:text-base">
-          Har bir bo'lim alohida mustaqil sahifaga ajratilgan bo'lib, chuqurlashtirilgan ma'lumotlar va interaktiv vositalar bilan to'liq jihozlangan.
+          Kalkulyator, 33 ta OTM katalogi, yil bo'yi blok testlar, imtiyozlar va o'quv markazlari alohida tezkor sahifalarga ajratilgan. Ro'yxatdan o'tmasdan ham erkin foydalaning!
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        <!-- Hub Card 1: Prognosis -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Hub 1: Prognosis -->
         <a href="prognosis.html" class="glass-card rounded-3xl p-6 border border-brand-indigo/30 hover:border-brand-indigo transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center group-hover:scale-110 transition-transform">
-              <i data-lucide="cpu" class="w-7 h-7"></i>
+            <div class="w-12 h-12 rounded-2xl bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="cpu" class="w-6 h-6"></i>
             </div>
             <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-emerald/15 text-brand-emerald font-bold border border-brand-emerald/30">Sun'iy Intellekt</span>
-              </div>
-              <h3 class="text-lg font-bold text-white group-hover:text-brand-indigoLight transition-colors">
-                Smart Ball Prognozi & Sertifikatlar
-              </h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-emerald/15 text-brand-emerald font-bold border border-brand-emerald/30">Registratsiyasiz bepul</span>
+              <h3 class="text-lg font-bold text-white mt-2 group-hover:text-brand-indigoLight transition-colors">Smart Ball Prognozi & Sertifikatlar</h3>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">
-              Fanlar bo'yicha to'plangan natijalar, IELTS, CEFR va milliy sertifikatlarni kiritish orqali 189 ballik shkalada grant va kontrakt imkoniyatini hisoblash.
+              Test natijalari, IELTS/CEFR va Milliy sertifikatlarni kiriting — tizim 189 ballik shkalada grant va kontrakt ehtimolini hisoblab beradi.
             </p>
           </div>
           <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-brand-indigoLight group-hover:text-white">
-            <span>Sahifaga o'tish</span>
+            <span>Hisoblashni boshlash</span>
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
           </div>
         </a>
 
-        <!-- Hub Card 2: Universities -->
+        <!-- Hub 2: Universities -->
         <a href="universities.html" class="glass-card rounded-3xl p-6 border border-brand-emerald/30 hover:border-brand-emerald transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-brand-emerald/20 text-brand-emerald flex items-center justify-center group-hover:scale-110 transition-transform">
-              <i data-lucide="building-2" class="w-7 h-7"></i>
+            <div class="w-12 h-12 rounded-2xl bg-brand-emerald/20 text-brand-emerald flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="building-2" class="w-6 h-6"></i>
             </div>
             <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-emerald/15 text-brand-emerald font-bold border border-brand-emerald/30">160+ OTM</span>
-              </div>
-              <h3 class="text-lg font-bold text-white group-hover:text-brand-emerald transition-colors">
-                OTMlar va Yo'nalishlar Bazasi
-              </h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-emerald/15 text-brand-emerald font-bold border border-brand-emerald/30">33 ta OTM • 111 ta yo'nalish</span>
+              <h3 class="text-lg font-bold text-white mt-2 group-hover:text-brand-emerald transition-colors">OTMlar va Yo'nalishlar Bazasi</h3>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">
-              Barcha davlat, xalqaro filial va xususiy OTMlar, 850+ yo'nalishlar, o'tgan yilgi grant/kontrakt o'tish ballari, kvotalar va narxlar tahlili.
+              Davlat, xalqaro filial va xususiy OTMlarning 2026-yilgi real o'tish ballari, kvotalari, kontrakt narxlari va 22 ta masofaviy OTM ro'yxati.
             </p>
           </div>
           <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-brand-emerald group-hover:text-white">
@@ -392,46 +361,58 @@
           </div>
         </a>
 
-        <!-- Hub Card 3: Privileges -->
-        <a href="privileges.html" class="glass-card rounded-3xl p-6 border border-brand-cyan/30 hover:border-brand-cyan transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <!-- Hub 3: Block Tests (Year-round traffic!) -->
+        <a href="tests.html" class="glass-card rounded-3xl p-6 border border-purple-500/30 hover:border-purple-400 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-brand-cyan/20 text-brand-cyan flex items-center justify-center group-hover:scale-110 transition-transform">
-              <i data-lucide="award" class="w-7 h-7"></i>
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
             </div>
             <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-cyan/15 text-brand-cyan font-bold border border-brand-cyan/30">Rasmiy Kvotalar</span>
-              </div>
-              <h3 class="text-lg font-bold text-white group-hover:text-brand-cyan transition-colors">
-                Imtiyozlar va Maxsus Kvotalar
-              </h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-bold border border-purple-500/30">Yil bo'yi mashq</span>
+              <h3 class="text-lg font-bold text-white mt-2 group-hover:text-purple-300 transition-colors">Onlayn Blok Testlar & Kunlik Mashq</h3>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">
-              Til va umumta'lim sertifikatlari, Xotin-qizlar 4% granti, Muddatli harbiy xizmat +50%, Olimpiada g'oliblari va nogironlik imtiyozlari to'liq qo'llanmasi.
+              Har kunlik 5 ta sprint savol va fanlar majmuasi bo'yicha taymerli DTM blok testlari. Natijangizni darhol Ball Prognoziga yuboring!
             </p>
           </div>
-          <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-brand-cyan group-hover:text-white">
-            <span>Imtiyozlar ro'yxati</span>
+          <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-purple-300 group-hover:text-white">
+            <span>Test yechish</span>
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
           </div>
         </a>
 
-        <!-- Hub Card 4: Roadmap -->
-        <a href="roadmap.html" class="glass-card rounded-3xl p-6 border border-brand-amber/30 hover:border-brand-amber transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <!-- Hub 4: Privileges -->
+        <a href="privileges.html" class="glass-card rounded-3xl p-6 border border-brand-cyan/30 hover:border-brand-cyan transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-brand-amber/20 text-brand-amber flex items-center justify-center group-hover:scale-110 transition-transform">
-              <i data-lucide="calendar" class="w-7 h-7"></i>
+            <div class="w-12 h-12 rounded-2xl bg-brand-cyan/20 text-brand-cyan flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="award" class="w-6 h-6"></i>
             </div>
             <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-amber/15 text-brand-amber font-bold border border-brand-amber/30">Bosqichma-bosqich</span>
-              </div>
-              <h3 class="text-lg font-bold text-white group-hover:text-brand-amber transition-colors">
-                Abituriyent 2026 Yo'l Xaritasi
-              </h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-cyan/15 text-brand-cyan font-bold border border-brand-cyan/30">Rasmiy Kvotalar</span>
+              <h3 class="text-lg font-bold text-white mt-2 group-hover:text-brand-cyan transition-colors">Imtiyozlar va Maxsus Kvotalar</h3>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">
-              Ro'yxatdan o'tish (iyun), 189 ballik DTM test sinovlari (iyul), 5 ta OTM tanlash strategiyasi (avgust) va yakuniy mandat bo'yicha to'liq yo'riqnoma.
+              Til (63/93 ball) va milliy sertifikatlar, Xotin-qizlar 4% granti, Harbiy tavsiyanoma (+50%), Olimpiada va nogironlik imtiyozlari qo'llanmasi.
+            </p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-brand-cyan group-hover:text-white">
+            <span>Imtiyozlarni ko'rish</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </a>
+
+        <!-- Hub 5: Roadmap 2027/2028 -->
+        <a href="roadmap.html" class="glass-card rounded-3xl p-6 border border-brand-amber/30 hover:border-brand-amber transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-brand-amber/20 text-brand-amber flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="calendar" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-amber/15 text-brand-amber font-bold border border-brand-amber/30">2027/2028 Qabul</span>
+              <h3 class="text-lg font-bold text-white mt-2 group-hover:text-brand-amber transition-colors">Abituriyent 2027/2028 Yo'l Xaritasi</h3>
+            </div>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              Ro'yxatdan o'tish (iyun), 189 ballik DTM test sinovlari (iyul), 5 ta OTM tanlash strategiyasi (avgust) va yakuniy mandat bosqichlari.
             </p>
           </div>
           <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-brand-amber group-hover:text-white">
@@ -440,635 +421,101 @@
           </div>
         </a>
 
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==================== CORE INTERACTIVE WIDGET: SMART BALL PROGNOZI ==================== -->
-  <div id="prognoz" class="relative -top-24"></div>
-  <section id="prognosis" class="py-20 relative z-10 border-t border-white/10 bg-brand-slate/40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Section Header -->
-      <div class="text-center max-w-3xl mx-auto space-y-4 mb-14">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-indigo/20 text-brand-indigoLight text-xs font-bold border border-brand-indigo/30">
-          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> <span data-i18n="prog_badge">Sun'iy intellekt & Statistika</span>
-        </div>
-        <h2 data-i18n="prog_title" class="text-3xl sm:text-4xl font-extrabold text-white">
-          Smart Ball Prognostikasi
-        </h2>
-        <p data-i18n="prog_desc" class="text-gray-400 text-base sm:text-lg">
-          Fanlar majmuangizni tanlang, to'plagan yoki kutilayotgan test balingizni kiriting va OTMlarga kirish foizlarini real vaqtda ko'ring.
-        </p>
-      </div>
-
-      <!-- Main Interactive Box Container -->
-      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl border border-white/10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <!-- LEFT CONTROLS: Subject Block & Score Input (Cols 5) -->
-          <div class="lg:col-span-5 space-y-6">
-            
-            <!-- Subject Block Selector -->
+        <!-- Hub 6: Learning Centers & Business Partners -->
+        <a href="centers.html" class="glass-card rounded-3xl p-6 border border-rose-500/30 hover:border-rose-400 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
             <div>
-              <label data-i18n="prog_step1_label" class="block text-sm font-semibold text-gray-200 mb-2">
-                1. Fanlar majmuasini tanlang:
-              </label>
-              <div class="relative">
-                <select id="subjectBlockSelect" onchange="handleSubjectBlockChange(this.value)" class="w-full bg-brand-slate text-white text-sm px-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer font-medium">
-                  <option value="all" selected data-i18n="subj_all">Barcha yo'nalishlar va fanlar majmuasi (Barcha OTMlar)</option>
-                   value="math_physics" data-i18n="subj_math_physics">Matematika va Fizika (IT, Dasturlash, Muhandislik, Qurilish)</option>
-                  <option value="bio_chem" data-i18n="subj_bio_chem">Biologiya va Kimyo (Tibbiyot, Stomatologiya, Farmatsevtika)</option>
-                  <option value="math_foreign" data-i18n="subj_math_foreign">Matematika va Chet tili (Iqtisodiyot, Moliya, Bank, Biznes)</option>
-                  <option value="history_law" data-i18n="subj_history_law">Tarix va Huquq (Yurisprudensiya, Sud ekspertizasi, Davlat boshqaruvi)</option>
-                  <option value="history_foreign" data-i18n="subj_history_foreign">Tarix va Chet tili (Xalqaro munosabatlar, Jahon siyosati, Turizm)</option>
-                  <option value="lang_foreign" data-i18n="subj_lang_foreign">Ona tili va Chet tili (Filologiya, Lingvistika, Tarjima nazariyasi)</option>
-                  <option value="lang_history" data-i18n="subj_lang_history">Ona tili va Tarix (O'zbek filologiyasi, Jurnalistika, Tarix)</option>
-                  <option value="chem_physics" data-i18n="subj_chem_physics">Kimyo va Fizika (Kimyoviy texnologiya, Metallurgiya, Neft-gaz)</option>
-                  <option value="math_geo" data-i18n="subj_math_geo">Matematika va Geografiya (Geodeziya, Kartografiya, Kadastr, Geologiya)</option>
-                  <option value="bio_lang" data-i18n="subj_bio_lang">Biologiya va Ona tili (Qishloq xo'jaligi, Agronomiya, Zooinjeneriya)</option>
-                  <option value="creative_arts" data-i18n="subj_creative_arts">Kasbiy / Ijodiy imtihon (Arxitektura, Tasviriy san'at, Dizayn, Sport)</option>
-                  <option value="pedagogy_math" data-i18n="subj_pedagogy_math">Matematika va Pedagogika (Matematika & Informatika o'qitish)</option>
-                  <option value="pedagogy_lang" data-i18n="subj_pedagogy_lang">Ona tili va Pedagogika (Boshlang'ich va maktabgacha ta'lim)</option>
-                </select>
-                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                </div>
-              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-bold border border-rose-500/30">Hamkorlar Katalogi</span>
+              <h3 class="text-lg font-bold text-white mt-2 group-hover:text-rose-300 transition-colors">O'quv Markazlari & TOP OTMlar</h3>
             </div>
-
-            <!-- Step 2: Calculation Mode Selector & Score Container -->
-            <div class="space-y-3 p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/5">
-              
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-sm font-semibold text-gray-200">
-                  2. Ballni aniqlash usuli:
-                </label>
-              </div>
-
-              <!-- Calculation Mode Switcher Tabs -->
-              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-brand-slate border border-white/10 text-xs">
-                <button type="button" id="calcModeQuickBtn" onclick="switchScoreMode('quick')" class="py-2 rounded-lg text-white bg-brand-indigo shadow-md shadow-indigo-600/30 transition-all cursor-pointer flex items-center justify-center gap-1.5 font-bold">
-                  <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-                  <span>Umumiy ball bilan</span>
-                </button>
-                <button type="button" id="calcModeSubjectsBtn" onclick="switchScoreMode('subjects')" class="py-2 rounded-lg text-gray-400 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1.5 font-medium">
-                  <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
-                  <span>Fanlar & Sertifikatlar</span>
-                </button>
-              </div>
-
-              <!-- MODE 1: Quick Score Slider Box -->
-              <div id="scoreModeQuick" class="space-y-3 pt-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs text-gray-300 font-medium">To'plangan / Taxminiy DTM balli:</span>
-                  <div class="flex items-center gap-1.5">
-                    <input type="number" id="scoreInput" min="0" max="189" step="0.1" value="145.5" oninput="syncScore(this.value)" class="w-24 text-right bg-brand-card font-mono text-lg font-bold text-white px-3 py-1.5 rounded-xl border border-brand-indigo/40 focus:outline-none focus:border-brand-indigo">
-                    <span class="text-xs text-gray-400 font-mono">/ 189</span>
-                  </div>
-                </div>
-
-                <!-- Range Slider -->
-                <input type="range" id="scoreRange" min="56.7" max="189" step="0.5" value="145.5" oninput="syncScore(this.value)" class="w-full cursor-pointer">
-
-                <!-- Quick Score Buttons -->
-                <div class="flex items-center justify-between pt-1 text-xs">
-                  <span class="text-gray-500">Min: 56.7</span>
-                  <div class="flex gap-1.5">
-                    <button type="button" onclick="setScorePreset(110)" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 font-mono cursor-pointer">110</button>
-                    <button type="button" onclick="setScorePreset(145)" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 font-mono cursor-pointer">145</button>
-                    <button type="button" onclick="setScorePreset(165)" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 font-mono cursor-pointer">165</button>
-                    <button type="button" onclick="setScorePreset(180)" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-brand-emerald font-mono cursor-pointer">180</button>
-                  </div>
-                  <span class="text-brand-emerald font-semibold">Max: 189.0</span>
-                </div>
-              </div>
-
-              <!-- MODE 2: Comprehensive Subjects & Certificates Interactive Calculator -->
-              <div id="scoreModeSubjects" class="hidden space-y-4 pt-1">
-                
-                <!-- 1st Main Subject Card -->
-                <div class="p-3.5 rounded-xl bg-brand-card/90 border border-brand-indigo/30 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-5 h-5 rounded-md bg-brand-indigo/20 text-brand-indigoLight text-xs font-bold flex items-center justify-center">1</span>
-                      <span id="calcSub1Name" class="text-xs font-bold text-white">Matematika</span>
-                      <span class="text-[10px] text-gray-400 font-mono">(30 savol x 3.1)</span>
-                    </div>
-                    <span id="calcSub1ScoreDisplay" class="text-xs font-mono font-bold text-brand-emerald px-2 py-0.5 rounded bg-brand-emerald/10 border border-brand-emerald/20">77.5 / 93.0 ball</span>
-                  </div>
-
-                  <!-- 1st Subject Certificate Selector -->
-                  <div>
-                    <label class="block text-[11px] text-gray-300 mb-1">Sertifikat holati:</label>
-                    <select id="calcSub1Cert" onchange="calculateSubjectsAndCertificates()" class="w-full bg-brand-slate text-white text-xs px-3 py-2 rounded-lg border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
-                      <option value="none">Sertifikatim yo'q (Test savollari bo'yicha)</option>
-                      <option value="milliy_a">Milliy sertifikat (A+, A) — 100% Maksimal ball (93 ball)</option>
-                      <option value="milliy_b">Milliy sertifikat (B+, B) — 85% Proporsional ball (79.1 ball)</option>
-                      <option value="milliy_c">Milliy sertifikat (C+, C) — 70% Proporsional ball (65.1 ball)</option>
-                    </select>
-                  </div>
-
-                  <!-- 1st Subject Question Count Input (Shown if no cert) -->
-                  <div id="calcSub1QuestionsBox" class="flex items-center justify-between pt-1">
-                    <span class="text-[11px] text-gray-400">To'g'ri javoblar soni (0-30):</span>
-                    <div class="flex items-center gap-2">
-                      <input type="range" min="0" max="30" value="25" oninput="document.getElementById('calcSub1Correct').value = this.value; calculateSubjectsAndCertificates()" class="w-24 sm:w-32 cursor-pointer">
-                      <input type="number" id="calcSub1Correct" min="0" max="30" value="25" oninput="calculateSubjectsAndCertificates()" class="w-14 text-center bg-brand-slate text-xs font-mono font-bold text-white px-1.5 py-1 rounded-lg border border-white/10 focus:outline-none focus:border-brand-indigo">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 2nd Main Subject Card -->
-                <div class="p-3.5 rounded-xl bg-brand-card/90 border border-brand-cyan/30 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-5 h-5 rounded-md bg-brand-cyan/20 text-brand-cyan text-xs font-bold flex items-center justify-center">2</span>
-                      <span id="calcSub2Name" class="text-xs font-bold text-white">Fizika</span>
-                      <span class="text-[10px] text-gray-400 font-mono">(30 savol x 2.1)</span>
-                    </div>
-                    <span id="calcSub2ScoreDisplay" class="text-xs font-mono font-bold text-brand-cyan px-2 py-0.5 rounded bg-brand-cyan/10 border border-brand-cyan/20">46.2 / 63.0 ball</span>
-                  </div>
-
-                  <!-- 2nd Subject Certificate Selector -->
-                  <div>
-                    <label class="block text-[11px] text-gray-300 mb-1">Sertifikat holati:</label>
-                    <select id="calcSub2Cert" onchange="calculateSubjectsAndCertificates()" class="w-full bg-brand-slate text-white text-xs px-3 py-2 rounded-lg border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
-                      <option value="none">Sertifikatim yo'q (Test savollari bo'yicha)</option>
-                      <option value="milliy_a">Milliy sertifikat (A+, A) — 100% Maksimal ball (63 ball)</option>
-                      <option value="milliy_b">Milliy sertifikat (B+, B) — 85% Proporsional ball (53.6 ball)</option>
-                      <option value="milliy_c">Milliy sertifikat (C+, C) — 70% Proporsional ball (44.1 ball)</option>
-                    </select>
-                  </div>
-
-                  <!-- 2nd Subject Question Count Input (Shown if no cert) -->
-                  <div id="calcSub2QuestionsBox" class="flex items-center justify-between pt-1">
-                    <span class="text-[11px] text-gray-400">To'g'ri javoblar soni (0-30):</span>
-                    <div class="flex items-center gap-2">
-                      <input type="range" min="0" max="30" value="22" oninput="document.getElementById('calcSub2Correct').value = this.value; calculateSubjectsAndCertificates()" class="w-24 sm:w-32 cursor-pointer">
-                      <input type="number" id="calcSub2Correct" min="0" max="30" value="22" oninput="calculateSubjectsAndCertificates()" class="w-14 text-center bg-brand-slate text-xs font-mono font-bold text-white px-1.5 py-1 rounded-lg border border-white/10 focus:outline-none focus:border-brand-indigo">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 3 Compulsory Subjects (Majburiy fanlar bloki) -->
-                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
-                  <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                    <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                      <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-400"></i>
-                      <span>Majburiy 3 ta fan (har biri 1.1 ball)</span>
-                    </span>
-                    <span id="calcCompScoreDisplay" class="text-xs font-mono font-bold text-amber-300">30.8 / 33.0 ball</span>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1">
-                    <!-- Ona tili (majburiy) -->
-                    <div class="p-2 rounded-lg bg-brand-card/60 border border-white/5 space-y-1">
-                      <div class="font-semibold text-gray-200 text-[11px]">Ona tili (10 ta)</div>
-                      <div class="flex items-center justify-between gap-1">
-                        <input type="number" id="calcCompLangCorrect" min="0" max="10" value="9" oninput="calculateSubjectsAndCertificates()" class="w-12 text-center bg-brand-slate text-xs font-mono font-bold text-white py-1 rounded border border-white/10">
-                        <label class="flex items-center gap-1 text-[10px] text-gray-400 cursor-pointer" title="Sertifikat bo'lsa to'liq 11 ball">
-                          <input type="checkbox" id="calcCompLangCert" onchange="calculateSubjectsAndCertificates()" class="rounded bg-brand-slate text-brand-emerald">
-                          <span>Sertifikat</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <!-- Matematika (majburiy) -->
-                    <div class="p-2 rounded-lg bg-brand-card/60 border border-white/5 space-y-1">
-                      <div class="font-semibold text-gray-200 text-[11px]">Matematika (10 ta)</div>
-                      <div class="flex items-center justify-between gap-1">
-                        <input type="number" id="calcCompMathCorrect" min="0" max="10" value="9" oninput="calculateSubjectsAndCertificates()" class="w-12 text-center bg-brand-slate text-xs font-mono font-bold text-white py-1 rounded border border-white/10">
-                        <label class="flex items-center gap-1 text-[10px] text-gray-400 cursor-pointer" title="Sertifikat bo'lsa to'liq 11 ball">
-                          <input type="checkbox" id="calcCompMathCert" onchange="calculateSubjectsAndCertificates()" class="rounded bg-brand-slate text-brand-emerald">
-                          <span>Sertifikat</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <!-- Tarix (majburiy) -->
-                    <div class="p-2 rounded-lg bg-brand-card/60 border border-white/5 space-y-1">
-                      <div class="font-semibold text-gray-200 text-[11px]">Tarix (10 ta)</div>
-                      <div class="flex items-center justify-between gap-1">
-                        <input type="number" id="calcCompHistCorrect" min="0" max="10" value="10" oninput="calculateSubjectsAndCertificates()" class="w-12 text-center bg-brand-slate text-xs font-mono font-bold text-white py-1 rounded border border-white/10">
-                        <label class="flex items-center gap-1 text-[10px] text-gray-400 cursor-pointer" title="Sertifikat bo'lsa to'liq 11 ball">
-                          <input type="checkbox" id="calcCompHistCert" onchange="calculateSubjectsAndCertificates()" class="rounded bg-brand-slate text-brand-emerald">
-                          <span>Sertifikat</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Calculator Result Summary & Profile Sync Action -->
-                <div class="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-brand-indigo/15 to-brand-emerald/15 border border-amber-500/30 flex items-center justify-between gap-2">
-                  <div>
-                    <span class="text-[10px] text-gray-400 block font-medium uppercase tracking-wider">Hisoblangan Jami DTM bali:</span>
-                    <span id="calcTotalScoreSummary" class="text-xl sm:text-2xl font-mono font-extrabold text-white">145.5 ball</span>
-                  </div>
-                  <button type="button" onclick="saveCalculatedScoreToProfile()" class="px-3 py-1.5 rounded-lg bg-brand-indigo hover:bg-indigo-600 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5 cursor-pointer flex-shrink-0 active:scale-95" title="Ushbu ballni shaxsiy profilingizga saqlaydi">
-                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-                    <span>Profilga saqlash</span>
-                  </button>
-                </div>
-
-              </div>
-
-            </div>
-
-            <!-- Privileges & Extra Points Toggle -->
-            <div class="space-y-3">
-              <label data-i18n="prog_step3_label" class="block text-sm font-semibold text-gray-200">
-                3. Qo'shimcha davlat imtiyozi:
-              </label>
-              
-              <div class="space-y-2">
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/15 cursor-pointer transition-all">
-                  <input type="checkbox" id="privilegeArmy" onchange="handlePrivilegeToggle(this)" class="w-4 h-4 rounded bg-brand-card text-brand-indigo border-white/20">
-                  <div class="text-xs">
-                    <span data-i18n="prog_priv_army_title" class="font-bold text-white block">Harbiy qism qo'mondonligi tavsiyanomasi</span>
-                    <span data-i18n="prog_priv_army_desc" class="text-gray-400">To'plangan ballga nisbatan +50% qo'shimcha ball imtiyozi</span>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <!-- Summary Status Pill -->
-            <div class="p-4 rounded-2xl bg-gradient-to-r from-brand-indigo/15 to-brand-emerald/15 border border-white/10 flex items-center justify-between">
-              <div>
-                <span data-i18n="prog_effective_score" class="text-xs text-gray-400 block font-medium">Hisoblangan samarali ball:</span>
-                <span id="effectiveScoreDisplay" class="text-2xl font-mono font-extrabold text-white">145.5 ball</span>
-              </div>
-              <div class="text-right">
-                <span data-i18n="prog_status" class="text-xs text-gray-400 block font-medium">Holat:</span>
-                <span id="qualificationStatus" class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/30">
-                  Raqobatbardosh
-                </span>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- RIGHT PREDICTION RESULTS: Live Computed University Chances (Cols 7) -->
-          <div class="lg:col-span-7 space-y-3.5">
-            
-            <!-- Header & Matching Count -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-white/5">
-              <div>
-                <h3 data-i18n="prog_results_title" class="font-bold text-white text-lg">Universitetlar bo'yicha ehtimolliklar</h3>
-                <p data-i18n="prog_results_subtitle" class="text-xs text-gray-400">Ushbu yo'nalishdagi nufuzli OTMlar tahlili</p>
-              </div>
-              <div class="flex items-center gap-2 self-start sm:self-auto">
-                <span id="progMatchingBadge" class="text-xs font-mono font-bold text-brand-emerald bg-brand-emerald/15 px-2.5 py-1 rounded-lg border border-brand-emerald/20 flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
-                  <span id="progUnivCount">33</span> <span data-i18n="univ_units">ta OTM</span>
-                </span>
-                <span data-i18n="prog_results_stat" class="hidden md:inline-block text-[11px] font-mono text-gray-400 bg-white/5 px-2 py-1 rounded-lg border border-white/5">
-                  2025/2026 bazasi
-                </span>
-              </div>
-            </div>
-
-            <!-- SEARCH & REGION CONTROLS (University Selection) -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <!-- Live Search Input -->
-              <div class="sm:col-span-7 relative">
-                <input type="text" id="progUnivSearch" oninput="handlePrognosisFilters()" placeholder="OTM nomini qidiring (masalan: TATU, O'zMU)..." data-i18n-placeholder="prog_search_placeholder" class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 pl-8 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <button type="button" id="progClearSearchBtn" onclick="clearPrognosisSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-0.5">
-                  <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-              </div>
-
-              <!-- Region Filter Dropdown -->
-              <div class="sm:col-span-5 relative">
-                <select id="progRegionFilter" onchange="handlePrognosisFilters()" class="w-full bg-brand-card text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer appearance-none">
-                  <option value="all" data-i18n="prog_region_all">Barcha viloyatlar</option>
-                  <option value="Toshkent shahri">Toshkent shahri</option>
-                  <option value="Toshkent viloyati">Toshkent viloyati</option>
-                  <option value="Samarqand">Samarqand viloyati</option>
-                  <option value="Farg'ona">Farg'ona viloyati</option>
-                  <option value="Andijon">Andijon viloyati</option>
-                  <option value="Namangan">Namangan viloyati</option>
-                  <option value="Buxoro">Buxoro viloyati</option>
-                  <option value="Navoiy">Navoiy viloyati</option>
-                  <option value="Qashqadaryo">Qashqadaryo viloyati</option>
-                  <option value="Surxondaryo">Surxondaryo viloyati</option>
-                  <option value="Xorazm">Xorazm viloyati</option>
-                  <option value="Jizzax">Jizzax viloyati</option>
-                  <option value="Sirdaryo">Sirdaryo viloyati</option>
-                  <option value="Qoraqalpog'iston">Qoraqalpog'iston</option>
-                </select>
-                <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
-                </div>
-              </div>
-            </div>
-
-            <!-- FILTER TABS: All | Grant >=70% | Contract | My 5 Choices -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-              <button type="button" id="progTab_all" onclick="setPrognosisTab('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-indigo text-white shadow-sm transition-all whitespace-nowrap cursor-pointer">
-                <span data-i18n="prog_filter_all">Barchasi</span>
-              </button>
-              <button type="button" id="progTab_grant" onclick="setPrognosisTab('grant')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
-                <span data-i18n="prog_filter_grant">Grant (≥70%)</span>
-              </button>
-              <button type="button" id="progTab_contract" onclick="setPrognosisTab('contract')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-indigoLight"></span>
-                <span data-i18n="prog_filter_contract">Kontrakt (≥80%)</span>
-              </button>
-              <button type="button" id="progTab_masofaviy" onclick="setPrognosisTab('masofaviy')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-brand-cyan hover:text-cyan-300 transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border border-cyan-500/20">
-                <i data-lucide="wifi" class="w-3 h-3"></i>
-                <span data-i18n="prog_tab_distance">Masofaviy (Online)</span>
-              </button>
-              <button type="button" id="progTab_my5" onclick="setPrognosisTab('my5')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-amber-300 hover:text-amber-200 transition-all whitespace-nowrap flex items-center gap-1 border border-amber-500/20 cursor-pointer">
-                <i data-lucide="check-square" class="w-3 h-3 text-amber-400"></i>
-                <span data-i18n="prog_filter_my5">Mening 5 ta OTMim</span>
-                <span id="progMy5CounterBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono">0/5</span>
-              </button>
-            </div>
-
-            <!-- Bounded scroll container so it never stretches down! -->
-            <div id="predictionResultsList" class="space-y-3 max-h-[500px] overflow-y-auto pr-1.5"></div>
-
-            <div class="flex items-center justify-between pt-1 border-t border-white/5 text-xs text-gray-400">
-              <span id="progActiveCountText">Ko'rsatilmoqda: 0 ta OTM</span>
-              <a href="#universities" class="font-semibold text-brand-indigoLight hover:text-white inline-flex items-center gap-1 transition-colors">
-                <span data-i18n="prog_results_table_link">To'liq OTMlar katalogi</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </a>
-            </div>
-
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==================== UNIVERSITY GRID & EXPLORER ==================== -->
-  <div id="otmlar" class="relative -top-24"></div>
-  <section id="universities" class="py-20 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Section Header & Filtering Toolbar -->
-      <div class="space-y-6 mb-10">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-emerald/15 text-brand-emerald text-xs font-bold border border-brand-emerald/30 mb-2">
-              <i data-lucide="compass" class="w-3.5 h-3.5"></i> <span data-i18n="univ_badge">Interaktiv Katalog</span>
-            </div>
-            <h2 data-i18n="univ_title" class="text-3xl sm:text-4xl font-extrabold text-white">
-              OTMlar va Yo'nalishlar Bazasi
-            </h2>
-            <p data-i18n="univ_desc" class="text-gray-400 text-sm sm:text-base mt-1">
-              Grant va kontrakt ballari, qabul kvotalari hamda yillik kontrakt narxlari bilan tanishing.
+            <p class="text-xs text-gray-400 leading-relaxed">
+              Hududingizdagi eng kuchli tayyorlov markazlari, bepul sinov darslari, hamkor xususiy OTMlarga qabul va biznes hamkorlik imkoniyatlari.
             </p>
           </div>
-
-          <!-- Counter Badge -->
-          <div class="flex items-center gap-2 self-start md:self-auto font-mono text-xs bg-brand-card px-3.5 py-2 rounded-xl border border-white/10 text-gray-300">
-            <span class="w-2 h-2 rounded-full bg-brand-indigo animate-pulse"></span>
-            <span data-i18n="univ_found">Topilgan:</span> <span id="filteredCount" class="font-bold text-white">33</span> <span data-i18n="univ_units">ta OTM</span>
+          <div class="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-rose-300 group-hover:text-white">
+            <span>Markazlarni ko'rish</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
           </div>
-        </div>
+        </a>
 
-        <!-- Filter Controls Bar -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 p-4 rounded-2xl glass-card">
-          
-          <!-- Search input (5 cols) -->
-          <div class="sm:col-span-2 lg:col-span-5 relative">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="univSearchInput" oninput="filterUniversities()" data-i18n-placeholder="univ_search_placeholder" placeholder="OTM nomi, yo'nalish yoki kod bo'yicha qidiruv..." class="w-full bg-brand-slate text-white text-sm pl-10 pr-4 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo">
-          </div>
-
-          <!-- Region Filter (3 cols) -->
-          <div class="lg:col-span-3">
-            <select id="regionSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
-              <option value="all" data-i18n="filter_all_regions">Barcha viloyatlar (O'zbekiston)</option>
-              <option value="Toshkent shahri">Toshkent shahri</option>
-              <option value="Toshkent viloyati">Toshkent viloyati</option>
-              <option value="Samarqand">Samarqand viloyati</option>
-              <option value="Farg'ona">Farg'ona viloyati</option>
-              <option value="Andijon">Andijon viloyati</option>
-              <option value="Namangan">Namangan viloyati</option>
-              <option value="Buxoro">Buxoro viloyati</option>
-              <option value="Navoiy">Navoiy viloyati</option>
-              <option value="Qashqadaryo">Qashqadaryo viloyati</option>
-              <option value="Surxondaryo">Surxondaryo viloyati</option>
-              <option value="Xorazm">Xorazm viloyati</option>
-              <option value="Jizzax">Jizzax viloyati</option>
-              <option value="Sirdaryo">Sirdaryo viloyati</option>
-              <option value="Qoraqalpog'iston">Qoraqalpog'iston Respublikasi</option>
-            </select>
-          </div>
-
-          <!-- Type Filter (2 cols) -->
-          <div class="lg:col-span-2">
-            <select id="typeSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
-              <option value="all" data-i18n="filter_all_types">Barcha turlari</option>
-              <option value="davlat" data-i18n="filter_gov">Davlat OTM</option>
-              <option value="xalqaro" data-i18n="filter_intl">Xalqaro filial</option>
-              <option value="nodavlat" data-i18n="filter_private">Nodavlat / Xususiy</option>
-            </select>
-          </div>
-          <!-- Study Mode Filter (2 cols) -->
-          <div class="lg:col-span-2">
-            <select id="studyModeSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer font-medium">
-              <option value="all" data-i18n="filter_mode_all">Barcha shakllar</option>
-              <option value="kunduzgi" data-i18n="filter_mode_kunduzgi">Kunduzgi</option>
-              <option value="masofaviy" data-i18n="filter_mode_masofaviy">🌐 Masofaviy</option>
-              <option value="sirtqi" data-i18n="filter_mode_sirtqi">Sirtqi</option>
-              <option value="kechki" data-i18n="filter_mode_kechki">Kechki</option>
-            </select>
-          </div>
-
-          <!-- Sort Filter (2 cols) -->
-          <div class="lg:col-span-2">
-            <select id="sortSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
-              <option value="grant_desc" data-i18n="sort_score_desc">Ball: Yuqoridan pastga</option>
-              <option value="grant_asc" data-i18n="sort_score_asc">Ball: Pastdan yuqoriga</option>
-              <option value="contract_asc" data-i18n="sort_price_asc">Kontrakt narxi arzonroq</option>
-            </select>
-          </div>
-
-        </div>
       </div>
-
-      <!-- Universities Card Grid Container -->
-      <div id="universitiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-      <!-- Empty State -->
-      <div id="noResultsState" class="hidden text-center py-16 glass-card rounded-3xl">
-        <i data-lucide="search-x" class="w-12 h-12 text-gray-500 mx-auto mb-3"></i>
-        <h4 data-i18n="univ_no_results" class="text-lg font-bold text-white">Mos OTM topilmadi</h4>
-        <p data-i18n="univ_no_results_desc" class="text-sm text-gray-400 mt-1">Qidiruv so'zini o'zgartiring yoki filtrlarni tozalang</p>
-        <button onclick="resetFilters()" data-i18n="univ_reset_filters" class="mt-4 px-4 py-2 rounded-xl bg-brand-indigo text-white text-xs font-semibold">Filtrlarni tozalash</button>
-      </div>
-
     </div>
   </section>
 
-  <!-- ==================== IMTIYOZLAR & GRANT STRATEGIYASI ==================== -->
-  <div id="imtiyozlar" class="relative -top-24"></div>
-  <section id="privileges" class="py-20 relative z-10 border-t border-white/10 bg-brand-slate/30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="text-center max-w-3xl mx-auto space-y-4 mb-14">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan/20 text-brand-cyan text-xs font-bold border border-brand-cyan/30">
-          <i data-lucide="award" class="w-3.5 h-3.5"></i> <span data-i18n="priv_badge">Abituriyent Qo'llanmasi</span>
-        </div>
-        <h2 data-i18n="priv_title" class="text-3xl sm:text-4xl font-extrabold text-white">
-          Imtiyozlar va Maxsus Kvotalar
-        </h2>
-        <p data-i18n="priv_desc" class="text-gray-400 text-sm sm:text-base">
-          O'zbekiston Respublikasi qonunchiligiga muvofiq abituriyentlarga beriladigan rasmiy imtiyozlar tizimi.
-        </p>
-      </div>
+  <!-- ==================== MONETIZATION & YEAR-ROUND ENGAGEMENT SHOWCASE ==================== -->
+  <section class="py-16 relative z-10 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        <!-- Privilege 1: Language Certificate -->
-        <div class="glass-card rounded-2xl p-6 space-y-4 hover:border-brand-indigo/40 transition-all">
-          <div class="w-12 h-12 rounded-xl bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center">
-            <i data-lucide="file-check-2" class="w-6 h-6"></i>
+        <!-- Featured Partner Private Universities TOP Block -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/30 flex flex-col justify-between space-y-6">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                ⭐ Hamkor Xususiy va Xalqaro OTMlar (TOP Joylashuv)
+              </span>
+              <a href="centers.html#hamkorlik" class="text-xs text-amber-300 hover:underline font-semibold">Reklama joylashtirish →</a>
+            </div>
+            <h3 class="text-2xl font-extrabold text-white">Kafolatlangan Qabul va Xalqaro Diplom</h3>
+            <p class="text-xs text-gray-400">Hamkor xususiy va xalqaro OTMlarga 2027/2028 qabuliga oldindan ariza yuborib, grant va kontrakt chegirmalaridan foydalaning.</p>
           </div>
-          <h3 data-i18n="priv_card1_title" class="font-bold text-white text-lg">Chet Tili Sertifikatlari</h3>
-          <p data-i18n="priv_card1_desc" class="text-xs text-gray-400 leading-relaxed">
-            IELTS (5.5+), CEFR B2 yoki C1 darajadagi milliy yoki xalqaro sertifikat egalariga chet tili fanidan maksimal ball taqdim etiladi.
-          </p>
-          <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-            <span data-i18n="priv_card1_lbl" class="text-gray-400">Maksimal ball:</span>
-            <span data-i18n="priv_card1_val" class="text-brand-emerald font-bold">63.0 / 93.0 ball (100%)</span>
-          </div>
-        </div>
 
-        <!-- Privilege 2: Women's Quota -->
-        <div class="glass-card rounded-2xl p-6 space-y-4 hover:border-brand-indigo/40 transition-all">
-          <div class="w-12 h-12 rounded-xl bg-brand-rose/20 text-brand-rose flex items-center justify-center">
-            <i data-lucide="heart-handshake" class="w-6 h-6"></i>
-          </div>
-          <h3 data-i18n="priv_card2_title" class="font-bold text-white text-lg">Xotin-qizlar Granti</h3>
-          <p data-i18n="priv_card2_desc" class="text-xs text-gray-400 leading-relaxed">
-            Oila va xotin-qizlar qo'mitasi tavsiyanomasiga ega bo'lgan ehtiyojmand oilalar qizlari uchun ajratilgan 4% li alohida davlat granti.
-          </p>
-          <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-            <span data-i18n="priv_card2_lbl" class="text-gray-400">Respublika kvotasi:</span>
-            <span data-i18n="priv_card2_val" class="text-brand-rose font-bold">2,000 o'rin</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-brand-slate/70 border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Central Asian University (CAU)</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">TOP</span>
+              </div>
+              <div class="text-xs text-gray-400">Tibbiyot, IT, Biznes • 🌐 Masofaviy bor (85.0 ball)</div>
+              <div class="flex items-center justify-between pt-2">
+                <span class="font-mono text-xs text-brand-emerald font-bold">8.5 mln dan</span>
+                <a href="universities.html" class="text-xs font-semibold text-amber-300 hover:underline">Batafsil →</a>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-brand-slate/70 border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Toshkentdagi Inha / WIUT</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-cyan/20 text-brand-cyan">Xalqaro</span>
+              </div>
+              <div class="text-xs text-gray-400">Software Engineering, Biznes, Moliya • Ingliz tili</div>
+              <div class="flex items-center justify-between pt-2">
+                <span class="font-mono text-xs text-brand-indigoLight font-bold">100% xalqaro diplom</span>
+                <a href="universities.html" class="text-xs font-semibold text-brand-cyan hover:underline">Ko'rish →</a>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Privilege 3: Military Quota -->
-        <div class="glass-card rounded-2xl p-6 space-y-4 hover:border-brand-indigo/40 transition-all">
-          <div class="w-12 h-12 rounded-xl bg-brand-amber/20 text-brand-amber flex items-center justify-center">
-            <i data-lucide="shield" class="w-6 h-6"></i>
+        <!-- Compass PRO Deep Analysis + Daily Sprint Card -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 border border-brand-indigo/30 flex flex-col justify-between space-y-5 bg-gradient-to-br from-brand-indigo/10 via-brand-card to-brand-emerald/10">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-brand-indigo/20 text-brand-indigoLight border border-brand-indigo/30">
+              ⚡ Compass PRO & Kunlik Mashq
+            </span>
+            <h3 class="text-2xl font-extrabold text-white">Chuqurlashtirilgan AI Strategiya</h3>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              Bepul ball prognozidan tashqari, 5 ta OTM bo'yicha xavf matritsasi, 3 yillik o'tish ballari koridori va shaxsiy PDF hisobotni oling (29,000 so'm). Yil davomida esa bepul blok testlarda bilimingizni oshiring!
+            </p>
           </div>
-          <h3 data-i18n="priv_card3_title" class="font-bold text-white text-lg">Harbiy Xizmat Imtiyozi</h3>
-          <p data-i18n="priv_card3_desc" class="text-xs text-gray-400 leading-relaxed">
-            Muddatli harbiy xizmatni o'tab, qism qo'mondonligining tavsiyanomasiga ega bo'lganlarga to'plagan ballining 50 foizi miqdorida qo'shimcha ball beriladi.
-          </p>
-          <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-            <span data-i18n="priv_card3_lbl" class="text-gray-400">Imtiyoz formati:</span>
-            <span data-i18n="priv_card3_val" class="text-brand-amber font-bold">+50% ko'paytma</span>
-          </div>
-        </div>
-
-        <!-- Privilege 4: Olympiad Winners -->
-        <div class="glass-card rounded-2xl p-6 space-y-4 hover:border-brand-indigo/40 transition-all">
-          <div class="w-12 h-12 rounded-xl bg-brand-emerald/20 text-brand-emerald flex items-center justify-center">
-            <i data-lucide="trophy" class="w-6 h-6"></i>
-          </div>
-          <h3 data-i18n="priv_card4_title" class="font-bold text-white text-lg">Olimpiada G'oliblari</h3>
-          <p data-i18n="priv_card4_desc" class="text-xs text-gray-400 leading-relaxed">
-            Xalqaro va Respublika asosiy fan olimpiadalarining 1-3 o'rin g'oliblari belgilangan OTMlarga imtihonsiz davlat granti asosida qabul qilinadi.
-          </p>
-          <div class="pt-2 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-            <span data-i18n="priv_card4_lbl" class="text-gray-400">Qabul shakli:</span>
-            <span data-i18n="priv_card4_val" class="text-brand-emerald font-bold">100% Imtihonsiz</span>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <a href="prognosis.html" class="flex-1 py-3 px-4 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-white text-xs font-bold text-center shadow-lg shadow-indigo-600/30 transition-all">
+              Ball Prognoziga o'tish
+            </a>
+            <a href="tests.html" class="flex-1 py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold text-center border border-white/10 transition-all">
+              Kunlik Test yechish
+            </a>
           </div>
         </div>
 
       </div>
-
     </div>
   </section>
 
-  <!-- ==================== QABUL ROADMAP 2026 ==================== -->
-  <section id="roadmap" class="py-20 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-indigo/20 text-brand-indigoLight text-xs font-bold border border-brand-indigo/30">
-          <i data-lucide="calendar" class="w-3.5 h-3.5"></i> <span data-i18n="road_badge">Muhim Muddatlar</span>
-        </div>
-        <h2 data-i18n="road_title" class="text-3xl sm:text-4xl font-extrabold text-white">
-          Abituriyent-2026 Yo'l Xaritasi
-        </h2>
-        <p data-i18n="road_desc" class="text-gray-400 text-sm sm:text-base">
-          Ro'yxatdan o'tishdan tortib talabalik guvohnomasini qo'lga kiritishgacha bo'lgan qadamlar.
-        </p>
-      </div>
-
-      <!-- Timeline Steps Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
-        
-        <!-- Step 1 -->
-        <div class="glass-card rounded-2xl p-6 relative">
-          <div data-i18n="road_step1_badge" class="text-xs font-mono font-bold text-brand-indigoLight mb-2">1-BOSQICH (5-iyun — 25-iyun)</div>
-          <h3 data-i18n="road_step1_title" class="text-lg font-bold text-white mb-2">Onlayn Ro'yxatdan O'tish</h3>
-          <p data-i18n="road_step1_desc" class="text-xs text-gray-400 leading-relaxed">
-            my.uzbmb.uz orqali shaxsiy ma'lumotlar, fanlar majmuasi va test topshirish hududini tanlash.
-          </p>
-          <div class="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-emerald">
-            <i data-lucide="check" class="w-3.5 h-3.5"></i> my.gov.uz integratsiyasi
-          </div>
-        </div>
-
-        <!-- Step 2 -->
-        <div class="glass-card rounded-2xl p-6 relative">
-          <div data-i18n="road_step2_badge" class="text-xs font-mono font-bold text-brand-cyan mb-2">2-BOSQICH (Iyul oyi)</div>
-          <h3 data-i18n="road_step2_title" class="text-lg font-bold text-white mb-2">DTM Test Sinovlari</h3>
-          <p data-i18n="road_step2_desc" class="text-xs text-gray-400 leading-relaxed">
-            Katta pavilyonlarda 5 ta fan (3 ta majburiy, 2 ta mutaxassislik) bo'yicha test sinovlari. Ertasiga ball e'lon qilinadi.
-          </p>
-          <div class="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-cyan">
-            <i data-lucide="clock" class="w-3.5 h-3.5"></i> 3 soatlik sinov
-          </div>
-        </div>
-
-        <!-- Step 3 -->
-        <div class="glass-card rounded-2xl p-6 relative">
-          <div data-i18n="road_step3_badge" class="text-xs font-mono font-bold text-brand-amber mb-2">3-BOSQICH (Avgust boshi)</div>
-          <h3 data-i18n="road_step3_title" class="text-lg font-bold text-white mb-2">5 ta OTMni Tanlash</h3>
-          <p data-i18n="road_step3_desc" class="text-xs text-gray-400 leading-relaxed">
-            Test ballari ma'lum bo'lgandan so'ng, natijaga qarab 5 tagacha OTM va ta'lim shakli (kunduzgi, sirtqi, kechki) tanlanadi.
-          </p>
-          <div class="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-amber">
-            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i> Strategik tanlov
-          </div>
-        </div>
-
-        <!-- Step 4 -->
-        <div class="glass-card rounded-2xl p-6 relative">
-          <div data-i18n="road_step4_badge" class="text-xs font-mono font-bold text-brand-emerald mb-2">4-BOSQICH (Avgust o'rtasi)</div>
-          <h3 data-i18n="road_step4_title" class="text-lg font-bold text-white mb-2">YAKUNIY MANDAT</h3>
-          <p data-i18n="road_step4_desc" class="text-xs text-gray-400 leading-relaxed">
-            Davlat qabul komissiyasi tomonidan mandat natijalari e'lon qilinadi. Talabalikka tavsiya etilganlar ro'yxati chiqadi.
-          </p>
-          <div class="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-emerald">
-            <i data-lucide="party-popper" class="w-3.5 h-3.5"></i> Talabalik muborak!
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==================== DRAWER: SAVED UNIVERSITIES ==================== -->
+<!-- ==================== DRAWER: SAVED UNIVERSITIES ==================== -->
   <div id="savedDrawer" style="display: none !important;" class="fixed inset-0 z-50 hidden items-center justify-end">
     <div onclick="closeSavedDrawer()" class="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"></div>
     <div class="relative w-full max-w-md h-full bg-brand-dark border-l border-white/10 shadow-2xl p-6 flex flex-col z-10" id="savedDrawerPanel">
@@ -1089,7 +536,7 @@
         <button onclick="clearAllSaved()" data-i18n="saved_clear_btn" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-400 hover:text-white transition-all cursor-pointer">
           Barchasini tozalash
         </button>
-        <a href="#prognosis" onclick="closeSavedDrawer()" data-i18n="saved_calc_btn" class="w-full py-3 rounded-xl bg-brand-indigo text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
+        <a href="prognosis.html" onclick="closeSavedDrawer()" data-i18n="saved_calc_btn" class="w-full py-3 rounded-xl bg-brand-indigo text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
           Ushbu OTMlar bo'yicha ballni tekshirish
         </a>
       </div>
@@ -1536,7 +983,8 @@
     </div>
   </div>
 
-  <!-- ==================== RESPONSIVE FOOTER ==================== -->
+  
+<!-- ==================== RESPONSIVE FOOTER ==================== -->
   <footer class="border-t border-white/10 bg-brand-dark relative z-10 pt-16 pb-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -1577,7 +1025,9 @@
             <li><a href="prognosis.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_prognosis">Ball Prognozi</a></li>
             <li><a href="universities.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_universities">OTMlar Bazasi</a></li>
             <li><a href="privileges.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_privileges">Imtiyozlar</a></li>
-            <li><a href="roadmap.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_roadmap">Qabul 2026</a></li>
+            <li><a href="tests.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_tests">Blok Testlar</a></li>
+            <li><a href="roadmap.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_roadmap">Qabul 2027</a></li>
+            <li><a href="centers.html" class="hover:text-brand-indigoLight transition-colors" data-i18n="nav_centers">Markazlar</a></li>
           </ul>
         </div>
 
@@ -1619,7 +1069,7 @@
         <div class="flex items-center gap-4">
           <span class="inline-flex items-center gap-1.5 text-gray-400">
             <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
-            Tizim holati: Barqaror (2026)
+            Tizim holati: Faol • 2026-yil natijalari asosida
           </span>
           <a href="#" onclick="openPrivacyModal(); return false;" class="hover:underline">Maxfiylik siyosati</a>
           <a href="#" onclick="openTermsModal(); return false;" class="hover:underline">Foydalanish shartlari</a>
@@ -1629,7 +1079,8 @@
     </div>
   </footer>
 
-  <!-- ==================== MODAL: EDIT PROFILE ==================== -->
+  
+<!-- ==================== MODAL: EDIT PROFILE ==================== -->
   <div id="editProfileModal" style="display: none !important;" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div onclick="closeEditProfileModal()" class="absolute inset-0 bg-black/75 backdrop-blur-md"></div>
     <div class="relative glass-card max-w-lg w-full rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl z-10 max-h-[92vh] flex flex-col">
@@ -1861,6 +1312,7 @@
     </div>
   </div>
 
+  
   <!-- ==================== MODULAR SCRIPTS ==================== -->
   <script src="js/universities.js"></script>
   <script src="js/data.js"></script>
@@ -1870,15 +1322,15 @@
   <script src="js/app.js"></script>
   <script src="js/ai-agent.js"></script>
 
-  <!-- ==================== COMPASS AI AGENT FLOATING WIDGET (v2.0 Elite) ==================== -->
-  <!-- 1. Floating Trigger Button -->
+
+  <!-- ==================== COMPASS AI AGENT FLOATING WIDGET (v3.0) ==================== -->
   <div id="aiAgentTrigger" class="fixed bottom-6 right-6 z-40 flex items-center">
     <button 
       id="aiAgentTriggerBtn"
       type="button"
       onclick="toggleAiChat()" 
       class="group relative flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-brand-indigo via-indigo-600 to-brand-cyan text-white shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 glow-indigo cursor-pointer border border-white/20"
-      title="Compass AI — Qabul Maslahatchisi"
+      title="Compass AI — 33 ta OTM bazasi bo'yicha maslahatchi"
     >
       <span class="relative flex h-3 w-3">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -1890,13 +1342,11 @@
     </button>
   </div>
 
-  <!-- 2. AI Chat Floating Window / Drawer -->
   <div 
     id="aiAgentWindow" 
     style="display: none !important;" 
     class="fixed bottom-20 right-4 sm:right-6 z-50 w-[94vw] sm:w-[420px] max-h-[82vh] h-[580px] rounded-3xl bg-brand-dark/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 transform opacity-0 translate-y-6 pointer-events-none"
   >
-    <!-- Header -->
     <div class="px-4 py-3.5 border-b border-white/10 bg-brand-slate/60 flex items-center justify-between flex-shrink-0">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-indigo to-brand-cyan flex items-center justify-center text-white glow-indigo flex-shrink-0">
@@ -1904,17 +1354,17 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h3 class="font-bold text-white text-sm leading-tight">Compass AI <span class="text-[10px] text-brand-cyan font-mono font-normal">v2.0</span></h3>
+            <h3 class="font-bold text-white text-sm leading-tight">Compass AI <span class="text-[10px] text-brand-cyan font-mono font-normal">v3.0</span></h3>
             <span class="px-1.5 py-0.2 rounded-full bg-brand-emerald/20 text-brand-emerald text-[9px] font-bold border border-brand-emerald/30">Online</span>
           </div>
-          <p class="text-[10px] text-gray-400">33 ta OTM, Masofaviy & DTM 2026 bazasi</p>
+          <p class="text-[10px] text-gray-400">33 ta OTM & 2026-yilgi rasmiy ballar bazasi</p>
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button type="button" onclick="toggleAiMaximize()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Kattalashtirish / Kichraytirish">
+        <button type="button" onclick="toggleAiMaximize()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Kattalashtirish">
           <i id="aiMaxIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
         </button>
-        <button type="button" onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Chatni tozalash">
+        <button type="button" onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Tozalash">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
         <button type="button" onclick="toggleAiChat(false)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Yopish">
@@ -1923,107 +1373,33 @@
       </div>
     </div>
 
-    <!-- Chat Messages Scroll Container -->
-    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
-      <!-- Dynamic messages inserted here -->
-    </div>
+    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth"></div>
 
-    <!-- Quick Prompt Suggestions Chips -->
     <div class="px-3 py-2 border-t border-white/5 bg-black/20 flex-shrink-0 overflow-x-auto flex gap-1.5 scrollbar-none text-[11px]">
-      <button type="button" onclick="sendAiMessage('Menga 5 ta OTM tanlab ber (Oltin strategiya bo\'yicha)')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30 whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1">
+      <button type="button" onclick="sendAiMessage('Menga 5 ta OTM tanlab ber')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30 whitespace-nowrap transition-all cursor-pointer font-semibold">
         ⚡ 5 ta OTM tanlab ber
       </button>
-      <button type="button" onclick="sendAiMessage('Kalkulyatordagi ballim bo\'yicha qaysi OTMlarga kirsam bo\'ladi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎯 Ballimni tahlil qil
+      <button type="button" onclick="sendAiMessage('TATU va Inha taqqosla')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        ⚖️ TATU vs Inha
       </button>
-      <button type="button" onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar qaysilar va ularning kontrakt narxi qancha?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+      <button type="button" onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar va narxlari')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
         🌐 Masofaviy OTMlar
       </button>
-      <button type="button" onclick="sendAiMessage('Eng arzon to\'lov-kontraktli OTMlar qaysilar?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        💰 Eng arzon kontraktlar
+      <button type="button" onclick="sendAiMessage('Eng arzon kontrakt narxli OTMlar')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        💰 Eng arzonlar
       </button>
       <button type="button" onclick="sendAiMessage('IELTS va chet tili sertifikati necha ball beradi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-purple-500/20 hover:text-purple-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎖️ IELTS / CEFR bali
+        🎖️ IELTS bali
       </button>
     </div>
 
-    <!-- Chat Input Area with Voice (STT) and Send -->
     <div class="p-3 border-t border-white/10 bg-brand-slate/40 flex-shrink-0">
       <form onsubmit="event.preventDefault(); sendAiMessage();" class="flex items-center gap-2">
-        <button 
-          type="button" 
-          id="aiVoiceBtn" 
-          onclick="toggleAiVoice()" 
-          class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0 border border-white/10"
-          title="Ovoz bilan gapirish (Mikrofon)"
-        >
+        <button type="button" id="aiVoiceBtn" onclick="toggleAiVoice()" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0 border border-white/10" title="Ovozli kiritish">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </button>
-        <input 
-          type="text" 
-          id="aiChatInput" 
-          placeholder="Savol bering yoki ovoz bilan gapiring..." 
-          autocomplete="off"
-          class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors"
-        >
-        <button 
-          type="submit" 
-          id="aiChatSendBtn"
-          class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95"
-          title="Yuborish"
-        >
-          <i data-lucide="send" class="w-4 h-4"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-      <div class="flex items-center gap-1">
-        <button onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Chatni tozalash">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-        </button>
-        <button onclick="toggleAiChat(false)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Yopish">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Chat Messages Scroll Container -->
-    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
-      <!-- Dynamic messages inserted here -->
-    </div>
-
-    <!-- Quick Prompt Suggestions Chips -->
-    <div class="px-3 py-2 border-t border-white/5 bg-black/20 flex-shrink-0 overflow-x-auto flex gap-1.5 scrollbar-none text-[11px]">
-      <button onclick="sendAiMessage('Kalkulyatordagi ballim bo\'yicha qaysi OTMlarga kirsam bo\'ladi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎯 Ballimni tahlil qil
-      </button>
-      <button onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar qaysilar va ularning kontrakt narxi qancha?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🌐 Masofaviy OTMlar
-      </button>
-      <button onclick="sendAiMessage('5 ta OTMni tanlash strategiyasi qanday?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-amber-500/20 hover:text-amber-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        📊 5 ta OTM tanlash
-      </button>
-      <button onclick="sendAiMessage('IELTS va chet tili sertifikati necha ball beradi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎖️ IELTS / CEFR bali
-      </button>
-    </div>
-
-    <!-- Chat Input Area -->
-    <div class="p-3 border-t border-white/10 bg-brand-slate/40 flex-shrink-0">
-      <form onsubmit="event.preventDefault(); sendAiMessage();" class="flex items-center gap-2">
-        <input 
-          type="text" 
-          id="aiChatInput" 
-          placeholder="Savolingiz yoki ballingizni yozing..." 
-          autocomplete="off"
-          class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors"
-        >
-        <button 
-          type="submit" 
-          id="aiChatSendBtn"
-          class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95"
-          title="Yuborish"
-        >
+        <input type="text" id="aiChatInput" placeholder="Savolingiz yoki ballingizni yozing..." autocomplete="off" class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors">
+        <button type="submit" id="aiChatSendBtn" class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95" title="Yuborish">
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </form>

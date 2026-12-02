@@ -56,92 +56,82 @@
     <div class="absolute -bottom-40 left-1/4 w-96 h-96 bg-brand-emerald/10 rounded-full blur-[150px]"></div>
   </div>
 
-  <!-- ==================== HEADER & NAVBAR ==================== -->
-  <header class="fixed top-0 left-0 right-0 z-40 bg-brand-dark/80 backdrop-blur-xl border-b border-white/10 transition-all duration-300" id="mainHeader">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
-      <!-- Logo -->
-      <a href="index.html" class="flex items-center gap-3 group">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-indigo to-brand-cyan p-0.5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-          <div class="w-full h-full bg-brand-dark rounded-[14px] flex items-center justify-center">
-            <i data-lucide="compass" class="w-6 h-6 text-brand-cyan group-hover:rotate-45 transition-transform duration-500"></i>
+    <!-- ==================== HEADER & NAVBAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300" id="mainHeader">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6">
+      <div class="flex items-center justify-between h-18 sm:h-20">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-brand-indigo to-brand-cyan flex items-center justify-center p-2 sm:p-2.5 glow-indigo group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
+            <i data-lucide="compass" class="text-white w-full h-full stroke-[2.2]"></i>
           </div>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-xl font-extrabold tracking-tight text-white flex items-center gap-1">
-            Student<span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-indigoLight to-brand-cyan">Compass</span>
-          </span>
-          <span class="text-[10px] font-mono tracking-wider text-gray-400 uppercase">OTMlar & Yo'nalishlar</span>
-        </div>
-      </a>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white group-hover:text-brand-indigoLight transition-colors whitespace-nowrap">Student<span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-indigoLight to-brand-emerald">Compass</span></span>
+              <span class="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-indigo/20 text-brand-indigoLight border border-brand-indigo/30">UZ</span>
+            </div>
+            <span class="text-[9px] sm:text-[10px] text-gray-400 font-medium tracking-wider uppercase -mt-0.5 hidden sm:inline-block">Qabul Navigatsiyasi</span>
+          </div>
+        </a>
 
-      <!-- Desktop Navigation Links -->
-      <nav class="hidden lg:flex items-center gap-1 bg-brand-card/60 p-1.5 rounded-2xl border border-white/10 shadow-inner">
-        <a href="index.html" class="px-4 py-2 text-sm font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-all">
-          Asosiy
-        </a>
-        <a href="prognosis.html" class="px-4 py-2 text-sm font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-all flex items-center gap-1.5">
-          <span>Ball Prognozi</span>
-          <span class="text-[10px] bg-brand-emerald/20 text-brand-emerald px-1.5 py-0.2 rounded-full font-semibold border border-brand-emerald/30">AI</span>
-        </a>
-        <a href="universities.html" class="px-4 py-2 text-sm font-semibold rounded-xl text-white bg-brand-indigo shadow-md shadow-indigo-600/30 transition-all">
-          OTMlar Bazasi
-        </a>
-        <a href="privileges.html" class="px-4 py-2 text-sm font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-all">
-          Imtiyozlar
-        </a>
-        <a href="roadmap.html" class="px-4 py-2 text-sm font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-all">
-          Qabul 2026
-        </a>
-      </nav>
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-brand-card/70 p-1 rounded-full border border-white/5 flex-shrink-0">
+          <a href="index.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_home">Asosiy</span></a>
+          <a href="prognosis.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_prognosis">Ball Prognozi</span><span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span></a>
+          <a href="universities.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-semibold text-white bg-brand-indigo rounded-full shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5"><span data-i18n="nav_universities">OTMlar Bazasi</span></a>
+          <a href="tests.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_tests">Blok Testlar</span></a>
+          <a href="privileges.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_privileges">Imtiyozlar</span></a>
+          <a href="roadmap.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_roadmap">Qabul 2027</span></a>
+          <a href="centers.html" class="whitespace-nowrap px-3 py-1.5 text-xs xl:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all flex items-center gap-1.5"><span data-i18n="nav_centers">Markazlar</span></a>
+        </nav>
 
-      <!-- Right Header Actions -->
-      <div class="flex items-center gap-3">
-        
-        <!-- Language Switcher -->
-        <div class="relative">
-          <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-brand-card text-xs font-mono font-medium text-gray-300 py-2 pl-3 pr-7 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer appearance-none">
-            <option value="uz">UZ (O'zbek)</option>
-            <option value="ru">RU (Русский)</option>
-            <option value="en">EN (English)</option>
-          </select>
-          <i data-lucide="globe" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        </div>
+        <!-- Right Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <div class="flex items-center p-0.5 rounded-xl bg-brand-card border border-white/10 font-mono text-[11px] flex-shrink-0">
+            <button id="langBtn_uz" onclick="setLanguage('uz')" class="px-2 py-0.5 sm:py-1 text-xs font-bold rounded-lg bg-brand-indigo text-white shadow-sm transition-all cursor-pointer">UZ</button>
+            <button id="langBtn_ru" onclick="setLanguage('ru')" class="px-2 py-0.5 sm:py-1 text-xs font-medium rounded-lg text-gray-400 hover:text-white transition-all cursor-pointer">RU</button>
+            <button id="langBtn_en" onclick="setLanguage('en')" class="px-2 py-0.5 sm:py-1 text-xs font-medium rounded-lg text-gray-400 hover:text-white transition-all cursor-pointer">EN</button>
+          </div>
 
-        <!-- Saved Universities Bookmark Button -->
-        <button onclick="openSavedDrawer()" class="relative p-2.5 rounded-xl bg-brand-card hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer" title="Saqlangan OTMlar">
-          <i data-lucide="bookmark" class="w-4 h-4"></i>
-          <span id="savedCountBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-brand-indigo text-[10px] font-mono font-bold text-white flex items-center justify-center border-2 border-brand-dark hidden">0</span>
-        </button>
+          <button onclick="openSavedDrawer()" class="relative p-2 sm:p-2.5 rounded-xl bg-brand-card hover:bg-brand-border border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0" title="Saqlangan 5 ta OTM">
+            <i data-lucide="bookmark" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            <span id="savedCountBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-brand-indigo text-white text-[10px] sm:text-[11px] font-bold rounded-full items-center justify-center">0/5</span>
+          </button>
 
-        <!-- Dynamic User Auth Section -->
-        <div id="navAuthContainer" class="flex items-center gap-2">
-          <button onclick="openLoginModal('login')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all cursor-pointer">
-            <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-            <span>Kirish</span>
+          <div id="navAuthContainer" class="flex-shrink-0">
+            <button onclick="openLoginModal('login')" class="relative inline-flex items-center justify-center px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-all duration-300 rounded-xl bg-gradient-to-r from-brand-indigo to-indigo-600 hover:from-indigo-500 hover:to-brand-indigo glow-indigo active:scale-95 cursor-pointer whitespace-nowrap">
+              <i data-lucide="user-check" class="w-4 h-4 mr-1.5"></i>
+              <span data-i18n="nav_login">Kabinetga kirish</span>
+            </button>
+          </div>
+
+          <button onclick="toggleMobileMenu()" id="menuToggleBtn" class="flex lg:hidden p-2 sm:p-2.5 rounded-xl bg-brand-card border border-white/10 text-gray-300 hover:text-white cursor-pointer flex-shrink-0">
+            <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5" id="menuIcon"></i>
           </button>
         </div>
-
-        <!-- Mobile Menu Toggle -->
-        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-brand-card border border-white/10 text-gray-300 hover:text-white">
-          <i data-lucide="menu" class="w-5 h-5"></i>
-        </button>
       </div>
-
     </div>
 
     <!-- Mobile Drawer Dropdown -->
     <div id="mobileDrawer" class="hidden lg:hidden px-4 pt-3 pb-6 border-t border-white/10 bg-brand-dark/95 backdrop-blur-xl">
       <div class="flex flex-col space-y-2">
-        <a href="index.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5">Asosiy</a>
-        <a href="prognosis.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between">
-          <span>Ball Prognozi</span>
-          <span class="text-xs bg-brand-emerald/20 text-brand-emerald px-2 py-0.5 rounded-full border border-brand-emerald/30 font-semibold">AI</span>
-        </a>
-        <a href="universities.html" class="px-4 py-3 text-base font-bold rounded-xl text-white bg-brand-indigo">OTMlar Bazasi</a>
-        <a href="privileges.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5">Imtiyozlar</a>
-        <a href="roadmap.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5">Qabul 2026</a>
-        <div id="mobileAuthContainer" class="pt-3 border-t border-white/10"></div>
+        <a href="index.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_home">Asosiy</span></a>
+        <a href="prognosis.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_prognosis">Ball Prognozi</span><span class="text-xs bg-brand-emerald/20 text-brand-emerald px-2 py-0.5 rounded-full border border-brand-emerald/30 font-semibold">AI</span></a>
+        <a href="universities.html" class="px-4 py-3 text-base font-bold rounded-xl text-white bg-brand-indigo flex items-center justify-between"><span data-i18n="nav_universities">OTMlar Bazasi</span></a>
+        <a href="tests.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_tests">Blok Testlar</span></a>
+        <a href="privileges.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_privileges">Imtiyozlar</span></a>
+        <a href="roadmap.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_roadmap">Qabul 2027</span></a>
+        <a href="centers.html" class="px-4 py-3 text-base font-medium rounded-xl text-gray-300 hover:text-white hover:bg-white/5 flex items-center justify-between"><span data-i18n="nav_centers">Markazlar</span></a>
+        <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
+          <button onclick="openSavedDrawer(); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-card text-gray-300 font-semibold border border-white/10 cursor-pointer">
+            <i data-lucide="bookmark" class="w-4 h-4"></i> Saqlangan 5 ta OTM
+          </button>
+          <div id="mobileAuthContainer">
+            <button onclick="openLoginModal('login'); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-indigo text-white font-semibold glow-indigo cursor-pointer">
+              <i data-lucide="user-check" class="w-4 h-4"></i> Kabinetga kirish
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -161,7 +151,7 @@
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-emerald/15 text-brand-emerald text-xs font-bold border border-brand-emerald/30 mb-2">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i> <span>2026/2027 Rasmiy OTMlar Registri</span>
+              <i data-lucide="database" class="w-3.5 h-3.5"></i> <span>2027/2028 Rasmiy Registri (2026 natijalari)</span>
             </div>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
               O'zbekistondagi Barcha OTMlar va Yo'nalishlar Bazasi
@@ -179,7 +169,7 @@
               </div>
               <div>
                 <span class="text-[10px] text-gray-400 uppercase font-mono block">Jami OTMlar:</span>
-                <span class="text-sm font-bold font-mono text-white">160+ ta OTM</span>
+                <span class="text-sm font-bold font-mono text-white">33 ta OTM</span>
               </div>
             </div>
 
@@ -189,12 +179,67 @@
               </div>
               <div>
                 <span class="text-[10px] text-gray-400 uppercase font-mono block">Yo'nalishlar:</span>
-                <span class="text-sm font-bold font-mono text-white">850+ ta ixtisoslik</span>
+                <span class="text-sm font-bold font-mono text-white">111 ta yo'nalish</span>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      
+      <!-- FEATURED SPONSORED PARTNER UNIVERSITIES (TOP MONETIZATION SLOT) -->
+      <section class="glass-card rounded-3xl p-5 sm:p-6 border border-amber-500/30 bg-gradient-to-r from-amber-500/[0.06] via-brand-card to-brand-indigo/[0.06] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold uppercase">⭐ Hamkor TOP-OTMlar</span>
+            <h2 class="text-sm sm:text-base font-bold text-white">Xususiy va Xalqaro OTMlarga Kafolatlangan Qabul</h2>
+          </div>
+          <a href="centers.html#hamkorlik" class="text-xs font-semibold text-amber-300 hover:underline">OTM joylashtirish →</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-brand-slate/80 border border-amber-500/25 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Central Asian University (CAU)</span>
+                <span class="font-mono text-[10px] text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded">TOP</span>
+              </div>
+              <p class="text-gray-400 mt-1">Tibbiyot, IT, Biznes • 🌐 Masofaviy: 85.0 ball (8.5 mln)</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+              <button type="button" onclick="openUnivModal('cau')" class="text-brand-indigoLight hover:underline cursor-pointer">Yo'nalishlar</button>
+              <button type="button" onclick="openPartnerApplyModal('cau')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold hover:brightness-110 cursor-pointer">Ariza yuborish</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-slate/80 border border-brand-cyan/25 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Toshkentdagi Inha Universiteti</span>
+                <span class="font-mono text-[10px] text-brand-cyan bg-brand-cyan/15 px-2 py-0.5 rounded">Hamkor</span>
+              </div>
+              <p class="text-gray-400 mt-1">Dasturiy injiniring, Logistika • 🌐 Masofaviy: 84.0 ball</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+              <button type="button" onclick="openUnivModal('inha')" class="text-brand-indigoLight hover:underline cursor-pointer">Yo'nalishlar</button>
+              <button type="button" onclick="openPartnerApplyModal('inha')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold hover:brightness-110 cursor-pointer">Ariza yuborish</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-slate/80 border border-brand-indigo/25 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Webster University (Toshkent)</span>
+                <span class="font-mono text-[10px] text-brand-indigoLight bg-brand-indigo/15 px-2 py-0.5 rounded">AQSH Diplomi</span>
+              </div>
+              <p class="text-gray-400 mt-1">Media, Biznes, IT • 🌐 Masofaviy: 78.0 ball</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+              <button type="button" onclick="openUnivModal('webster')" class="text-brand-indigoLight hover:underline cursor-pointer">Yo'nalishlar</button>
+              <button type="button" onclick="openPartnerApplyModal('webster')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold hover:brightness-110 cursor-pointer">Ariza yuborish</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- Quick Direction Category Chips -->
       <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
@@ -232,7 +277,7 @@
           <div class="flex items-center gap-2 text-xs font-mono text-gray-300">
             <span class="w-2 h-2 rounded-full bg-brand-emerald animate-pulse"></span>
             <span>Natijalar:</span>
-            <span id="filteredCount" class="font-bold text-white bg-white/10 px-2 py-0.5 rounded-md">30</span>
+            <span id="filteredCount" class="font-bold text-white bg-white/10 px-2 py-0.5 rounded-md">33</span>
             <span class="text-gray-400">ta OTM</span>
           </div>
         </div>
@@ -243,7 +288,7 @@
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input 
               type="text" 
-              id="univSearchInput" 
+              id="univSearchInput" autocomplete="off" 
               oninput="filterUniversities()" 
               placeholder="OTM nomi, qisqartmasi yoki kodi..." 
               class="w-full bg-brand-slate text-white text-sm pl-10 pr-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo transition-colors"
@@ -252,7 +297,7 @@
 
           <!-- Region Filter -->
           <div class="lg:col-span-3">
-            <select id="regionSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+            <select id="regionSelect" autocomplete="off" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
               <option value="all">Barcha viloyatlar (O'zbekiston)</option>
               <option value="Toshkent shahri">Toshkent shahri</option>
               <option value="Toshkent viloyati">Toshkent viloyati</option>
@@ -273,7 +318,7 @@
 
           <!-- Type Filter -->
           <div class="lg:col-span-2">
-            <select id="typeSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
+            <select id="typeSelect" autocomplete="off" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer">
               <option value="all">Barcha turlari</option>
               <option value="davlat">Davlat OTM</option>
               <option value="xalqaro">Xalqaro filial</option>
@@ -283,7 +328,7 @@
 
           <!-- Study Mode Filter -->
           <div class="lg:col-span-2">
-            <select id="studyModeSelect" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer font-medium">
+            <select id="studyModeSelect" autocomplete="off" onchange="filterUniversities()" class="w-full bg-brand-slate text-white text-sm px-3.5 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo cursor-pointer font-medium">
               <option value="all">Barcha shakllar</option>
               <option value="kunduzgi">Kunduzgi ta'lim</option>
               <option value="masofaviy">🌐 Masofaviy (Online)</option>
@@ -388,7 +433,7 @@
       <div class="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
         <div class="flex justify-between items-center text-xs">
           <span class="text-gray-400">Asosiy yo'nalishlar kesimida o'tish ballari:</span>
-          <span class="font-mono text-brand-indigoLight font-semibold">2025/2026 Natijalari</span>
+          <span class="font-mono text-brand-indigoLight font-semibold">2026-yilgi Rasmiy Natijalar</span>
         </div>
 
         <div id="modalDirectionsList" class="space-y-2.5"></div>
@@ -1037,7 +1082,7 @@
           <li><a href="prognosis.html" class="hover:text-white transition-colors">Smart Ball Prognozi</a></li>
           <li><a href="universities.html" class="text-brand-indigoLight font-semibold">OTMlar Bazasi</a></li>
           <li><a href="privileges.html" class="hover:text-white transition-colors">Imtiyozlar va Sertifikatlar</a></li>
-          <li><a href="roadmap.html" class="hover:text-white transition-colors">Qabul Yo'l Xaritasi 2026</a></li>
+          <li><a href="roadmap.html" class="hover:text-white transition-colors">Qabul Yo'l Xaritasi 2027</a></li>
           <li><a href="#" onclick="openPrivacyModal(); return false;" class="hover:text-white transition-colors">Maxfiylik siyosati</a></li>
           <li><a href="#" onclick="openTermsModal(); return false;" class="hover:text-white transition-colors">Foydalanish shartlari</a></li>
         </ul>
@@ -1073,15 +1118,15 @@
   <script src="js/app.js"></script>
   <script src="js/ai-agent.js"></script>
 
-  <!-- ==================== COMPASS AI AGENT FLOATING WIDGET (v2.0 Elite) ==================== -->
-  <!-- 1. Floating Trigger Button -->
+  
+  <!-- ==================== COMPASS AI AGENT FLOATING WIDGET (v3.0) ==================== -->
   <div id="aiAgentTrigger" class="fixed bottom-6 right-6 z-40 flex items-center">
     <button 
       id="aiAgentTriggerBtn"
       type="button"
       onclick="toggleAiChat()" 
       class="group relative flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-brand-indigo via-indigo-600 to-brand-cyan text-white shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 glow-indigo cursor-pointer border border-white/20"
-      title="Compass AI — Qabul Maslahatchisi"
+      title="Compass AI — 33 ta OTM bazasi bo'yicha maslahatchi"
     >
       <span class="relative flex h-3 w-3">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -1093,13 +1138,11 @@
     </button>
   </div>
 
-  <!-- 2. AI Chat Floating Window / Drawer -->
   <div 
     id="aiAgentWindow" 
     style="display: none !important;" 
     class="fixed bottom-20 right-4 sm:right-6 z-50 w-[94vw] sm:w-[420px] max-h-[82vh] h-[580px] rounded-3xl bg-brand-dark/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 transform opacity-0 translate-y-6 pointer-events-none"
   >
-    <!-- Header -->
     <div class="px-4 py-3.5 border-b border-white/10 bg-brand-slate/60 flex items-center justify-between flex-shrink-0">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-indigo to-brand-cyan flex items-center justify-center text-white glow-indigo flex-shrink-0">
@@ -1107,17 +1150,17 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h3 class="font-bold text-white text-sm leading-tight">Compass AI <span class="text-[10px] text-brand-cyan font-mono font-normal">v2.0</span></h3>
+            <h3 class="font-bold text-white text-sm leading-tight">Compass AI <span class="text-[10px] text-brand-cyan font-mono font-normal">v3.0</span></h3>
             <span class="px-1.5 py-0.2 rounded-full bg-brand-emerald/20 text-brand-emerald text-[9px] font-bold border border-brand-emerald/30">Online</span>
           </div>
-          <p class="text-[10px] text-gray-400">33 ta OTM, Masofaviy & DTM 2026 bazasi</p>
+          <p class="text-[10px] text-gray-400">33 ta OTM & 2026-yilgi rasmiy ballar bazasi</p>
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button type="button" onclick="toggleAiMaximize()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Kattalashtirish / Kichraytirish">
+        <button type="button" onclick="toggleAiMaximize()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Kattalashtirish">
           <i id="aiMaxIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
         </button>
-        <button type="button" onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Chatni tozalash">
+        <button type="button" onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Tozalash">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
         <button type="button" onclick="toggleAiChat(false)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Yopish">
@@ -1126,107 +1169,33 @@
       </div>
     </div>
 
-    <!-- Chat Messages Scroll Container -->
-    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
-      <!-- Dynamic messages inserted here -->
-    </div>
+    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth"></div>
 
-    <!-- Quick Prompt Suggestions Chips -->
     <div class="px-3 py-2 border-t border-white/5 bg-black/20 flex-shrink-0 overflow-x-auto flex gap-1.5 scrollbar-none text-[11px]">
-      <button type="button" onclick="sendAiMessage('Menga 5 ta OTM tanlab ber (Oltin strategiya bo\'yicha)')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30 whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1">
+      <button type="button" onclick="sendAiMessage('Menga 5 ta OTM tanlab ber')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30 whitespace-nowrap transition-all cursor-pointer font-semibold">
         ⚡ 5 ta OTM tanlab ber
       </button>
-      <button type="button" onclick="sendAiMessage('Kalkulyatordagi ballim bo\'yicha qaysi OTMlarga kirsam bo\'ladi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎯 Ballimni tahlil qil
+      <button type="button" onclick="sendAiMessage('TATU va Inha taqqosla')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        ⚖️ TATU vs Inha
       </button>
-      <button type="button" onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar qaysilar va ularning kontrakt narxi qancha?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+      <button type="button" onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar va narxlari')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
         🌐 Masofaviy OTMlar
       </button>
-      <button type="button" onclick="sendAiMessage('Eng arzon to\'lov-kontraktli OTMlar qaysilar?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        💰 Eng arzon kontraktlar
+      <button type="button" onclick="sendAiMessage('Eng arzon kontrakt narxli OTMlar')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
+        💰 Eng arzonlar
       </button>
       <button type="button" onclick="sendAiMessage('IELTS va chet tili sertifikati necha ball beradi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-purple-500/20 hover:text-purple-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎖️ IELTS / CEFR bali
+        🎖️ IELTS bali
       </button>
     </div>
 
-    <!-- Chat Input Area with Voice (STT) and Send -->
     <div class="p-3 border-t border-white/10 bg-brand-slate/40 flex-shrink-0">
       <form onsubmit="event.preventDefault(); sendAiMessage();" class="flex items-center gap-2">
-        <button 
-          type="button" 
-          id="aiVoiceBtn" 
-          onclick="toggleAiVoice()" 
-          class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0 border border-white/10"
-          title="Ovoz bilan gapirish (Mikrofon)"
-        >
+        <button type="button" id="aiVoiceBtn" onclick="toggleAiVoice()" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all cursor-pointer flex-shrink-0 border border-white/10" title="Ovozli kiritish">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </button>
-        <input 
-          type="text" 
-          id="aiChatInput" 
-          placeholder="Savol bering yoki ovoz bilan gapiring..." 
-          autocomplete="off"
-          class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors"
-        >
-        <button 
-          type="submit" 
-          id="aiChatSendBtn"
-          class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95"
-          title="Yuborish"
-        >
-          <i data-lucide="send" class="w-4 h-4"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-      <div class="flex items-center gap-1">
-        <button onclick="clearAiChat()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Chatni tozalash">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-        </button>
-        <button onclick="toggleAiChat(false)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer" title="Yopish">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Chat Messages Scroll Container -->
-    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
-      <!-- Dynamic messages inserted here -->
-    </div>
-
-    <!-- Quick Prompt Suggestions Chips -->
-    <div class="px-3 py-2 border-t border-white/5 bg-black/20 flex-shrink-0 overflow-x-auto flex gap-1.5 scrollbar-none text-[11px]">
-      <button onclick="sendAiMessage('Kalkulyatordagi ballim bo\'yicha qaysi OTMlarga kirsam bo\'ladi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-indigo/30 hover:text-white text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎯 Ballimni tahlil qil
-      </button>
-      <button onclick="sendAiMessage('Masofaviy ta\'lim beradigan OTMlar qaysilar va ularning kontrakt narxi qancha?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-cyan/20 hover:text-cyan-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🌐 Masofaviy OTMlar
-      </button>
-      <button onclick="sendAiMessage('5 ta OTMni tanlash strategiyasi qanday?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-amber-500/20 hover:text-amber-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        📊 5 ta OTM tanlash
-      </button>
-      <button onclick="sendAiMessage('IELTS va chet tili sertifikati necha ball beradi?')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 hover:text-emerald-300 text-gray-300 border border-white/10 whitespace-nowrap transition-all cursor-pointer">
-        🎖️ IELTS / CEFR bali
-      </button>
-    </div>
-
-    <!-- Chat Input Area -->
-    <div class="p-3 border-t border-white/10 bg-brand-slate/40 flex-shrink-0">
-      <form onsubmit="event.preventDefault(); sendAiMessage();" class="flex items-center gap-2">
-        <input 
-          type="text" 
-          id="aiChatInput" 
-          placeholder="Savolingiz yoki ballingizni yozing..." 
-          autocomplete="off"
-          class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors"
-        >
-        <button 
-          type="submit" 
-          id="aiChatSendBtn"
-          class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95"
-          title="Yuborish"
-        >
+        <input type="text" id="aiChatInput" placeholder="Savolingiz yoki ballingizni yozing..." autocomplete="off" class="flex-1 bg-black/40 text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-indigo placeholder:text-gray-500 transition-colors">
+        <button type="submit" id="aiChatSendBtn" class="p-2.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-cyan hover:brightness-110 text-white shadow-lg transition-all cursor-pointer flex-shrink-0 active:scale-95" title="Yuborish">
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </form>

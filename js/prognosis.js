@@ -25,16 +25,6 @@ try {
  */
 let progRafId = null;
 function syncScore(val) {
-  if (window.checkIsAuthenticated && !window.checkIsAuthenticated()) {
-    const scoreInput = document.getElementById('scoreInput');
-    const scoreRange = document.getElementById('scoreRange');
-    if (scoreInput) scoreInput.value = currentScore;
-    if (scoreRange) scoreRange.value = currentScore;
-    if (window.requireAuth) {
-      window.requireAuth("O'z balingizni kiritish va shaxsiy hisoblash uchun avval ro'yxatdan o'ting!");
-    }
-    return;
-  }
   let num = parseFloat(val);
   if (isNaN(num)) num = 0;
   if (num > 189) num = 189;
@@ -57,9 +47,6 @@ window.syncScore = syncScore;
  * Handle quick preset button clicks
  */
 function setScorePreset(val) {
-  if (window.requireAuth && !window.requireAuth("Ballni o'zgartirish va hisoblash uchun avval ro'yxatdan o'ting!")) {
-    return;
-  }
   syncScore(val);
 }
 window.setScorePreset = setScorePreset;
@@ -146,12 +133,6 @@ let activeScoreMode = 'quick'; // 'quick' | 'subjects'
  * Switch between Quick Score Slider and Detailed Subject/Certificate Calculator
  */
 function switchScoreMode(mode) {
-  if (mode === 'subjects' && window.checkIsAuthenticated && !window.checkIsAuthenticated()) {
-    if (window.requireAuth) {
-      window.requireAuth("Fanlar va sertifikatlar bo'yicha batafsil hisoblash uchun avval ro'yxatdan o'ting!");
-    }
-    return;
-  }
   activeScoreMode = mode;
   const quickBtn = document.getElementById('calcModeQuickBtn');
   const subjBtn = document.getElementById('calcModeSubjectsBtn');
@@ -190,13 +171,6 @@ window.switchScoreMode = switchScoreMode;
  */
 function handleSubjectChange() {
   const select = document.getElementById('subjectBlockSelect');
-  if (window.checkIsAuthenticated && !window.checkIsAuthenticated()) {
-    if (select) select.value = currentSelectedSubject;
-    if (window.requireAuth) {
-      window.requireAuth("Fanlar majmuasini almashtirish va hisoblash uchun avval ro'yxatdan o'ting!");
-    }
-    return;
-  }
   if (select) {
     currentSelectedSubject = select.value;
     updateSubjectCalculatorUI();
@@ -406,10 +380,6 @@ window.calculateSubjectsAndCertificates = calculateSubjectsAndCertificates;
  * Handle privilege checkboxes with authentication check
  */
 function handlePrivilegeToggle(el) {
-  if (window.requireAuth && !window.requireAuth("Imtiyozlarni qo'llash va ballni qayta hisoblash uchun avval ro'yxatdan o'ting!")) {
-    if (el) el.checked = false;
-    return;
-  }
   calculatePrognosis();
 }
 window.handlePrivilegeToggle = handlePrivilegeToggle;
@@ -448,11 +418,7 @@ window.saveCalculatedScoreToProfile = saveCalculatedScoreToProfile;
  * Filter tabs: 'all', 'grant', 'contract', 'my5'
  */
 function setPrognosisTab(tab) {
-  if (tab === 'my5') {
-    if (window.requireAuth && !window.requireAuth("Tanlangan 5 ta OTM ro'yxatini ko'rish uchun avval ro'yxatdan o'ting!")) {
-      return;
-    }
-  }
+  
   progActiveTab = tab;
   
   const tabs = ['all', 'grant', 'contract', 'masofaviy', 'my5'];
@@ -522,6 +488,9 @@ window.clearPrognosisSearch = clearPrognosisSearch;
  * Toggle university in user's Top 5 choices (Official DTM 5 OTM selection limit)
  */
 function toggleTarget5Univ(univId) {
+  if (window.requireAuth && !window.requireAuth("5 ta OTMni saqlash uchun avval ro'yxatdan o'ting!")) {
+    return;
+  }
   const index = my5SelectedUnivIds.indexOf(univId);
 
   if (index > -1) {
@@ -648,6 +617,8 @@ function calculatePrognosis() {
     matchedUnivs = matchedUnivs.filter(u => 
       cleanStr(u.name).includes(cleanQuery) ||
       cleanStr(u.shortName).includes(cleanQuery) ||
+      cleanStr(u.direction).includes(cleanQuery) ||
+      (Array.isArray(u.faculties) && cleanStr(u.faculties.map(f => f.name).join(' ')).includes(cleanQuery)) ||
       (u.code && u.code.includes(cleanQuery))
     );
   }
@@ -859,6 +830,16 @@ function initPrognosisOnLoad() {
     const urlParams = new URLSearchParams(window.location.search);
     const subjectParam = urlParams.get('subject');
     const univParam = urlParams.get('univ');
+    const scoreParam = urlParams.get('score');
+
+    if (scoreParam !== null && !isNaN(parseFloat(scoreParam))) {
+      const parsedScore = Math.max(0, Math.min(189, Math.round(parseFloat(scoreParam) * 10) / 10));
+      currentScore = parsedScore;
+      const scoreInput = document.getElementById('scoreInput');
+      const scoreRange = document.getElementById('scoreRange');
+      if (scoreInput) scoreInput.value = parsedScore;
+      if (scoreRange) scoreRange.value = parsedScore;
+    }
 
     if (subjectParam) {
       const subjectSelect = document.getElementById('subjectBlockSelect');
@@ -894,3 +875,140 @@ if (document.readyState === 'loading') {
 } else {
   initPrognosisOnLoad();
 }
+
+
+/**
+ * Compass PRO Deep Analysis (Monetization Feature)
+ * Generates an interactive strategic report preview & order flow grounded in the 33-university DB
+ */
+function openProAnalysisModal() {
+  const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE)) ? UNIVERSITIES_DATABASE : [];
+  const score = typeof effectiveScore !== 'undefined' ? effectiveScore : 145.5;
+  const subj = typeof currentSelectedSubject !== 'undefined' ? currentSelectedSubject : 'all';
+
+  let matched = (subj && subj !== 'all') ? db.filter(u => u.subjects && u.subjects.includes(subj)) : [...db];
+  if (matched.length === 0) matched = [...db];
+
+  const grantList = matched.filter(u => score >= (u.grantScore ?? u.minGrant)).sort((a, b) => (b.grantScore ?? b.minGrant) - (a.grantScore ?? a.minGrant));
+  const contractList = matched.filter(u => score >= (u.contractScore ?? u.minContract) && score < (u.grantScore ?? u.minGrant));
+  const safeDistList = matched.filter(u => u.distanceAvailable && score >= u.distanceScore);
+
+  const dream = matched.find(u => (u.grantScore ?? u.minGrant) > score && (u.grantScore ?? u.minGrant) <= score + 12) || matched[0];
+  const realGrant = grantList[0] || matched[1] || matched[0];
+  const solidContract = contractList[0] || matched[2] || matched[0];
+  const safeContract = contractList[1] || matched.find(u => (u.contractScore ?? u.minContract) <= score) || matched[3] || matched[0];
+  const backupDist = safeDistList[0] || db.find(u => u.distanceAvailable) || matched[4] || matched[0];
+
+  let modal = document.getElementById('compassProModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'compassProModal';
+    modal.className = "fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md";
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between pb-4 border-b border-white/10">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            ⚡ Compass PRO • Chuqurlashtirilgan AI Tahlil
+          </span>
+          <h3 class="text-xl font-extrabold text-white mt-2">Shaxsiy Qabul Strategiyasi Hisoboti (${score.toFixed(1)} ball)</h3>
+        </div>
+        <button type="button" onclick="closeProAnalysisModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-2xl bg-brand-emerald/10 border border-brand-emerald/25">
+          <div class="text-lg font-mono font-extrabold text-brand-emerald">${grantList.length} ta</div>
+          <div class="text-[11px] text-gray-300">Grant imkoniyati</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-brand-indigo/10 border border-brand-indigo/25">
+          <div class="text-lg font-mono font-extrabold text-brand-indigoLight">${contractList.length} ta</div>
+          <div class="text-[11px] text-gray-300">Kontrakt kafolati</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/25">
+          <div class="text-lg font-mono font-extrabold text-brand-cyan">${safeDistList.length} ta</div>
+          <div class="text-[11px] text-gray-300">Masofaviy zaxira</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="font-bold text-white text-sm">Tavsiya etilgan 5 bosqichli PRO ketma-ketlik (demo ko'rinishi):</div>
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+          <span><strong class="text-amber-300">1-ustuvor (Orzu):</strong> ${dream ? dream.name : '-'}</span>
+          <span class="font-mono text-gray-300">Grant: ${dream ? (dream.grantScore ?? dream.minGrant) : '-'}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+          <span><strong class="text-brand-emerald">2-ustuvor (Real Grant):</strong> ${realGrant ? realGrant.name : '-'}</span>
+          <span class="font-mono text-brand-emerald">Grant: ${realGrant ? (realGrant.grantScore ?? realGrant.minGrant) : '-'}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+          <span><strong class="text-brand-indigoLight">3-ustuvor (Kontrakt):</strong> ${solidContract ? solidContract.name : '-'}</span>
+          <span class="font-mono text-gray-300">Kontrakt: ${solidContract ? (solidContract.contractScore ?? solidContract.minContract) : '-'}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+          <span><strong class="text-brand-indigoLight">4-ustuvor (Ishonchli):</strong> ${safeContract ? safeContract.name : '-'}</span>
+          <span class="font-mono text-gray-300">Kontrakt: ${safeContract ? (safeContract.contractScore ?? safeContract.minContract) : '-'}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+          <span><strong class="text-brand-cyan">5-ustuvor (100% Zaxira):</strong> ${backupDist ? backupDist.name : '-'}</span>
+          <span class="font-mono text-brand-cyan">${backupDist && backupDist.distanceAvailable ? 'Masofaviy: ' + backupDist.distanceScore : 'Kontrakt: ' + (backupDist ? backupDist.minContract : '-')}</span>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-brand-indigo/15 to-brand-emerald/15 border border-amber-500/30 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h4 class="font-bold text-white text-sm">To'liq PDF Strategik Hisobot & 2027/2028 Koridor Tahlili</h4>
+            <p class="text-[11px] text-gray-300 mt-0.5">Barcha 111 ta yo'nalish bo'yicha xavf matritsasi, super-kontrakt hisobi va ekspert tavsiyasi.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-lg font-mono font-extrabold text-amber-300">29,000 so'm</span>
+            <span class="block text-[10px] text-gray-400">Bir martalik to'lov</span>
+          </div>
+        </div>
+        <form onsubmit="submitProOrder(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <input type="text" id="proOrderName" required placeholder="Ismingiz" class="bg-brand-slate text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400">
+          <input type="tel" id="proOrderPhone" required placeholder="+998 90 ..." class="bg-brand-slate text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400">
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold text-xs hover:brightness-110 cursor-pointer">
+            PRO Hisobot olish
+          </button>
+        </form>
+      </div>
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  modal.style.setProperty('display', 'flex', 'important');
+  if (window.safeInitLucide) window.safeInitLucide(modal);
+}
+window.openProAnalysisModal = openProAnalysisModal;
+
+function closeProAnalysisModal() {
+  const modal = document.getElementById('compassProModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.setProperty('display', 'none', 'important');
+  }
+}
+window.closeProAnalysisModal = closeProAnalysisModal;
+
+function submitProOrder(e) {
+  e.preventDefault();
+  const name = document.getElementById('proOrderName').value.trim();
+  const phone = document.getElementById('proOrderPhone').value.trim();
+  const leads = JSON.parse(localStorage.getItem('sc_pro_orders') || '[]');
+  leads.push({ name, phone, score: effectiveScore, subject: currentSelectedSubject, createdAt: new Date().toISOString() });
+  localStorage.setItem('sc_pro_orders', JSON.stringify(leads));
+  closeProAnalysisModal();
+  if (window.showToast) {
+    window.showToast("PRO So'rov qabul qilindi!", "Mutaxassisimiz tez orada bog'lanib, to'lov va PDF hisobotni yuboradi.");
+  }
+}
+window.submitProOrder = submitProOrder;

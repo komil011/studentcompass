@@ -10,12 +10,14 @@ const TRANSLATIONS = {
     nav_prognosis: "Ball Prognozi",
     nav_universities: "OTMlar Bazasi",
     nav_privileges: "Imtiyozlar",
-    nav_roadmap: "Qabul 2026",
+    nav_roadmap: "Qabul 2027",
+    nav_tests: "Blok Testlar",
+    nav_centers: "Markazlar",
     nav_saved: "Saqlangan OTMlar",
     nav_login: "Kabinetga kirish",
     nav_profile_edit: "Profilni tahrirlash",
     nav_logout: "Chiqish",
-    live_badge: "2026/2027 O'quv yili uchun yangilangan kvotalar bazasi",
+    live_badge: "2026-yilgi rasmiy qabul natijalari • 2027/2028 qabul bazasi",
 
     // Hero Section
     hero_title_1: "Talabalik sari",
@@ -24,9 +26,9 @@ const TRANSLATIONS = {
     hero_desc: "O'zbekistondagi barcha davlat va xususiy OTMlar bazasi, o'tgan yillardagi real o'tish ballari tahlili hamda DTM balingiz bo'yicha grant va kontrakt imkoniyatingizni matematik aniqlikda bashorat qiluvchi platforma.",
     hero_cta_calc: "Ballni hisoblash va tekshirish",
     hero_cta_explore: "OTMlarni ko'rish",
-    metric_univs: "Universitetlar",
-    metric_accuracy: "Prognoz aniqligi",
-    metric_users: "Foydalanuvchilar (Jonli)",
+    metric_univs: "Rasmiy OTMlar bazasi",
+    metric_accuracy: "Yo'nalish va ixtisoslik",
+    metric_users: "DTM rasmiy shkalasi",
 
     // Hero Widget Card
     mock_univ_name: "O'zbekiston Milliy Universiteti",
@@ -37,8 +39,8 @@ const TRANSLATIONS = {
     mock_quota_contract: "To'lov-shartnoma (Kvota: 75)",
     mock_high: "Yuqori (85%)",
     mock_guaranteed: "Kafolatlangan (99%)",
-    mock_min_grant: "2025 Grant o'tish balli:",
-    mock_min_contract: "2025 Kontrakt o'tish:",
+    mock_min_grant: "2026 Grant o'tish balli:",
+    mock_min_contract: "2026 Kontrakt o'tish:",
     mock_agency_note: "DTM rasmiy Bilimni baholash agentligi statistik modeli asosida real vaqtda yangilanadi.",
 
     // Smart Prognosis Section
@@ -56,7 +58,7 @@ const TRANSLATIONS = {
     prog_status: "Holat:",
     prog_results_title: "Universitetlar bo'yicha ehtimolliklar",
     prog_results_subtitle: "Ushbu yo'nalishdagi nufuzli OTMlar tahlili",
-    prog_results_stat: "Statistika: 2025/2026 bazasi",
+    prog_results_stat: "Statistika: 2026-yil natijalari",
     prog_results_table_link: "To'liq OTMlar katalogi",
     prog_filter_all: "Barchasi",
     prog_filter_grant: "Grant (≥70%)",
@@ -123,7 +125,7 @@ const TRANSLATIONS = {
 
     // Roadmap Section
     road_badge: "Muhim Muddatlar",
-    road_title: "Abituriyent-2026 Yo'l Xaritasi",
+    road_title: "Abituriyent 2027/2028 Yo'l Xaritasi",
     road_desc: "Ro'yxatdan o'tishdan tortib talabalik guvohnomasini qo'lga kiritishgacha bo'lgan qadamlar.",
     road_step1_badge: "1-BOSQICH (5-iyun — 25-iyun)",
     road_step1_title: "Onlayn Ro'yxatdan O'tish",
@@ -244,12 +246,14 @@ const TRANSLATIONS = {
     nav_prognosis: "Прогноз баллов",
     nav_universities: "База вузов",
     nav_privileges: "Льготы",
-    nav_roadmap: "Приём 2026",
+    nav_roadmap: "Приём 2027",
+    nav_tests: "Блок-тесты",
+    nav_centers: "Центры",
     nav_saved: "Сохранённые вузы",
     nav_login: "Войти в кабинет",
     nav_profile_edit: "Редактировать профиль",
     nav_logout: "Выйти",
-    live_badge: "Обновленная база квот на учебный год 2026/2027",
+    live_badge: "Итоги приёма 2026 года • База 2027/2028",
 
     // Hero Section
     hero_title_1: "Самый точный и объективный",
@@ -258,9 +262,9 @@ const TRANSLATIONS = {
     hero_desc: "База всех государственных и частных вузов Узбекистана, аналитика проходных баллов прошлых лет и умное математическое прогнозирование шансов на грант и контракт по баллам ББА (ГЦТ).",
     hero_cta_calc: "Рассчитать и проверить шансы",
     hero_cta_explore: "Каталог вузов",
-    metric_univs: "Университетов",
-    metric_accuracy: "Точность прогноза",
-    metric_users: "Пользователей (Онлайн)",
+    metric_univs: "Вузов в базе",
+    metric_accuracy: "Направлений и квот",
+    metric_users: "Шкала ББА (ГЦТ)",
 
     // Hero Widget Card
     mock_univ_name: "Национальный Университет Узбекистана",
@@ -271,8 +275,8 @@ const TRANSLATIONS = {
     mock_quota_contract: "Платный контракт (Квота: 75)",
     mock_high: "Высокий (85%)",
     mock_guaranteed: "Гарантирован (99%)",
-    mock_min_grant: "Проходной грант 2025:",
-    mock_min_contract: "Проходной контракт 2025:",
+    mock_min_grant: "Проходной грант 2026:",
+    mock_min_contract: "Проходной контракт 2026:",
     mock_agency_note: "Обновляется в реальном времени на основе официальной статистической модели ББА.",
 
     // Smart Prognosis Section
@@ -290,7 +294,7 @@ const TRANSLATIONS = {
     prog_status: "Статус:",
     prog_results_title: "Вероятности по университетам",
     prog_results_subtitle: "Анализ поступления в ведущие вузы по выбранному направлению",
-    prog_results_stat: "Статистика: база 2025/2026",
+    prog_results_stat: "Статистика: итоги 2026 года",
     prog_results_table_link: "Полный каталог вузов",
     prog_filter_all: "Все вузы",
     prog_filter_grant: "Грант (≥70%)",
@@ -350,7 +354,7 @@ const TRANSLATIONS = {
 
     // Roadmap Section
     road_badge: "Важные Сроки",
-    road_title: "Дорожная Карта Абитуриента 2026",
+    road_title: "Дорожная Карта Абитуриента 2027/2028",
     road_desc: "Все этапы: от онлайн-регистрации на my.uzbmb.uz до получения студенческого билета.",
     road_step1_badge: "1 ЭТАП (5 июня — 25 июня)",
     road_step1_title: "Онлайн Регистрация",
@@ -471,12 +475,14 @@ const TRANSLATIONS = {
     nav_prognosis: "Score Predictor",
     nav_universities: "Universities",
     nav_privileges: "Privileges",
-    nav_roadmap: "Admissions 2026",
+    nav_roadmap: "Admissions 2027",
+    nav_tests: "Mock Tests",
+    nav_centers: "Centers",
     nav_saved: "Saved Universities",
     nav_login: "Student Portal",
     nav_profile_edit: "Edit Profile",
     nav_logout: "Logout",
-    live_badge: "Updated admission quota database for 2026/2027 academic year",
+    live_badge: "2026 Admission Results • 2027/2028 Database",
 
     // Hero Section
     hero_title_1: "The clearest and most objective",
@@ -485,9 +491,9 @@ const TRANSLATIONS = {
     hero_desc: "A comprehensive database of all public and private universities in Uzbekistan, historical cutoff score analytics, and mathematical AI prediction for state grants and tuition contracts.",
     hero_cta_calc: "Calculate & Check Scores",
     hero_cta_explore: "Explore Universities",
-    metric_univs: "Universities",
-    metric_accuracy: "Prediction Accuracy",
-    metric_users: "Active Students (Live)",
+    metric_univs: "Verified Universities",
+    metric_accuracy: "Majors & Programs",
+    metric_users: "Official DTM Scale",
 
     // Hero Widget Card
     mock_univ_name: "National University of Uzbekistan",
@@ -498,8 +504,8 @@ const TRANSLATIONS = {
     mock_quota_contract: "Tuition Contract (Quota: 75)",
     mock_high: "High (85%)",
     mock_guaranteed: "Guaranteed (99%)",
-    mock_min_grant: "2025 Grant Cutoff:",
-    mock_min_contract: "2025 Contract Cutoff:",
+    mock_min_grant: "2026 Grant Cutoff:",
+    mock_min_contract: "2026 Contract Cutoff:",
     mock_agency_note: "Updated in real-time based on the official Agency for Knowledge Assessment statistical model.",
 
     // Smart Prognosis Section
@@ -517,7 +523,7 @@ const TRANSLATIONS = {
     prog_status: "Status:",
     prog_results_title: "Probabilities by University",
     prog_results_subtitle: "Admission cutoff analysis for prestigious universities in your specialization",
-    prog_results_stat: "Statistics: 2025/2026 base",
+    prog_results_stat: "Statistics: 2026 results",
     prog_results_table_link: "Full Universities Directory",
     prog_filter_all: "All Universities",
     prog_filter_grant: "Grant (≥70%)",
@@ -577,7 +583,7 @@ const TRANSLATIONS = {
 
     // Roadmap Section
     road_badge: "Crucial Deadlines",
-    road_title: "Admissions 2026 Strategic Roadmap",
+    road_title: "Admissions 2027/2028 Strategic Roadmap",
     road_desc: "Every milestone from online registration on my.uzbmb.uz to receiving your student ID card.",
     road_step1_badge: "STAGE 1 (June 5 — June 25)",
     road_step1_title: "Online Registration",

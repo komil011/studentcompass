@@ -193,8 +193,13 @@ const server = http.createServer(async (req, res) => {
 
     if (geminiKey) {
       try {
+        const { UNIVERSITIES_DATABASE } = require('./js/universities.js');
+        const dbSummary = (UNIVERSITIES_DATABASE || []).map(u =>
+          `${u.shortName} (${u.name}, ${u.region}, ${u.type}): Grant=${u.grantScore}, Kontrakt=${u.contractScore}, Narx=${u.avgContractCost}${u.distanceAvailable ? `, Masofaviy=${u.distanceScore} (${u.distanceCost})` : ''}`
+        ).join('\n');
+
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`;
-        const systemInstruction = "Siz StudentCompass platformasining Compass AI nomli qabul va OTM maslahatchisi agentisiz. O'zbekiston OTMlari, DTM qabul qoidalari, grant va kontrakt ballari, masofaviy ta'lim bo'yicha aniq, do'stona va yordam beruvchi tarzda o'zbek tilida javob bering.";
+        const systemInstruction = `Siz StudentCompass platformasining Compass AI qabul maslahatchisisiz (hozir 2026-yil dekabr, 2027/2028-o'quv yili qabuliga tayyorgarlik). FAQAT quyidagi 33 ta OTMning 2026-yilgi real o'tish ballari va kontrakt narxlariga tayanib aniq javob bering:\n${dbSummary}`;
         
         const gRes = await fetch(geminiUrl, {
           method: 'POST',

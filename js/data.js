@@ -7,17 +7,18 @@ var DEFAULT_UNIVERSITIES_DATABASE = (typeof window !== 'undefined' && window.UNI
   ? window.UNIVERSITIES_RAW_DATA
   : (typeof UNIVERSITIES_RAW_DATA !== 'undefined' ? UNIVERSITIES_RAW_DATA : []);
 
-var UNIVERSITIES_DATABASE = (typeof window !== 'undefined' && window.UNIVERSITIES_DATABASE)
-  ? window.UNIVERSITIES_DATABASE
-  : (typeof UNIVERSITIES_DATABASE !== 'undefined' ? UNIVERSITIES_DATABASE : DEFAULT_UNIVERSITIES_DATABASE);
+var UNIVERSITIES_DATABASE = DEFAULT_UNIVERSITIES_DATABASE;
 
 try {
   if (typeof localStorage !== 'undefined') {
     const customUnivs = localStorage.getItem('student_compass_univs');
     if (customUnivs) {
       const parsed = JSON.parse(customUnivs);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      // Only accept localStorage override if it is valid and has complete modern schema
+      if (Array.isArray(parsed) && parsed.length >= 10 && parsed[0] && parsed[0].minGrant !== undefined && parsed[0].avgContractCost) {
         UNIVERSITIES_DATABASE = parsed;
+      } else {
+        localStorage.removeItem('student_compass_univs');
       }
     }
   }

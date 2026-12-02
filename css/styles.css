@@ -102,6 +102,9 @@ input[type=range]::-webkit-slider-thumb:hover {
 #savedDrawer:not(.flex),
 #scPrivacyModal:not(.flex),
 #scTermsModal:not(.flex),
+#partnerApplyModal:not(.flex),
+#compassProModal:not(.flex),
+#centerLeadModal:not(.flex),
 #toastNotification.hidden,
 #newsletterNotice.hidden {
   display: none !important;
@@ -112,7 +115,10 @@ input[type=range]::-webkit-slider-thumb:hover {
 #univDetailModal.flex,
 #savedDrawer.flex,
 #scPrivacyModal.flex,
-#scTermsModal.flex {
+#scTermsModal.flex,
+#partnerApplyModal.flex,
+#compassProModal.flex,
+#centerLeadModal.flex {
   display: flex !important;
 }
 
