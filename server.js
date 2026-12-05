@@ -59,6 +59,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ==================== HEALTH CHECK ====================
+  if (pathname === '/health' && req.method === 'GET') {
+    sendJson(res, 200, { status: 'ok', service: 'studentcompass', uptime: process.uptime() });
+    return;
+  }
+
   // ==================== REST API ENDPOINTS ====================
 
   // 1. Check or Create Telegram Session
@@ -276,7 +282,7 @@ function serveFile(filePath, res) {
 }
 
 // Start Server and Telegram Bot Polling
-server.listen(PORT, () => {
-  console.log(`StudentCompas server is running at http://localhost:${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`StudentCompas server is running at http://0.0.0.0:${PORT}`);
   startPolling();
 });
