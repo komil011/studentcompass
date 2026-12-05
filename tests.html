@@ -226,64 +226,168 @@
       <section class="glass-card rounded-3xl p-6 sm:p-8 border border-brand-indigo/30 space-y-6">
         <div class="pb-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-xs font-mono font-bold text-brand-indigoLight uppercase">DTM 189.0 Ballik Simulyator</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Fanlar Majmuasi Bo'yicha Blok Test</h2>
+            <span class="text-xs font-mono font-bold text-brand-indigoLight uppercase">UZBMB / DTM Standart Simulyatori</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Blok Test va Fanlar Majmuasi Imtihoni</h2>
           </div>
           <span class="text-xs font-mono text-gray-400 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10">
-            1-Blok (93.0) + 2-Blok (63.0) + Majburiy (33.0)
+            1-Blok (93.0) + 2-Blok (63.0) + Majburiy (33.0) = 189.0
           </span>
         </div>
 
         <!-- Setup Panel -->
-        <div id="testSetupPanel" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-          <div class="md:col-span-8 space-y-2">
-            <label class="block text-xs font-semibold text-gray-300">Yo'nalishingiz va Fanlar Majmuasini tanlang:</label>
-            <select id="testClusterSelect" class="w-full bg-brand-slate text-white text-sm px-4 py-3.5 rounded-xl border border-white/15 focus:outline-none focus:border-brand-indigo cursor-pointer">
-              <option value="math_physics">Matematika + Fizika (IT, Dasturlash, Muhandislik)</option>
-              <option value="bio_chem">Biologiya + Kimyo (Tibbiyot, Farmatsevtika)</option>
-              <option value="math_foreign">Matematika + Ingliz tili (Iqtisodiyot, Moliya, Bank)</option>
-              <option value="history_law">Tarix + Huquqshunoslik (Yurisprudensiya)</option>
-              <option value="lang_foreign">Ona tili + Ingliz tili (Filologiya, Tarjimonlik)</option>
-            </select>
+        <div id="testSetupPanel" class="space-y-6">
+          <!-- Mode Selector -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider font-mono">1. Imtihon Rejimini Tanlang:</label>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <label class="relative flex items-start gap-3 p-4 rounded-2xl bg-brand-slate/70 border border-brand-indigo/50 cursor-pointer hover:border-brand-indigo transition-all has-[:checked]:bg-brand-indigo/15 has-[:checked]:border-brand-indigo">
+                <input type="radio" name="testExamMode" value="full_90" checked onchange="onTestModeChange()" class="mt-1 accent-indigo-500">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-white text-sm">To'liq DTM Imtihoni</span>
+                    <span class="px-2 py-0.5 rounded-full bg-brand-emerald/20 text-brand-emerald text-[10px] font-bold">Haqiqiy</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-1">90 ta savol (30 + 30 + 30) • 180 daqiqa • 189.0 ballik shkala</p>
+                </div>
+              </label>
+              <label class="relative flex items-start gap-3 p-4 rounded-2xl bg-brand-slate/70 border border-white/10 cursor-pointer hover:border-brand-indigo/60 transition-all has-[:checked]:bg-brand-indigo/15 has-[:checked]:border-brand-indigo">
+                <input type="radio" name="testExamMode" value="sprint_45" onchange="onTestModeChange()" class="mt-1 accent-indigo-500">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-white text-sm">Tezkor Blok Test</span>
+                    <span class="px-2 py-0.5 rounded-full bg-brand-cyan/20 text-brand-cyan text-[10px] font-bold">2x Tez</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-1">45 ta savol (15 + 15 + 15) • 60 daqiqa • 189.0 ga proporsional</p>
+                </div>
+              </label>
+              <label class="relative flex items-start gap-3 p-4 rounded-2xl bg-brand-slate/70 border border-white/10 cursor-pointer hover:border-brand-indigo/60 transition-all has-[:checked]:bg-brand-indigo/15 has-[:checked]:border-brand-indigo">
+                <input type="radio" name="testExamMode" value="single_30" onchange="onTestModeChange()" class="mt-1 accent-indigo-500">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-white text-sm">Yakka Fan Mashqi</span>
+                    <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold">1 Fan</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-1">30 ta savol • 45 daqiqa • Tanlangan mutaxassislik fani</p>
+                </div>
+              </label>
+            </div>
           </div>
-          <div class="md:col-span-4">
-            <button type="button" onclick="startBlockTest()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-brand-indigo to-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 hover:brightness-110 cursor-pointer flex items-center justify-center gap-2">
-              <i data-lucide="play" class="w-4 h-4"></i> Blok Testni Boshlash (20 daqiqa)
-            </button>
+
+          <!-- Cluster or Single Subject Selector + Start CTA -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div id="clusterSelectWrapper" class="md:col-span-8 space-y-2">
+              <label for="testClusterSelect" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider font-mono">2. Yo'nalish va Fanlar Majmuasi:</label>
+              <select id="testClusterSelect" class="w-full bg-brand-slate text-white text-sm px-4 py-3.5 rounded-xl border border-white/15 focus:outline-none focus:border-brand-indigo cursor-pointer">
+                <option value="math_physics">Matematika (3.1) + Fizika (2.1) — IT, Muhandislik, Qurilish</option>
+                <option value="bio_chem">Biologiya (3.1) + Kimyo (2.1) — Tibbiyot, Farmatsevtika</option>
+                <option value="math_foreign">Matematika (3.1) + Ingliz tili (2.1) — Iqtisodiyot, Moliya, Bank</option>
+                <option value="history_law">Tarix (3.1) + Huquqshunoslik (2.1) — Yurisprudensiya, Davlat boshqaruvi</option>
+                <option value="history_foreign">Tarix (3.1) + Ingliz tili (2.1) — Xalqaro munosabatlar, Turizm</option>
+                <option value="lang_foreign">Ona tili va adabiyot (3.1) + Ingliz tili (2.1) — Filologiya, Tarjimonlik</option>
+                <option value="lang_history">Ona tili va adabiyot (3.1) + Tarix (2.1) — Jurnalistika, Pedagogika</option>
+                <option value="chem_physics">Kimyo (3.1) + Fizika (2.1) — Neft-gaz, Kimyo texnologiya</option>
+                <option value="math_geo">Matematika (3.1) + Geografiya (2.1) — Geologiya, Kartografiya</option>
+                <option value="bio_lang">Biologiya (3.1) + Ona tili va adabiyot (2.1) — Psixologiya, Defektologiya</option>
+              </select>
+            </div>
+
+            <div id="singleSubjectWrapper" class="md:col-span-8 space-y-2 hidden">
+              <label for="testSingleSubjectSelect" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider font-mono">2. Mashq Fani (30 ta savol):</label>
+              <select id="testSingleSubjectSelect" class="w-full bg-brand-slate text-white text-sm px-4 py-3.5 rounded-xl border border-white/15 focus:outline-none focus:border-brand-indigo cursor-pointer">
+                <option value="math">Matematika (Algebra, Geometriya, Logarifm, Integral)</option>
+                <option value="physics">Fizika (Mexanika, Molekulyar, Elektr, Optika)</option>
+                <option value="bio">Biologiya (Sitologiya, Genetika, Anatomiya, Evolyutsiya)</option>
+                <option value="chem">Kimyo (Anorganik, Organik, Reaksiya tenglamalari)</option>
+                <option value="history">O'zbekiston va Jahon Tarixi</option>
+                <option value="law">Davlat va Huquq Asoslari (Konstitutsiya, Kodekslar)</option>
+                <option value="english">Ingliz Tili (Grammar, Vocabulary, Reading)</option>
+                <option value="uzbek">Ona tili va Adabiyot (Fonetika, Sintaksis, Adabiyot)</option>
+                <option value="geo">Geografiya (Materiklar, Iqlim, Iqtisodiy geografiya)</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-4">
+              <button type="button" id="startBlockTestBtn" onclick="startBlockTest()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-brand-indigo to-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 hover:brightness-110 cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i> <span id="startBlockTestBtnLabel">To'liq DTMni Boshlash (180 daq)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Test History -->
+          <div id="testHistorySection" class="hidden pt-5 border-t border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-mono font-bold uppercase text-gray-400">Oxirgi Topshirilgan Imtihonlar</h3>
+              <button type="button" onclick="clearTestHistory()" class="text-[11px] text-gray-500 hover:text-brand-rose transition-colors cursor-pointer">Tarixni tozalash</button>
+            </div>
+            <div id="testHistoryList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
           </div>
         </div>
 
         <!-- Active Test Panel -->
         <div id="testActivePanel" class="hidden space-y-6">
-          <div class="sticky top-22 z-30 p-4 rounded-2xl bg-brand-dark/95 backdrop-blur-xl border border-brand-indigo/40 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
-            <div>
-              <div id="activeTestTitle" class="font-bold text-white text-sm">Matematika + Fizika</div>
-              <div class="text-xs text-gray-400">Belgilangan: <span id="testAnsweredCount" class="font-mono text-white font-bold">0 / 18</span></div>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-sm font-bold text-amber-300 flex items-center gap-1.5">
-                <i data-lucide="clock" class="w-4 h-4"></i>
-                <span id="testTimerDisplay">20:00</span>
+          <!-- Sticky Status Bar -->
+          <div class="sticky top-20 z-30 p-4 rounded-2xl bg-brand-dark/95 backdrop-blur-xl border border-brand-indigo/40 space-y-3 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="activeTestModeBadge" class="px-2 py-0.5 rounded-md bg-brand-indigo/25 text-brand-indigoLight text-[10px] font-mono font-bold">TO'LIQ DTM</span>
+                  <div id="activeTestTitle" class="font-bold text-white text-sm">Matematika + Fizika</div>
+                </div>
+                <div class="text-xs text-gray-400 mt-1 flex flex-wrap items-center gap-3">
+                  <span>Belgilangan: <span id="testAnsweredCount" class="font-mono text-white font-bold">0 / 90</span></span>
+                  <span>Shubhali (bayroqcha): <span id="testFlaggedCount" class="font-mono text-amber-300 font-bold">0</span></span>
+                </div>
               </div>
-              <button type="button" onclick="finishBlockTest()" class="px-4 py-2 rounded-xl bg-brand-emerald hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer">
-                Testni yakunlash
+              <div class="flex items-center gap-2 sm:gap-3">
+                <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                  <span id="testTimerDisplay">180:00</span>
+                </div>
+                <button type="button" id="finishBlockTestBtn" onclick="finishBlockTest()" class="px-4 py-2 rounded-xl bg-brand-emerald hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition-colors">
+                  Testni yakunlash
+                </button>
+                <button type="button" onclick="resetBlockTestSetup()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold cursor-pointer">
+                  Chiqish
+                </button>
+              </div>
+            </div>
+
+            <!-- Section Tabs + OMR Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+              <div id="testSectionTabs" class="flex flex-wrap gap-1.5"></div>
+              <button type="button" onclick="toggleOmrNavigator()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-mono text-gray-300 border border-white/10 cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-brand-cyan"></i> Javoblar varaqasi (OMR)
               </button>
             </div>
+          </div>
+
+          <!-- OMR Answer Sheet Grid -->
+          <div id="omrNavigatorPanel" class="p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
+              <span class="font-mono font-bold text-gray-300 uppercase">Titul Varaqasi Navigatsiyasi (Savolga o'tish uchun bosing)</span>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-brand-indigo inline-block"></span> Belgilangan</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Shubhali</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-white/10 border border-white/20 inline-block"></span> Bo'sh</span>
+              </div>
+            </div>
+            <div id="omrNavigatorGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5"></div>
           </div>
 
           <!-- Result Summary Banner (Shown after finishing) -->
           <div id="testResultPanel" class="hidden p-6 rounded-2xl bg-gradient-to-r from-brand-emerald/15 via-brand-indigo/15 to-brand-cyan/15 border border-brand-emerald/40 space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <span class="text-xs font-mono text-brand-emerald font-bold uppercase">Yakuniy DTM Natijangiz:</span>
+                <span id="resScoreBadgeLabel" class="text-xs font-mono text-brand-emerald font-bold uppercase">Yakuniy DTM Natijangiz:</span>
                 <div id="resTotalScore" class="text-3xl font-mono font-extrabold text-white mt-1">0.0 / 189.0 ball</div>
+                <div id="resMetaLine" class="text-xs text-gray-300 mt-1">To'g'ri javoblar: 0 / 90 (0%)</div>
               </div>
               <div class="flex flex-wrap gap-2">
                 <a id="sendScoreToPrognosisBtn" href="prognosis.html" class="px-5 py-3 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-white font-bold text-xs shadow-lg flex items-center gap-2">
                   <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> Natijani Ball Prognoziga yuborish
                 </a>
                 <button type="button" onclick="resetBlockTestSetup()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs cursor-pointer">
-                  Qayta topshirish
+                  Yangi test
                 </button>
               </div>
             </div>
@@ -291,6 +395,12 @@
               <div class="p-3 rounded-xl bg-black/25">1-Blok (3.1 ball): <strong id="resSub1Breakdown" class="text-white font-mono">-</strong></div>
               <div class="p-3 rounded-xl bg-black/25">2-Blok (2.1 ball): <strong id="resSub2Breakdown" class="text-white font-mono">-</strong></div>
               <div class="p-3 rounded-xl bg-black/25">Majburiy (1.1 ball): <strong id="resCompBreakdown" class="text-white font-mono">-</strong></div>
+            </div>
+            <!-- Post-submit Review Filter -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+              <span class="text-xs text-gray-400 mr-1">Tahlil ko'rinishi:</span>
+              <button type="button" id="reviewFilterAllBtn" onclick="setReviewFilter('all')" class="px-3 py-1.5 rounded-lg bg-brand-indigo text-white text-xs font-semibold cursor-pointer">Barcha savollar</button>
+              <button type="button" id="reviewFilterWrongBtn" onclick="setReviewFilter('wrong')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold cursor-pointer">Faqat xato va belgilanmaganlar</button>
             </div>
           </div>
 
@@ -1103,6 +1213,7 @@
   <script src="js/data.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/question-bank.js"></script>
   <script src="js/tests.js"></script>
   <script src="js/ai-agent.js"></script>
 

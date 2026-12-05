@@ -1,414 +1,974 @@
 /**
- * StudentCompass — Online Block Tests & Daily Practice Engine (Yil bo'yi trafik moduli)
- * Features:
- * - Daily 5-Question Sprint with streak tracking (localStorage)
- * - Subject-cluster DTM Mock Exam Simulator (Matematika+Fizika, Biologiya+Kimyo, Tarix+Huquq, Matematika+Chet tili, Ona tili+Chet tili)
- * - Instant DTM weighted scoring (3.1 / 2.1 / 1.1 -> 189.0 scale), answer explanations, and 1-click transition to prognosis.html
+ * StudentCompass — DTM Standart Blok Testlar va Kunlik Mashqlar Simulyatori (v2.0)
+ * 315+ savolli DTM bazasi (js/question-bank.js), 90/45/30 savolli rejimlar,
+ * 10 ta fanlar majmuasi, OMR titul varaqasi navigatsiyasi va localStorage tarixi.
  */
 
 (function () {
-  const QUESTION_BANK = {
-    math: [
-      { q: "Agar 3x - 7 = 14 bo'lsa, 2x + 5 ning qiymatini toping.", opts: ["19", "17", "21", "15"], ans: 0, exp: "3x = 21 => x = 7. Demak, 2(7) + 5 = 19." },
-      { q: "Teng yonli uchburchakning uchidagi burchagi 40° ga teng. Asosidagi burchaklardan birini toping.", opts: ["70°", "60°", "80°", "50°"], ans: 0, exp: "(180° - 40°) / 2 = 70°." },
-      { q: "log₂(32) + log₃(27) ifodaning qiymatini hisoblang.", opts: ["8", "7", "9", "6"], ans: 0, exp: "log₂(2⁵) = 5, log₃(3³) = 3. Jami: 5 + 3 = 8." },
-      { q: "Arifmetik progressiyada a₁ = 4, d = 3 bo'lsa, a₁₀ ni toping.", opts: ["31", "34", "28", "30"], ans: 0, exp: "a₁₀ = a₁ + 9d = 4 + 9×3 = 31." },
-      { q: "Kvadratning diagonali 6√2 sm bo'lsa, uning yuzini toping.", opts: ["36 sm²", "18 sm²", "24 sm²", "72 sm²"], ans: 0, exp: "Tomoni a = 6 sm, yuzi S = a² = 36 sm²." },
-      { q: "f(x) = x³ - 4x funksiyaning x = 2 nuqtadagi hosilasini toping.", opts: ["8", "12", "4", "6"], ans: 0, exp: "f'(x) = 3x² - 4. f'(2) = 3(4) - 4 = 8." },
-      { q: "sin²(30°) + cos²(30°) + tg(45°) qiymatini toping.", opts: ["2", "1", "1.5", "2.5"], ans: 0, exp: "Asosiy trigonometrik ayniyatga ko'ra sin²α + cos²α = 1, tg(45°) = 1. Jami: 2." },
-      { q: "Ikki sonning yig'indisi 45, ayirmasi 11 ga teng. Kichik sonni toping.", opts: ["17", "28", "16", "19"], ans: 0, exp: "a+b=45, a-b=11 => 2b=34 => b=17." },
-      { q: "Radiusi 5 sm bo'lgan doiraning uzunligini toping (π ≈ 3.14).", opts: ["31.4 sm", "15.7 sm", "78.5 sm", "25.12 sm"], ans: 0, exp: "C = 2πR = 2 × 3.14 × 5 = 31.4 sm." },
-      { q: "x² - 5x + 6 = 0 tenglama ildizlari ko'paytmasini toping.", opts: ["6", "5", "-6", "1"], ans: 0, exp: "Viyet teoremasiga ko'ra x₁ · x₂ = q = 6." }
-    ],
-    physics: [
-      { q: "Jism 20 m/s tezlik bilan yuqoriga otildi. Necha sekunddan keyin eng yuqori nuqtaga chiqadi? (g = 10 m/s²)", opts: ["2 s", "4 s", "1 s", "2.5 s"], ans: 0, exp: "t = v₀ / g = 20 / 10 = 2 sekund." },
-      { q: "Massasi 4 kg bo'lgan jismga 12 N kuch ta'sir qilmoqda. Jismning tezlanishini toping.", opts: ["3 m/s²", "48 m/s²", "0.33 m/s²", "8 m/s²"], ans: 0, exp: "Nyutonning 2-qonuni: a = F / m = 12 / 4 = 3 m/s²." },
-      { q: "Kuchlanishi 220 V va qarshiligi 44 Om bo'lgan zanjirdagi tok kuchini toping.", opts: ["5 A", "10 A", "4 A", "2.5 A"], ans: 0, exp: "Om qonuni: I = U / R = 220 / 44 = 5 A." },
-      { q: "Yorug'likning vakuumdagi tarqalish tezligi taxminan nechaga teng?", opts: ["300 000 km/s", "150 000 km/s", "340 m/s", "30 000 km/s"], ans: 0, exp: "c ≈ 3 × 10⁸ m/s = 300 000 km/s." },
-      { q: "1 kVt·soat energiya necha Joulga teng?", opts: ["3.6 MJ", "1000 J", "360 kJ", "36 MJ"], ans: 0, exp: "1000 Vt × 3600 s = 3 600 000 J = 3.6 MJ." },
-      { q: "Izotermik jarayonda ideal gazning qaysi parametri o'zgarmas qoladi?", opts: ["Temperatura (T)", "Bosim (P)", "Hajm (V)", "Zichlik (ρ)"], ans: 0, exp: "Izotermik jarayon — T = const sharoitida kechadi." }
-    ],
-    bio: [
-      { q: "Inson yuragi nechta kameradan iborat?", opts: ["4 ta (2 bo'lmacha, 2 qorincha)", "3 ta", "2 ta", "5 ta"], ans: 0, exp: "Sutemizuvchilar va odam yuragi 4 kamerali: o'ng/chap bo'lmacha va o'ng/chap qorincha." },
-      { q: "O'simlik hujayrasida fotosintez jarayoni qaysi organoidda sodir bo'ladi?", opts: ["Xloroplastda", "Mitoxondriyada", "Ribosomada", "Golji majmuasida"], ans: 0, exp: "Xloroplastlar xlorofill pigmenti yordamida fotosintezni amalga oshiradi." },
-      { q: "DNK molekulasida Adenin (A) nukleotidiga komplementar asos qaysi?", opts: ["Timin (T)", "Sitozin (S)", "Guanin (G)", "Uratsil (U)"], ans: 0, exp: "Chargaff qoidasiga ko'ra A=T, G=S." },
-      { q: "Qonning qaysi shaklli elementlari kislorod tashish vazifasini bajaradi?", opts: ["Eritrotsitlar", "Leykotsitlar", "Trombotsitlar", "Limfotsitlar"], ans: 0, exp: "Eritrotsitlar tarkibidagi gemoglobin oqsili kislorodni tashiydi." },
-      { q: "Odam tanasidagi eng katta bez qaysi?", opts: ["Jigar", "Oshqozon osti bezi", "Qalqonsimon bez", "Buyrak usti bezi"], ans: 0, exp: "Jigar inson organizmidagi eng yirik hazm bezi hisoblanadi." },
-      { q: "Mitoz bo'linish natijasida bitta ona hujayradan nechta qiz hujayra hosil bo'ladi?", opts: ["2 ta diploid", "4 ta gaploid", "2 ta gaploid", "4 ta diploid"], ans: 0, exp: "Mitozda xromosomalar soni saqlangan 2 ta diploid hujayra hosil bo'ladi." }
-    ],
-    chem: [
-      { q: "Suv (H₂O) molekulasining molyar massasi nechaga teng?", opts: ["18 g/mol", "16 g/mol", "20 g/mol", "10 g/mol"], ans: 0, exp: "Ar(H)=1, Ar(O)=16. M(H₂O) = 2×1 + 16 = 18 g/mol." },
-      { q: "Mendeleyev davriy jadvalida 6-tartib raqamli element qaysi?", opts: ["Uglerod (C)", "Azot (N)", "Kislorod (O)", "Bor (B)"], ans: 0, exp: "Uglerodning tartib raqami Z = 6." },
-      { q: "Qaysi modda ishqoriy metallar guruhiga kiradi?", opts: ["Natriy (Na)", "Kalsiy (Ca)", "Alyuminiy (Al)", "Temir (Fe)"], ans: 0, exp: "IA guruh elementlari (Li, Na, K, Rb, Cs) ishqoriy metallardir." },
-      { q: "Oddiy sharoitda (n.sh.) 1 mol har qanday gaz qancha hajm egallaydi?", opts: ["22.4 litr", "11.2 litr", "44.8 litr", "24.0 litr"], ans: 0, exp: "Avogadro qonuniga ko'ra Vm = 22.4 l/mol." },
-      { q: "pH ko'rsatkichi 7 dan kichik bo'lgan muhit qanday muhit hisoblanadi?", opts: ["Kislotali muhit", "Ishqoriy muhit", "Neytral muhit", "Tuzli muhit"], ans: 0, exp: "pH < 7 — kislotali, pH = 7 — neytral, pH > 7 — ishqoriy." },
-      { q: "Metan (CH₄) molekulasida uglerod atomi qanday gibridlanish holatida bo'ladi?", opts: ["sp³", "sp²", "sp", "gibridlanmagan"], ans: 0, exp: "Alkanlarda uglerod atomi 4 ta sigma-bog' hosil qilib sp³ gibridlanadi." }
-    ],
-    history: [
-      { q: "Amir Temur davlati (Movarounnahr)ga nechanchi yilda asos solingan?", opts: ["1370-yil", "1365-yil", "1405-yil", "1395-yil"], ans: 0, exp: "1370-yil aprel oyida Balxda Amir Temur Movarounnahr amiri deb e'lon qilindi." },
-      { q: "O'zbekiston Respublikasining Davlat mustaqilligi qachon e'lon qilingan?", opts: ["1991-yil 31-avgust", "1991-yil 1-sentabr", "1992-yil 8-dekabr", "1991-yil 29-dekabr"], ans: 0, exp: "1991-yil 31-avgustda Oliy Kengash sessiyasida mustaqillik e'lon qilindi (1-sentabr — Mustaqillik kuni)." },
-      { q: "Buyuk Ipak yo'lining shakllanishiga asosiy turtki bergan Xitoy elchisi kim edi?", opts: ["Chjan Syan", "Ban Chao", "Syuan Szan", "Konfutsiy"], ans: 0, exp: "Miloddan avvalgi II asrda Chjan Syan g'arbga sayohat qilib Ipak yo'lini ochdi." },
-      { q: "Mirzo Ulug'bekning mashhur astronomik asari qanday nomlanadi?", opts: ["Ziji jadidi Ko'ragoniy", "Al-qonun fit-tib", "Boburnoma", "Xamsa"], ans: 0, exp: "Mirzo Ulug'bek Samarqand rasadxonasida «Ziji jadidi Ko'ragoniy» yulduzlar jadvalini tuzdi." },
-      { q: "O'zbekiston BMT (Birlashgan Millatlar Tashkiloti)ga qachon a'zo bo'lgan?", opts: ["1992-yil 2-mart", "1991-yil 18-noyabr", "1993-yil 1-iyul", "1992-yil 10-dekabr"], ans: 0, exp: "1992-yil 2-martda O'zbekiston BMTning to'la huquqli a'zosiga aylandi." },
-      { q: "Jadidchilik harakatining Turkistondagi asosiy g'oyaviy rahnamolaridan biri kim?", opts: ["Mahmudxo'ja Behbudiy", "Alisher Navoiy", "Jaloliddin Manguberdi", "Ahmad Farg'oniy"], ans: 0, exp: "Mahmudxo'ja Behbudiy Turkiston jadidchiligining otasi sifatida tanilgan." }
-    ],
-    law: [
-      { q: "O'zbekiston Respublikasining yangi tahrirdagi Konstitutsiyasi qachon referendumda qabul qilindi?", opts: ["2023-yil 30-aprel", "1992-yil 8-dekabr", "2022-yil 1-may", "2024-yil 1-yanvar"], ans: 0, exp: "2023-yil 30-aprelda o'tkazilgan umumxalq referendumida yangi tahrirdagi Konstitutsiya qabul qilindi." },
-      { q: "O'zbekiston Respublikasida oliy qonun chiqaruvchi hokimiyat organi qaysi?", opts: ["Oliy Majlis", "Vazirlar Mahkamasi", "Oliy Sud", "Senat qo'mitasi"], ans: 0, exp: "Konstitutsiyaga ko'ra Oliy Majlis oliy davlat vakillik va qonun chiqaruvchi organdir." },
-      { q: "Mehnat kodeksiga ko'ra normal ish vaqti haftasiga necha soatdan oshmasligi kerak?", opts: ["40 soatdan", "48 soatdan", "36 soatdan", "45 soatdan"], ans: 0, exp: "O'zbekiston Mehnat kodeksiga binoan haftalik normal ish vaqti 40 soat." },
-      { q: "Fuqarolik huquqida to'liq muomala layoqati necha yoshdan boshlab yuzaga keladi?", opts: ["18 yoshdan", "16 yoshdan", "14 yoshdan", "21 yoshdan"], ans: 0, exp: "Voyaga yetish yoshi — 18 yosh to'liq muomala layoqatini beradi." },
-      { q: "O'zbekiston Respublikasi Prezidentining vakolat muddati yangi Konstitutsiya bo'yicha necha yil?", opts: ["7 yil", "5 yil", "4 yil", "6 yil"], ans: 0, exp: "Yangi tahrirdagi Konstitutsiyaga ko'ra Prezident 7 yil muddatga saylanadi." },
-      { q: "Jinoyat kodeksiga ko'ra umumiy jinoiy javobgarlik yoshi necha yoshdan boshlanadi?", opts: ["16 yoshdan", "18 yoshdan", "12 yoshdan", "20 yoshdan"], ans: 0, exp: "Umumiy jinoiy javobgarlik 16 yoshdan (ayrim og'ir jinoyatlar uchun 14 yoshdan) boshlanadi." }
-    ],
-    english: [
-      { q: "Choose the correct form: If I ___ enough money, I would study abroad.", opts: ["had", "have", "will have", "am having"], ans: 0, exp: "2nd Conditional (Unreal present): If + Past Simple (had), would + V1." },
-      { q: "She has been living in Tashkent ___ 2021.", opts: ["since", "for", "from", "during"], ans: 0, exp: "'since' aniq boshlanish nuqtasi (2021) bilan ishlatiladi." },
-      { q: "Synonym of the word 'essential' is:", opts: ["vital", "optional", "minor", "useless"], ans: 0, exp: "'essential' va 'vital' — muhim, zarur degan ma'noni anglatadi." },
-      { q: "The report ___ by the committee yesterday.", opts: ["was approved", "approved", "is approved", "has approved"], ans: 0, exp: "Past Simple Passive: was/were + V3 ('yesterday' ko'rsatkichi bilan)." },
-      { q: "Neither Ali nor his friends ___ ready for the test yet.", opts: ["are", "is", "was", "has been"], ans: 0, exp: "'Neither... nor...' konstrukciyasida fe'l yaqinroq turgan ega ('his friends' — ko'plik) bilan moslashadi." },
-      { q: "I look forward to ___ from you soon.", opts: ["hearing", "hear", "heard", "to hear"], ans: 0, exp: "'look forward to' iborasidan keyin gerund (V-ing) keladi." }
-    ],
-    uzbek: [
-      { q: "Qaysi qatorda imlo qoidasiga muvofiq to'g'ri yozilgan so'z berilgan?", opts: ["taassurot", "tasurot", "taasurot", "tassurot"], ans: 0, exp: "Arab tilidan o'zlashgan 'taassurot' so'zida ikki 'a' va ikki 's' yoziladi." },
-      { q: "'Xamsa' dostonlari muallifi Alisher Navoiyning birinchi dostoni qaysi?", opts: ["Hayrat ul-abror", "Farhod va Shirin", "Layli va Majnun", "Saddi Iskandariy"], ans: 0, exp: "«Hayrat ul-abror» — 1483-yilda yozilgan «Xamsa»ning birinchi dostoni." },
-      { q: "Gapdagi eng muhim bo'laklar qaysilar?", opts: ["Ega va kesim", "Aniqlovchi va to'ldiruvchi", "Hol va kesim", "Undalma va kirish so'z"], ans: 0, exp: "Ega va kesim gapning bosh bo'laklari hisoblanadi." },
-      { q: "O'zbek adabiy tilida nechta unli tovush mavjud?", opts: ["6 ta", "5 ta", "8 ta", "24 ta"], ans: 0, exp: "O'zbek tilida 6 ta unli (a, o, u, o', i, e) va 24 ta undosh tovush bor." },
-      { q: "'Ko'ngli bo'sh' iborasi qanday ma'noni anglatadi?", opts: ["Rahmdil, ta'sirchan", "Qo'rqoq", "Xasis", "Jahldor"], ans: 0, exp: "Frazeologik ibora: rahmdil, tez ta'sirlanadigan inson." },
-      { q: "Qaysi so'z turkumi harakat va holatni bildiradi?", opts: ["Fe'l", "Sifat", "Ravish", "Son"], ans: 0, exp: "Fe'l shaxs yoki narsaning harakati va holatini ifodalaydi." }
-    ]
+  'use strict';
+
+  function getBank() {
+    return window.DTM_QUESTION_BANK || {};
+  }
+
+  var SUBJECT_META = {
+    math: { name: 'Matematika', short: 'Matematika' },
+    physics: { name: 'Fizika', short: 'Fizika' },
+    bio: { name: 'Biologiya', short: 'Biologiya' },
+    chem: { name: 'Kimyo', short: 'Kimyo' },
+    history: { name: 'Tarix', short: 'Tarix' },
+    law: { name: 'Huquqshunoslik', short: 'Huquq' },
+    english: { name: 'Ingliz tili', short: 'Ingliz tili' },
+    uzbek: { name: 'Ona tili va adabiyot', short: 'Ona tili' },
+    geo: { name: 'Geografiya', short: 'Geografiya' },
+    comp_uzbek: { name: 'Ona tili (Majburiy)', short: 'Ona tili (M)' },
+    comp_math: { name: 'Matematika (Majburiy)', short: 'Matematika (M)' },
+    comp_history: { name: "O'zbekiston tarixi (Majburiy)", short: 'Tarix (M)' }
   };
 
-  const CLUSTER_DEFS = {
-    math_physics: { title: "Matematika + Fizika (IT, Muhandislik)", sub1: "math", sub1Name: "Matematika", sub2: "physics", sub2Name: "Fizika" },
-    bio_chem: { title: "Biologiya + Kimyo (Tibbiyot, Farmatsiya)", sub1: "bio", sub1Name: "Biologiya", sub2: "chem", sub2Name: "Kimyo" },
-    math_foreign: { title: "Matematika + Ingliz tili (Iqtisodiyot, Moliya)", sub1: "math", sub1Name: "Matematika", sub2: "english", sub2Name: "Ingliz tili" },
-    history_law: { title: "Tarix + Huquqshunoslik (Yurisprudensiya)", sub1: "history", sub1Name: "Tarix", sub2: "law", sub2Name: "Huquqshunoslik" },
-    lang_foreign: { title: "Ona tili + Ingliz tili (Filologiya, Tarjima)", sub1: "uzbek", sub1Name: "Ona tili va adabiyot", sub2: "english", sub2Name: "Ingliz tili" }
+  var CLUSTER_DEFS = {
+    math_physics: { title: 'Matematika + Fizika', sub1: 'math', sub2: 'physics' },
+    bio_chem: { title: 'Biologiya + Kimyo', sub1: 'bio', sub2: 'chem' },
+    math_foreign: { title: 'Matematika + Ingliz tili', sub1: 'math', sub2: 'english' },
+    history_law: { title: 'Tarix + Huquqshunoslik', sub1: 'history', sub2: 'law' },
+    history_foreign: { title: 'Tarix + Ingliz tili', sub1: 'history', sub2: 'english' },
+    lang_foreign: { title: 'Ona tili + Ingliz tili', sub1: 'uzbek', sub2: 'english' },
+    lang_history: { title: 'Ona tili + Tarix', sub1: 'uzbek', sub2: 'history' },
+    chem_physics: { title: 'Kimyo + Fizika', sub1: 'chem', sub2: 'physics' },
+    math_geo: { title: 'Matematika + Geografiya', sub1: 'math', sub2: 'geo' },
+    bio_lang: { title: 'Biologiya + Ona tili', sub1: 'bio', sub2: 'uzbek' }
   };
 
-  // Shuffle helper (non-mutating copy)
-  function shuffleWithCorrectIndex(item) {
-    const tagged = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
-    for (let i = tagged.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  var SINGLE_TO_CLUSTER_MAP = {
+    math: 'math_physics',
+    physics: 'math_physics',
+    bio: 'bio_chem',
+    chem: 'bio_chem',
+    history: 'history_law',
+    law: 'history_law',
+    english: 'math_foreign',
+    uzbek: 'lang_foreign',
+    geo: 'math_geo'
+  };
+
+  var EXAM_MODES = {
+    full_90: {
+      key: 'full_90',
+      badge: "TO'LIQ DTM",
+      btnLabel: "To'liq DTMni Boshlash (180 daq)",
+      sub1Count: 30,
+      sub2Count: 30,
+      compEach: 10,
+      minutes: 180
+    },
+    sprint_45: {
+      key: 'sprint_45',
+      badge: 'TEZKOR BLOK',
+      btnLabel: 'Tezkor Blokni Boshlash (60 daq)',
+      sub1Count: 15,
+      sub2Count: 15,
+      compEach: 5,
+      minutes: 60
+    },
+    single_30: {
+      key: 'single_30',
+      badge: 'YAKKA FAN',
+      btnLabel: 'Fan Mashqini Boshlash (45 daq)',
+      singleCount: 30,
+      minutes: 45
+    }
+  };
+
+  var STORAGE_STREAK = 'sc_daily_streak';
+  var STORAGE_SOLVED = 'sc_daily_solved';
+  var STORAGE_HISTORY = 'sc_test_history';
+  var OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+  var dailyQuestions = [];
+  var dailyUserAnswers = {};
+  var dailySubmitted = false;
+
+  var blockQuestions = [];
+  var blockUserAnswers = {};
+  var blockFlagged = {};
+  var blockSubmitted = false;
+  var blockTimerInterval = null;
+  var blockSecondsTotal = 0;
+  var blockSecondsLeft = 0;
+  var activeCluster = 'math_physics';
+  var activeMode = 'full_90';
+  var activeSingleSubject = 'math';
+  var activeSectionTab = 'all';
+  var activeReviewFilter = 'all';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function shuffleArray(arr, rng) {
+    var copy = arr.slice();
+    var rand = rng || Math.random;
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function createSeededRng(seedStr) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function () {
+      h += 0x6D2B79F5;
+      var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffleWithCorrectIndex(item, rng) {
+    var indexed = item.opts.map(function (opt, idx) {
+      return { text: opt, isCorrect: idx === item.ans };
+    });
+    var shuffled = shuffleArray(indexed, rng);
+    var newAns = 0;
+    for (var i = 0; i < shuffled.length; i++) {
+      if (shuffled[i].isCorrect) {
+        newAns = i;
+        break;
+      }
     }
     return {
       q: item.q,
-      opts: tagged.map(t => t.text),
-      ans: tagged.findIndex(t => t.isCorrect),
+      opts: shuffled.map(function (x) { return x.text; }),
+      ans: newAns,
       exp: item.exp
     };
   }
 
-  // ==================== 1. DAILY SPRINT ENGINE ====================
-  let dailyQuestions = [];
-  let dailyAnswers = {};
-  let dailySubmitted = false;
+  function takeQuestions(subjectKey, count, rng) {
+    var bank = getBank();
+    var pool = Array.isArray(bank[subjectKey]) ? bank[subjectKey] : [];
+    if (pool.length === 0) return [];
+    var shuffled = shuffleArray(pool, rng);
+    return shuffled.slice(0, Math.min(count, shuffled.length)).map(function (q) {
+      return shuffleWithCorrectIndex(q, rng);
+    });
+  }
 
+  function formatDuration(totalSeconds) {
+    var s = Math.max(0, Math.floor(totalSeconds));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    if (h > 0) {
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    }
+    return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  }
+
+  function safeSetText(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  function updateStatsBadges() {
+    try {
+      var streak = parseInt(localStorage.getItem(STORAGE_STREAK) || '0', 10);
+      var solved = parseInt(localStorage.getItem(STORAGE_SOLVED) || '0', 10);
+      safeSetText('dailyStreakDisplay', (isNaN(streak) ? 0 : streak) + ' kun');
+      safeSetText('dailySolvedDisplay', (isNaN(solved) ? 0 : solved) + ' ta');
+    } catch (e) {}
+  }
+
+  function getTodayIso() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  /* ================= SECTION 1: DAILY 5-QUESTION SPRINT ================= */
   function initDailyChallenge() {
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const streak = parseInt(localStorage.getItem('sc_daily_streak') || '0', 10);
-    const totalSolved = parseInt(localStorage.getItem('sc_daily_total') || '0', 10);
+    updateStatsBadges();
+    var container = document.getElementById('dailyQuestionsContainer');
+    if (!container) return;
 
-    const streakEl = document.getElementById('dailyStreakDisplay');
-    const solvedEl = document.getElementById('dailySolvedDisplay');
-    if (streakEl) streakEl.innerText = `${streak} kun`;
-    if (solvedEl) solvedEl.innerText = `${totalSolved} ta`;
+    var bank = getBank();
+    var availableKeys = Object.keys(bank).filter(function (k) {
+      return Array.isArray(bank[k]) && bank[k].length > 0;
+    });
 
-    const pool = [
-      ...QUESTION_BANK.math.slice(0, 2).map(q => ({ ...shuffleWithCorrectIndex(q), subject: "Matematika" })),
-      ...QUESTION_BANK.english.slice(0, 1).map(q => ({ ...shuffleWithCorrectIndex(q), subject: "Ingliz tili" })),
-      ...QUESTION_BANK.history.slice(0, 1).map(q => ({ ...shuffleWithCorrectIndex(q), subject: "Tarix" })),
-      ...QUESTION_BANK.uzbek.slice(0, 1).map(q => ({ ...shuffleWithCorrectIndex(q), subject: "Ona tili" }))
-    ];
-    dailyQuestions = pool;
-    dailyAnswers = {};
+    if (availableKeys.length === 0) {
+      container.innerHTML = '<div class="p-4 rounded-2xl bg-brand-rose/10 border border-brand-rose/30 text-sm text-brand-rose">Savollar bazasi yuklanmadi. Sahifani qayta yuklang.</div>';
+      return;
+    }
+
+    var todaySeed = 'daily-' + getTodayIso();
+    var rng = createSeededRng(todaySeed);
+    var chosenSubjects = shuffleArray(availableKeys, rng).slice(0, 5);
+
+    dailyQuestions = [];
+    for (var i = 0; i < chosenSubjects.length; i++) {
+      var sKey = chosenSubjects[i];
+      var subPool = bank[sKey];
+      var pickIdx = Math.floor(rng() * subPool.length);
+      var item = shuffleWithCorrectIndex(subPool[pickIdx], rng);
+      item.subName = (SUBJECT_META[sKey] && SUBJECT_META[sKey].name) || sKey;
+      dailyQuestions.push(item);
+    }
+
+    dailyUserAnswers = {};
     dailySubmitted = false;
+    var banner = document.getElementById('dailyResultBanner');
+    if (banner) banner.classList.add('hidden');
     renderDailyQuestions();
   }
 
   function renderDailyQuestions() {
-    const container = document.getElementById('dailyQuestionsContainer');
+    var container = document.getElementById('dailyQuestionsContainer');
     if (!container) return;
-    container.innerHTML = '';
 
-    dailyQuestions.forEach((item, qIdx) => {
-      const card = document.createElement('div');
-      card.className = "p-4 rounded-2xl bg-brand-card/70 border border-white/10 space-y-3";
-      card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-mono font-bold text-brand-cyan px-2.5 py-0.5 rounded-full bg-brand-cyan/15 border border-brand-cyan/30">${item.subject}</span>
-          <span class="text-xs font-mono text-gray-400">${qIdx + 1} / ${dailyQuestions.length}</span>
-        </div>
-        <h4 class="font-semibold text-white text-sm leading-relaxed">${item.q}</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          ${item.opts.map((opt, oIdx) => {
-            const isSelected = dailyAnswers[qIdx] === oIdx;
-            let btnStyle = isSelected
-              ? 'bg-brand-indigo/25 border-brand-indigo text-white font-semibold'
-              : 'bg-brand-slate/70 border-white/10 text-gray-300 hover:border-white/25';
+    container.innerHTML = dailyQuestions.map(function (item, qIdx) {
+      var picked = dailyUserAnswers[qIdx];
+      var optsHtml = item.opts.map(function (opt, oIdx) {
+        var btnClass = 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10';
+        if (dailySubmitted) {
+          if (oIdx === item.ans) {
+            btnClass = 'bg-brand-emerald/20 border-brand-emerald text-white font-semibold';
+          } else if (picked === oIdx && oIdx !== item.ans) {
+            btnClass = 'bg-brand-rose/20 border-brand-rose text-rose-200';
+          }
+        } else if (picked === oIdx) {
+          btnClass = 'bg-brand-cyan/20 border-brand-cyan text-white font-semibold';
+        }
+        return (
+          '<button type="button" ' + (dailySubmitted ? 'disabled' : '') +
+          ' onclick="selectDailyAnswer(' + qIdx + ', ' + oIdx + ')"' +
+          ' class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2.5 ' + btnClass + '">' +
+          '<span class="w-6 h-6 rounded-lg bg-black/30 flex items-center justify-center font-mono text-xs font-bold flex-shrink-0">' + OPTION_LETTERS[oIdx] + '</span>' +
+          '<span>' + escapeHtml(opt) + '</span>' +
+          '</button>'
+        );
+      }).join('');
 
-            if (dailySubmitted) {
-              if (oIdx === item.ans) {
-                btnStyle = 'bg-brand-emerald/20 border-brand-emerald text-brand-emerald font-bold';
-              } else if (isSelected && oIdx !== item.ans) {
-                btnStyle = 'bg-brand-rose/20 border-brand-rose text-brand-rose';
-              }
-            }
+      var expHtml = dailySubmitted
+        ? '<div class="mt-3 p-3 rounded-xl bg-black/30 border border-white/10 text-xs text-gray-300"><strong class="text-brand-cyan">Izoh:</strong> ' + escapeHtml(item.exp) + '</div>'
+        : '';
 
-            return `
-              <button type="button" ${dailySubmitted ? 'disabled' : ''} onclick="selectDailyAnswer(${qIdx}, ${oIdx})" class="text-left px-3.5 py-2.5 rounded-xl border text-xs transition-all cursor-pointer ${btnStyle}">
-                <span class="font-mono font-bold mr-1.5">${String.fromCharCode(65 + oIdx)})</span> ${opt}
-              </button>
-            `;
-          }).join('')}
-        </div>
-        ${dailySubmitted ? `
-          <div class="p-3 rounded-xl bg-black/30 border border-white/5 text-xs text-gray-300">
-            <strong class="text-brand-emerald">Izoh:</strong> ${item.exp}
-          </div>
-        ` : ''}
-      `;
-      container.appendChild(card);
-    });
+      return (
+        '<div class="p-4 sm:p-5 rounded-2xl bg-brand-slate/60 border border-white/10 space-y-3">' +
+        '<div class="flex items-center justify-between gap-2">' +
+        '<span class="text-[11px] font-mono font-bold text-brand-cyan uppercase">' + (qIdx + 1) + '-savol • ' + escapeHtml(item.subName) + '</span>' +
+        '</div>' +
+        '<p class="text-sm sm:text-base font-semibold text-white leading-relaxed">' + escapeHtml(item.q) + '</p>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + optsHtml + '</div>' +
+        expHtml +
+        '</div>'
+      );
+    }).join('');
   }
 
-  window.selectDailyAnswer = function (qIdx, oIdx) {
+  function selectDailyAnswer(qIdx, oIdx) {
     if (dailySubmitted) return;
-    dailyAnswers[qIdx] = oIdx;
+    dailyUserAnswers[qIdx] = oIdx;
     renderDailyQuestions();
-  };
+  }
 
-  window.submitDailyChallenge = function () {
-    if (Object.keys(dailyAnswers).length < dailyQuestions.length) {
-      if (window.showToast) window.showToast("Barcha savollarga javob bering", "Kunlik mashqdagi 5 ta savolni to'liq belgilang.", true);
+  function submitDailyChallenge() {
+    if (dailySubmitted) return;
+    var answeredCount = Object.keys(dailyUserAnswers).length;
+    if (answeredCount < dailyQuestions.length) {
+      if (typeof window.showToast === 'function') {
+        window.showToast('Diqqat!', "Iltimos, avval barcha 5 ta savolga javob belgilang (" + answeredCount + "/5).", true);
+      }
       return;
     }
+
     dailySubmitted = true;
-    let correct = 0;
-    dailyQuestions.forEach((q, idx) => {
-      if (dailyAnswers[idx] === q.ans) correct++;
-    });
-
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const lastDay = localStorage.getItem('sc_daily_last_date');
-    let streak = parseInt(localStorage.getItem('sc_daily_streak') || '0', 10);
-    if (lastDay !== todayKey) {
-      streak += 1;
-      localStorage.setItem('sc_daily_streak', String(streak));
-      localStorage.setItem('sc_daily_last_date', todayKey);
+    var correct = 0;
+    for (var i = 0; i < dailyQuestions.length; i++) {
+      if (dailyUserAnswers[i] === dailyQuestions[i].ans) correct++;
     }
-    const totalSolved = parseInt(localStorage.getItem('sc_daily_total') || '0', 10) + dailyQuestions.length;
-    localStorage.setItem('sc_daily_total', String(totalSolved));
 
-    const streakEl = document.getElementById('dailyStreakDisplay');
-    const solvedEl = document.getElementById('dailySolvedDisplay');
-    if (streakEl) streakEl.innerText = `${streak} kun`;
-    if (solvedEl) solvedEl.innerText = `${totalSolved} ta`;
+    try {
+      var prevSolved = parseInt(localStorage.getItem(STORAGE_SOLVED) || '0', 10) || 0;
+      localStorage.setItem(STORAGE_SOLVED, String(prevSolved + dailyQuestions.length));
 
+      var lastDay = localStorage.getItem('sc_last_daily_date');
+      var today = getTodayIso();
+      if (lastDay !== today) {
+        var streak = parseInt(localStorage.getItem(STORAGE_STREAK) || '0', 10) || 0;
+        localStorage.setItem(STORAGE_STREAK, String(streak + 1));
+        localStorage.setItem('sc_last_daily_date', today);
+      }
+      updateStatsBadges();
+    } catch (e) {}
+
+    var banner = document.getElementById('dailyResultBanner');
+    if (banner) {
+      banner.classList.remove('hidden');
+      banner.innerHTML =
+        '<div class="flex flex-wrap items-center justify-between gap-3">' +
+        '<div><span class="text-xs font-mono text-brand-emerald font-bold uppercase">Kunlik Sprint Yakunlandi</span>' +
+        '<div class="text-lg font-bold text-white">' + dailyQuestions.length + ' tadan ' + correct + ' ta to\'g\'ri javob!</div></div>' +
+        '<button type="button" onclick="resetDailyChallenge()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer">Yangi 5 ta savol</button>' +
+        '</div>';
+    }
     renderDailyQuestions();
+  }
 
-    const resultBanner = document.getElementById('dailyResultBanner');
-    if (resultBanner) {
-      resultBanner.classList.remove('hidden');
-      resultBanner.innerHTML = `
-        <div class="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <div class="text-sm font-bold text-white">Kunlik mashq yakunlandi: <span class="text-brand-emerald">${correct} / ${dailyQuestions.length}</span> to'g'ri!</div>
-            <div class="text-xs text-gray-300 mt-0.5">Ertaga yana kirib kunlik seriyangizni (Streak: ${streak} kun) davom ettiring!</div>
-          </div>
-          <button type="button" onclick="resetDailyChallenge()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer">
-            Yana mashq qilish
-          </button>
-        </div>
-      `;
+  function resetDailyChallenge() {
+    var bank = getBank();
+    var availableKeys = Object.keys(bank).filter(function (k) {
+      return Array.isArray(bank[k]) && bank[k].length > 0;
+    });
+    if (availableKeys.length === 0) return;
+
+    var chosenSubjects = shuffleArray(availableKeys).slice(0, 5);
+    dailyQuestions = chosenSubjects.map(function (sKey) {
+      var pool = bank[sKey];
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var shuffled = shuffleWithCorrectIndex(pick);
+      shuffled.subName = (SUBJECT_META[sKey] && SUBJECT_META[sKey].name) || sKey;
+      return shuffled;
+    });
+    dailyUserAnswers = {};
+    dailySubmitted = false;
+    var banner = document.getElementById('dailyResultBanner');
+    if (banner) banner.classList.add('hidden');
+    renderDailyQuestions();
+  }
+
+  /* ================= SECTION 2: FULL DTM BLOCK TEST SIMULATOR ================= */
+  function getSelectedMode() {
+    var checked = document.querySelector('input[name="testExamMode"]:checked');
+    return checked ? checked.value : 'full_90';
+  }
+
+  function onTestModeChange() {
+    var mode = getSelectedMode();
+    var modeCfg = EXAM_MODES[mode] || EXAM_MODES.full_90;
+    var clusterWrap = document.getElementById('clusterSelectWrapper');
+    var singleWrap = document.getElementById('singleSubjectWrapper');
+    if (clusterWrap && singleWrap) {
+      if (mode === 'single_30') {
+        clusterWrap.classList.add('hidden');
+        singleWrap.classList.remove('hidden');
+      } else {
+        clusterWrap.classList.remove('hidden');
+        singleWrap.classList.add('hidden');
+      }
     }
-  };
+    safeSetText('startBlockTestBtnLabel', modeCfg.btnLabel);
+  }
 
-  window.resetDailyChallenge = function () {
-    const resultBanner = document.getElementById('dailyResultBanner');
-    if (resultBanner) resultBanner.classList.add('hidden');
-    initDailyChallenge();
-  };
+  function startBlockTest() {
+    var bank = getBank();
+    if (Object.keys(bank).length === 0) {
+      if (typeof window.showToast === 'function') {
+        window.showToast('Xatolik', "Savollar bazasi topilmadi. Sahifani qayta yuklang.", true);
+      }
+      return;
+    }
 
-  // ==================== 2. FULL BLOCK TEST SIMULATOR ====================
-  let activeTestCluster = 'math_physics';
-  let testItems = []; // { section, weight, subjectLabel, q, opts, ans, exp }
-  let userAnswers = {};
-  let testTimerInterval = null;
-  let remainingSeconds = 1200; // 20 min sprint block test
-  let testFinished = false;
-  let lastComputedDtmScore = 0;
+    activeMode = getSelectedMode();
+    var modeCfg = EXAM_MODES[activeMode] || EXAM_MODES.full_90;
+    var clusterSel = document.getElementById('testClusterSelect');
+    var singleSel = document.getElementById('testSingleSubjectSelect');
+    activeCluster = clusterSel ? clusterSel.value : 'math_physics';
+    activeSingleSubject = singleSel ? singleSel.value : 'math';
 
-  window.startBlockTest = function () {
-    const sel = document.getElementById('testClusterSelect');
-    activeTestCluster = sel ? sel.value : 'math_physics';
-    const def = CLUSTER_DEFS[activeTestCluster] || CLUSTER_DEFS.math_physics;
+    blockQuestions = [];
+    blockUserAnswers = {};
+    blockFlagged = {};
+    blockSubmitted = false;
+    activeSectionTab = 'all';
+    activeReviewFilter = 'all';
 
-    testItems = [];
-    userAnswers = {};
-    testFinished = false;
+    var testTitle = '';
+    if (activeMode === 'single_30') {
+      var sName = (SUBJECT_META[activeSingleSubject] && SUBJECT_META[activeSingleSubject].name) || activeSingleSubject;
+      testTitle = sName + ' (' + modeCfg.singleCount + ' savol)';
+      var singleItems = takeQuestions(activeSingleSubject, modeCfg.singleCount);
+      singleItems.forEach(function (q) {
+        blockQuestions.push({
+          index: blockQuestions.length,
+          q: q.q,
+          opts: q.opts,
+          ans: q.ans,
+          exp: q.exp,
+          sectionKey: 'sub1',
+          subName: sName,
+          weight: '3.1 ball (Yakka fan)',
+          ptsPerCorrect: 3.1
+        });
+      });
+    } else {
+      var def = CLUSTER_DEFS[activeCluster] || CLUSTER_DEFS.math_physics;
+      testTitle = def.title;
 
-    // 1st Main Subject (5 questions scaled to 93.0 ball -> each worth 18.6 in simulator, showing exact DTM formula)
-    const s1Bank = (QUESTION_BANK[def.sub1] || QUESTION_BANK.math).slice(0, 6);
-    s1Bank.forEach(item => {
-      testItems.push({ ...shuffleWithCorrectIndex(item), section: 'sub1', subjectLabel: `1-Blok: ${def.sub1Name} (3.1 ball)` });
-    });
+      var sub1Name = (SUBJECT_META[def.sub1] && SUBJECT_META[def.sub1].name) || def.sub1;
+      var sub2Name = (SUBJECT_META[def.sub2] && SUBJECT_META[def.sub2].name) || def.sub2;
 
-    // 2nd Main Subject (6 questions scaled to 63.0 ball)
-    const s2Bank = (QUESTION_BANK[def.sub2] || QUESTION_BANK.physics).slice(0, 6);
-    s2Bank.forEach(item => {
-      testItems.push({ ...shuffleWithCorrectIndex(item), section: 'sub2', subjectLabel: `2-Blok: ${def.sub2Name} (2.1 ball)` });
-    });
+      takeQuestions(def.sub1, modeCfg.sub1Count).forEach(function (q) {
+        blockQuestions.push({
+          index: blockQuestions.length,
+          q: q.q,
+          opts: q.opts,
+          ans: q.ans,
+          exp: q.exp,
+          sectionKey: 'sub1',
+          subName: '1-Blok: ' + sub1Name,
+          weight: '3.1 ball',
+          ptsPerCorrect: 3.1
+        });
+      });
 
-    // Compulsory Subjects (6 questions: Ona tili + Math + History scaled to 33.0 ball)
-    const compBank = [
-      ...QUESTION_BANK.uzbek.slice(0, 2).map(q => ({ ...shuffleWithCorrectIndex(q), subjectLabel: "Majburiy: Ona tili (1.1 ball)" })),
-      ...QUESTION_BANK.math.slice(6, 8).map(q => ({ ...shuffleWithCorrectIndex(q), subjectLabel: "Majburiy: Matematika (1.1 ball)" })),
-      ...QUESTION_BANK.history.slice(0, 2).map(q => ({ ...shuffleWithCorrectIndex(q), subjectLabel: "Majburiy: O'zbekiston tarixi (1.1 ball)" }))
-    ];
-    compBank.forEach(item => testItems.push({ ...item, section: 'comp' }));
+      takeQuestions(def.sub2, modeCfg.sub2Count).forEach(function (q) {
+        blockQuestions.push({
+          index: blockQuestions.length,
+          q: q.q,
+          opts: q.opts,
+          ans: q.ans,
+          exp: q.exp,
+          sectionKey: 'sub2',
+          subName: '2-Blok: ' + sub2Name,
+          weight: '2.1 ball',
+          ptsPerCorrect: 2.1
+        });
+      });
 
-    document.getElementById('testSetupPanel')?.classList.add('hidden');
-    document.getElementById('testResultPanel')?.classList.add('hidden');
-    document.getElementById('testActivePanel')?.classList.remove('hidden');
+      var compKeys = ['comp_uzbek', 'comp_math', 'comp_history'];
+      compKeys.forEach(function (cKey) {
+        var cName = (SUBJECT_META[cKey] && SUBJECT_META[cKey].name) || cKey;
+        takeQuestions(cKey, modeCfg.compEach).forEach(function (q) {
+          blockQuestions.push({
+            index: blockQuestions.length,
+            q: q.q,
+            opts: q.opts,
+            ans: q.ans,
+            exp: q.exp,
+            sectionKey: 'comp',
+            subName: 'Majburiy: ' + cName,
+            weight: '1.1 ball',
+            ptsPerCorrect: 1.1
+          });
+        });
+      });
+    }
 
-    document.getElementById('activeTestTitle').innerText = def.title;
-    renderBlockTestQuestions();
+    var setupPanel = document.getElementById('testSetupPanel');
+    var activePanel = document.getElementById('testActivePanel');
+    var resultPanel = document.getElementById('testResultPanel');
+    var finishBtn = document.getElementById('finishBlockTestBtn');
+    if (setupPanel) setupPanel.classList.add('hidden');
+    if (activePanel) activePanel.classList.remove('hidden');
+    if (resultPanel) resultPanel.classList.add('hidden');
+    if (finishBtn) finishBtn.classList.remove('hidden');
 
-    remainingSeconds = 1200;
+    safeSetText('activeTestModeBadge', modeCfg.badge);
+    safeSetText('activeTestTitle', testTitle);
+    updateCountersUI();
+
+    blockSecondsTotal = modeCfg.minutes * 60;
+    blockSecondsLeft = blockSecondsTotal;
     updateTimerUI();
-    if (testTimerInterval) clearInterval(testTimerInterval);
-    testTimerInterval = setInterval(() => {
-      remainingSeconds--;
+    if (blockTimerInterval) clearInterval(blockTimerInterval);
+    blockTimerInterval = setInterval(function () {
+      blockSecondsLeft--;
       updateTimerUI();
-      if (remainingSeconds <= 0) {
-        clearInterval(testTimerInterval);
+      if (blockSecondsLeft <= 0) {
         finishBlockTest();
       }
     }, 1000);
-  };
+
+    renderSectionTabs();
+    renderOmrNavigator();
+    renderBlockTestQuestions();
+
+    if (typeof window.safeInitLucide === 'function') {
+      window.safeInitLucide(activePanel);
+    }
+  }
 
   function updateTimerUI() {
-    const el = document.getElementById('testTimerDisplay');
+    var el = document.getElementById('testTimerDisplay');
     if (!el) return;
-    const m = Math.floor(remainingSeconds / 60);
-    const s = remainingSeconds % 60;
-    el.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    el.textContent = formatDuration(blockSecondsLeft);
+    if (blockSecondsLeft <= 300) {
+      el.classList.add('text-brand-rose');
+      el.classList.remove('text-amber-300');
+    } else {
+      el.classList.remove('text-brand-rose');
+      el.classList.add('text-amber-300');
+    }
+  }
+
+  function updateCountersUI() {
+    var answered = Object.keys(blockUserAnswers).length;
+    var flagged = Object.keys(blockFlagged).filter(function (k) { return blockFlagged[k]; }).length;
+    safeSetText('testAnsweredCount', answered + ' / ' + blockQuestions.length);
+    safeSetText('testFlaggedCount', String(flagged));
+  }
+
+  function renderSectionTabs() {
+    var tabsEl = document.getElementById('testSectionTabs');
+    if (!tabsEl) return;
+
+    var tabs = [{ key: 'all', label: 'Barchasi (' + blockQuestions.length + ')' }];
+    if (activeMode !== 'single_30') {
+      var def = CLUSTER_DEFS[activeCluster] || CLUSTER_DEFS.math_physics;
+      var c1 = blockQuestions.filter(function (q) { return q.sectionKey === 'sub1'; }).length;
+      var c2 = blockQuestions.filter(function (q) { return q.sectionKey === 'sub2'; }).length;
+      var c3 = blockQuestions.filter(function (q) { return q.sectionKey === 'comp'; }).length;
+      tabs.push({ key: 'sub1', label: '1-Blok: ' + SUBJECT_META[def.sub1].short + ' (' + c1 + ')' });
+      tabs.push({ key: 'sub2', label: '2-Blok: ' + SUBJECT_META[def.sub2].short + ' (' + c2 + ')' });
+      tabs.push({ key: 'comp', label: 'Majburiy (' + c3 + ')' });
+    }
+
+    tabsEl.innerHTML = tabs.map(function (t) {
+      var isActive = activeSectionTab === t.key;
+      var cls = isActive
+        ? 'bg-brand-indigo text-white border-brand-indigo'
+        : 'bg-white/5 hover:bg-white/10 text-gray-300 border-white/10';
+      return (
+        '<button type="button" onclick="setTestSectionTab(\'' + t.key + '\')" ' +
+        'class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ' + cls + '">' +
+        escapeHtml(t.label) + '</button>'
+      );
+    }).join('');
+  }
+
+  function setTestSectionTab(tabKey) {
+    activeSectionTab = tabKey;
+    renderSectionTabs();
+    renderBlockTestQuestions();
+  }
+
+  function setReviewFilter(mode) {
+    activeReviewFilter = mode;
+    var allBtn = document.getElementById('reviewFilterAllBtn');
+    var wrongBtn = document.getElementById('reviewFilterWrongBtn');
+    if (allBtn && wrongBtn) {
+      if (mode === 'wrong') {
+        wrongBtn.className = 'px-3 py-1.5 rounded-lg bg-brand-rose text-white text-xs font-semibold cursor-pointer';
+        allBtn.className = 'px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold cursor-pointer';
+      } else {
+        allBtn.className = 'px-3 py-1.5 rounded-lg bg-brand-indigo text-white text-xs font-semibold cursor-pointer';
+        wrongBtn.className = 'px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold cursor-pointer';
+      }
+    }
+    renderBlockTestQuestions();
+  }
+
+  function getOmrButtonClass(item) {
+    var idx = item.index;
+    var picked = blockUserAnswers[idx];
+    if (blockSubmitted) {
+      if (picked === item.ans) {
+        return 'bg-brand-emerald/25 border-brand-emerald text-emerald-200 font-bold';
+      }
+      if (picked !== undefined) {
+        return 'bg-brand-rose/25 border-brand-rose text-rose-200 font-bold';
+      }
+      return 'bg-white/5 border-white/15 text-gray-500';
+    }
+    if (blockFlagged[idx]) {
+      return picked !== undefined
+        ? 'bg-amber-500/30 border-amber-400 text-amber-200 font-bold ring-1 ring-amber-400/50'
+        : 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold';
+    }
+    if (picked !== undefined) {
+      return 'bg-brand-indigo border-brand-indigo text-white font-bold';
+    }
+    return 'bg-white/5 hover:bg-white/15 border-white/15 text-gray-400';
+  }
+
+  function renderOmrNavigator() {
+    var grid = document.getElementById('omrNavigatorGrid');
+    if (!grid) return;
+    grid.innerHTML = blockQuestions.map(function (item) {
+      return (
+        '<button type="button" id="omr-btn-' + item.index + '" onclick="scrollToQuestion(' + item.index + ')" ' +
+        'title="' + (item.index + 1) + '-savol (' + escapeHtml(item.subName) + ')" ' +
+        'class="h-8 rounded-lg border text-[11px] font-mono transition-all cursor-pointer flex items-center justify-center ' +
+        getOmrButtonClass(item) + '">' + (item.index + 1) + '</button>'
+      );
+    }).join('');
+  }
+
+  function toggleOmrNavigator() {
+    var panel = document.getElementById('omrNavigatorPanel');
+    if (panel) panel.classList.toggle('hidden');
+  }
+
+  function scrollToQuestion(idx) {
+    var item = blockQuestions[idx];
+    if (!item) return;
+    var needsRerender = false;
+    if (activeSectionTab !== 'all' && activeSectionTab !== item.sectionKey) {
+      activeSectionTab = 'all';
+      renderSectionTabs();
+      needsRerender = true;
+    }
+    if (activeReviewFilter === 'wrong') {
+      activeReviewFilter = 'all';
+      needsRerender = true;
+    }
+    if (needsRerender) {
+      renderBlockTestQuestions();
+    }
+    var card = document.getElementById('q-card-' + idx);
+    if (card && typeof card.scrollIntoView === 'function') {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   function renderBlockTestQuestions() {
-    const container = document.getElementById('blockTestQuestionsList');
-    if (!container) return;
-    container.innerHTML = '';
+    var listEl = document.getElementById('blockTestQuestionsList');
+    if (!listEl) return;
 
-    testItems.forEach((item, idx) => {
-      const card = document.createElement('div');
-      card.className = "p-4 sm:p-5 rounded-2xl bg-brand-card/75 border border-white/10 space-y-3";
-      card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-brand-indigo/15 text-brand-indigoLight border border-brand-indigo/30">${item.subjectLabel}</span>
-          <span class="text-xs font-mono text-gray-400">Savol #${idx + 1}</span>
-        </div>
-        <h4 class="font-semibold text-white text-sm leading-relaxed">${item.q}</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          ${item.opts.map((opt, oIdx) => {
-            const selected = userAnswers[idx] === oIdx;
-            let cls = selected
-              ? 'bg-brand-indigo/30 border-brand-indigo text-white font-semibold'
-              : 'bg-brand-slate/80 border-white/10 text-gray-300 hover:border-white/25';
-
-            if (testFinished) {
-              if (oIdx === item.ans) cls = 'bg-brand-emerald/20 border-brand-emerald text-brand-emerald font-bold';
-              else if (selected && oIdx !== item.ans) cls = 'bg-brand-rose/20 border-brand-rose text-brand-rose';
-            }
-
-            return `
-              <button type="button" ${testFinished ? 'disabled' : ''} onclick="selectBlockAnswer(${idx}, ${oIdx})" class="text-left px-3.5 py-2.5 rounded-xl border text-xs transition-all cursor-pointer ${cls}">
-                <span class="font-mono font-bold mr-1.5">${String.fromCharCode(65 + oIdx)})</span> ${opt}
-              </button>
-            `;
-          }).join('')}
-        </div>
-        ${testFinished ? `
-          <div class="p-3 rounded-xl bg-black/30 border border-white/5 text-xs text-gray-300">
-            <strong class="text-brand-emerald">To'g'ri javob izohi:</strong> ${item.exp}
-          </div>
-        ` : ''}
-      `;
-      container.appendChild(card);
+    var visible = blockQuestions.filter(function (item) {
+      if (activeSectionTab !== 'all' && item.sectionKey !== activeSectionTab) return false;
+      if (blockSubmitted && activeReviewFilter === 'wrong') {
+        return blockUserAnswers[item.index] !== item.ans;
+      }
+      return true;
     });
 
-    const answeredEl = document.getElementById('testAnsweredCount');
-    if (answeredEl) answeredEl.innerText = `${Object.keys(userAnswers).length} / ${testItems.length}`;
+    if (visible.length === 0) {
+      listEl.innerHTML =
+        '<div class="p-8 rounded-2xl bg-brand-slate/40 border border-white/10 text-center space-y-2">' +
+        '<div class="text-lg font-bold text-white">Ajoyib natija!</div>' +
+        '<p class="text-xs text-gray-400">Tanlangan bo\'limda xato yoki belgilanmagan savol yo\'q.</p>' +
+        '</div>';
+      return;
+    }
+
+    listEl.innerHTML = visible.map(function (item) {
+      var idx = item.index;
+      var picked = blockUserAnswers[idx];
+      var isFlagged = !!blockFlagged[idx];
+
+      var optsHtml = item.opts.map(function (opt, oIdx) {
+        var btnClass = 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10';
+        if (blockSubmitted) {
+          if (oIdx === item.ans) {
+            btnClass = 'bg-brand-emerald/20 border-brand-emerald text-white font-semibold';
+          } else if (picked === oIdx && oIdx !== item.ans) {
+            btnClass = 'bg-brand-rose/20 border-brand-rose text-rose-200';
+          }
+        } else if (picked === oIdx) {
+          btnClass = 'bg-brand-indigo/25 border-brand-indigo text-white font-semibold';
+        }
+        return (
+          '<button type="button" ' + (blockSubmitted ? 'disabled' : '') +
+          ' onclick="selectBlockAnswer(' + idx + ', ' + oIdx + ')"' +
+          ' class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2.5 ' + btnClass + '">' +
+          '<span class="w-6 h-6 rounded-lg bg-black/30 flex items-center justify-center font-mono text-xs font-bold flex-shrink-0">' + OPTION_LETTERS[oIdx] + '</span>' +
+          '<span>' + escapeHtml(opt) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      var flagBtnHtml = !blockSubmitted
+        ? '<button type="button" onclick="toggleFlagQuestion(' + idx + ')" class="px-2.5 py-1 rounded-lg border text-[11px] font-mono cursor-pointer transition-colors ' +
+          (isFlagged ? 'bg-amber-500/20 border-amber-400 text-amber-300 font-bold' : 'bg-white/5 border-white/10 text-gray-400 hover:text-white') + '">' +
+          (isFlagged ? '⚑ Shubhali' : '⚐ Belgilash') + '</button>'
+        : '';
+
+      var statusBadge = '';
+      if (blockSubmitted) {
+        if (picked === item.ans) {
+          statusBadge = '<span class="px-2 py-0.5 rounded-md bg-brand-emerald/20 text-brand-emerald text-[10px] font-mono font-bold">TO\'G\'RI (+' + item.ptsPerCorrect + ')</span>';
+        } else if (picked === undefined) {
+          statusBadge = '<span class="px-2 py-0.5 rounded-md bg-white/10 text-gray-400 text-[10px] font-mono font-bold">BELGILANMAGAN</span>';
+        } else {
+          statusBadge = '<span class="px-2 py-0.5 rounded-md bg-brand-rose/20 text-brand-rose text-[10px] font-mono font-bold">XATO</span>';
+        }
+      }
+
+      var expHtml = blockSubmitted
+        ? '<div class="mt-3 p-3.5 rounded-xl bg-black/35 border border-white/10 text-xs text-gray-300 leading-relaxed"><strong class="text-brand-cyan">DTM Yechimi / Izoh:</strong> ' + escapeHtml(item.exp) + '</div>'
+        : '';
+
+      return (
+        '<div id="q-card-' + idx + '" class="p-4 sm:p-5 rounded-2xl bg-brand-slate/60 border border-white/10 space-y-3">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-2">' +
+        '<span class="text-xs font-mono font-bold text-brand-indigoLight">' + (idx + 1) + '-savol</span>' +
+        '<span class="text-xs text-gray-400">• ' + escapeHtml(item.subName) + '</span>' +
+        statusBadge +
+        '</div>' +
+        '<div class="flex items-center gap-2">' +
+        '<span class="text-[11px] font-mono text-gray-400 bg-white/5 px-2.5 py-0.5 rounded-md">' + escapeHtml(item.weight) + '</span>' +
+        flagBtnHtml +
+        '</div>' +
+        '</div>' +
+        '<p class="text-sm sm:text-base font-semibold text-white leading-relaxed whitespace-pre-line">' + escapeHtml(item.q) + '</p>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + optsHtml + '</div>' +
+        expHtml +
+        '</div>'
+      );
+    }).join('');
   }
 
-  window.selectBlockAnswer = function (qIdx, oIdx) {
-    if (testFinished) return;
-    userAnswers[qIdx] = oIdx;
+  function selectBlockAnswer(qIdx, oIdx) {
+    if (blockSubmitted) return;
+    blockUserAnswers[qIdx] = oIdx;
+    updateCountersUI();
+    renderOmrNavigator();
     renderBlockTestQuestions();
-  };
+  }
 
-  window.finishBlockTest = function () {
-    if (testTimerInterval) clearInterval(testTimerInterval);
-    testFinished = true;
-
-    let sub1Total = 0, sub1Correct = 0;
-    let sub2Total = 0, sub2Correct = 0;
-    let compTotal = 0, compCorrect = 0;
-
-    testItems.forEach((item, idx) => {
-      const ok = userAnswers[idx] === item.ans;
-      if (item.section === 'sub1') { sub1Total++; if (ok) sub1Correct++; }
-      else if (item.section === 'sub2') { sub2Total++; if (ok) sub2Correct++; }
-      else { compTotal++; if (ok) compCorrect++; }
-    });
-
-    // Scale accurately onto the official 189.0 DTM scale (93 + 63 + 33)
-    const sub1Score = sub1Total ? Math.round((sub1Correct / sub1Total) * 93.0 * 10) / 10 : 0;
-    const sub2Score = sub2Total ? Math.round((sub2Correct / sub2Total) * 63.0 * 10) / 10 : 0;
-    const compScore = compTotal ? Math.round((compCorrect / compTotal) * 33.0 * 10) / 10 : 0;
-    const totalDtm = Math.round((sub1Score + sub2Score + compScore) * 10) / 10;
-    lastComputedDtmScore = totalDtm;
-
-    // Save history in localStorage
-    const hist = JSON.parse(localStorage.getItem('sc_test_history') || '[]');
-    hist.unshift({
-      cluster: activeTestCluster,
-      score: totalDtm,
-      correct: sub1Correct + sub2Correct + compCorrect,
-      total: testItems.length,
-      date: new Date().toLocaleDateString()
-    });
-    localStorage.setItem('sc_test_history', JSON.stringify(hist.slice(0, 10)));
-
+  function toggleFlagQuestion(qIdx) {
+    if (blockSubmitted) return;
+    blockFlagged[qIdx] = !blockFlagged[qIdx];
+    updateCountersUI();
+    renderOmrNavigator();
     renderBlockTestQuestions();
+  }
 
-    const resultPanel = document.getElementById('testResultPanel');
-    if (resultPanel) {
-      resultPanel.classList.remove('hidden');
-      document.getElementById('resTotalScore').innerText = `${totalDtm.toFixed(1)} / 189.0 ball`;
-      document.getElementById('resSub1Breakdown').innerText = `${sub1Correct}/${sub1Total} (${sub1Score.toFixed(1)} ball)`;
-      document.getElementById('resSub2Breakdown').innerText = `${sub2Correct}/${sub2Total} (${sub2Score.toFixed(1)} ball)`;
-      document.getElementById('resCompBreakdown').innerText = `${compCorrect}/${compTotal} (${compScore.toFixed(1)} ball)`;
+  function calculateResults() {
+    var sub1Total = 0, sub1Right = 0;
+    var sub2Total = 0, sub2Right = 0;
+    var compTotal = 0, compRight = 0;
+    var totalRight = 0;
 
-      const progLink = document.getElementById('sendScoreToPrognosisBtn');
-      if (progLink) {
-        progLink.href = `prognosis.html?score=${totalDtm.toFixed(1)}&subject=${activeTestCluster}`;
+    for (var i = 0; i < blockQuestions.length; i++) {
+      var item = blockQuestions[i];
+      var isRight = blockUserAnswers[item.index] === item.ans;
+      if (isRight) totalRight++;
+
+      if (item.sectionKey === 'sub1') {
+        sub1Total++;
+        if (isRight) sub1Right++;
+      } else if (item.sectionKey === 'sub2') {
+        sub2Total++;
+        if (isRight) sub2Right++;
+      } else {
+        compTotal++;
+        if (isRight) compRight++;
       }
-      resultPanel.scrollIntoView({ behavior: 'smooth' });
     }
-  };
 
-  window.resetBlockTestSetup = function () {
-    if (testTimerInterval) clearInterval(testTimerInterval);
-    document.getElementById('testActivePanel')?.classList.add('hidden');
-    document.getElementById('testResultPanel')?.classList.add('hidden');
-    document.getElementById('testSetupPanel')?.classList.remove('hidden');
-  };
+    var sub1Pts, sub2Pts, compPts, totalScore, maxScale;
+    var progScore;
 
-  document.addEventListener('DOMContentLoaded', () => {
+    if (activeMode === 'single_30') {
+      sub1Pts = Number((sub1Right * 3.1).toFixed(1));
+      sub2Pts = 0;
+      compPts = 0;
+      maxScale = Number((sub1Total * 3.1).toFixed(1));
+      totalScore = sub1Pts;
+      progScore = Number(((sub1Right / Math.max(1, sub1Total)) * 189).toFixed(1));
+    } else if (activeMode === 'sprint_45') {
+      // Scale 45 questions (15*3.1 + 15*2.1 + 15*1.1 = 94.5) cleanly x2 to 189.0 DTM scale
+      sub1Pts = Number((sub1Right * 2 * 3.1).toFixed(1));
+      sub2Pts = Number((sub2Right * 2 * 2.1).toFixed(1));
+      compPts = Number((compRight * 2 * 1.1).toFixed(1));
+      maxScale = 189.0;
+      totalScore = Number((sub1Pts + sub2Pts + compPts).toFixed(1));
+      progScore = totalScore;
+    } else {
+      sub1Pts = Number((sub1Right * 3.1).toFixed(1));
+      sub2Pts = Number((sub2Right * 2.1).toFixed(1));
+      compPts = Number((compRight * 1.1).toFixed(1));
+      maxScale = 189.0;
+      totalScore = Number((sub1Pts + sub2Pts + compPts).toFixed(1));
+      progScore = totalScore;
+    }
+
+    return {
+      totalRight: totalRight,
+      totalCount: blockQuestions.length,
+      sub1Right: sub1Right,
+      sub1Total: sub1Total,
+      sub1Pts: sub1Pts,
+      sub2Right: sub2Right,
+      sub2Total: sub2Total,
+      sub2Pts: sub2Pts,
+      compRight: compRight,
+      compTotal: compTotal,
+      compPts: compPts,
+      totalScore: totalScore,
+      maxScale: maxScale,
+      progScore: progScore
+    };
+  }
+
+  function saveTestHistory(summary) {
+    try {
+      var raw = localStorage.getItem(STORAGE_HISTORY);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) list = [];
+      list.unshift(summary);
+      if (list.length > 9) list = list.slice(0, 9);
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function renderTestHistory() {
+    var sec = document.getElementById('testHistorySection');
+    var listEl = document.getElementById('testHistoryList');
+    if (!sec || !listEl) return;
+
+    var list = [];
+    try {
+      var raw = localStorage.getItem(STORAGE_HISTORY);
+      list = raw ? JSON.parse(raw) : [];
+    } catch (e) { list = []; }
+
+    if (!Array.isArray(list) || list.length === 0) {
+      sec.classList.add('hidden');
+      return;
+    }
+
+    sec.classList.remove('hidden');
+    listEl.innerHTML = list.slice(0, 6).map(function (entry) {
+      return (
+        '<div class="p-3.5 rounded-2xl bg-brand-slate/60 border border-white/10 space-y-1.5">' +
+        '<div class="flex items-center justify-between gap-2">' +
+        '<span class="px-2 py-0.5 rounded-md bg-brand-indigo/20 text-brand-indigoLight text-[10px] font-mono font-bold">' + escapeHtml(entry.modeBadge) + '</span>' +
+        '<span class="text-[11px] font-mono text-gray-500">' + escapeHtml(entry.date) + '</span>' +
+        '</div>' +
+        '<div class="font-bold text-white text-xs truncate">' + escapeHtml(entry.title) + '</div>' +
+        '<div class="flex items-center justify-between text-xs pt-1">' +
+        '<span class="font-mono font-bold text-brand-emerald">' + escapeHtml(entry.scoreLabel) + '</span>' +
+        '<span class="text-gray-400 font-mono">' + entry.correct + '/' + entry.total + ' (' + entry.pct + '%)</span>' +
+        '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function clearTestHistory() {
+    try {
+      localStorage.removeItem(STORAGE_HISTORY);
+    } catch (e) {}
+    renderTestHistory();
+  }
+
+  function finishBlockTest() {
+    if (blockSubmitted) return;
+    blockSubmitted = true;
+    if (blockTimerInterval) {
+      clearInterval(blockTimerInterval);
+      blockTimerInterval = null;
+    }
+
+    var res = calculateResults();
+    var pct = Math.round((res.totalRight / Math.max(1, res.totalCount)) * 100);
+    var elapsedSec = Math.max(0, blockSecondsTotal - blockSecondsLeft);
+
+    var finishBtn = document.getElementById('finishBlockTestBtn');
+    if (finishBtn) finishBtn.classList.add('hidden');
+
+    var resultPanel = document.getElementById('testResultPanel');
+    if (resultPanel) resultPanel.classList.remove('hidden');
+
+    safeSetText(
+      'resScoreBadgeLabel',
+      activeMode === 'single_30' ? 'Yakka Fan Natijasi:' : 'Yakuniy DTM Natijangiz:'
+    );
+    safeSetText('resTotalScore', res.totalScore.toFixed(1) + ' / ' + res.maxScale.toFixed(1) + ' ball');
+    safeSetText(
+      'resMetaLine',
+      "To'g'ri javoblar: " + res.totalRight + ' / ' + res.totalCount + ' (' + pct + '%) • Sarflangan vaqt: ' + formatDuration(elapsedSec)
+    );
+
+    safeSetText('resSub1Breakdown', res.sub1Right + ' / ' + res.sub1Total + ' (' + res.sub1Pts.toFixed(1) + ' ball)');
+    if (activeMode === 'single_30') {
+      safeSetText('resSub2Breakdown', 'Yakka fan rejimida faol emas');
+      safeSetText('resCompBreakdown', 'Yakka fan rejimida faol emas');
+    } else {
+      safeSetText('resSub2Breakdown', res.sub2Right + ' / ' + res.sub2Total + ' (' + res.sub2Pts.toFixed(1) + ' ball)');
+      safeSetText('resCompBreakdown', res.compRight + ' / ' + res.compTotal + ' (' + res.compPts.toFixed(1) + ' ball)');
+    }
+
+    var progBtn = document.getElementById('sendScoreToPrognosisBtn');
+    if (progBtn) {
+      var targetCluster = activeMode === 'single_30'
+        ? (SINGLE_TO_CLUSTER_MAP[activeSingleSubject] || 'math_physics')
+        : activeCluster;
+      progBtn.href = 'prognosis.html?score=' + res.progScore.toFixed(1) + '&subject=' + encodeURIComponent(targetCluster);
+    }
+
+    var titleText = activeMode === 'single_30'
+      ? ((SUBJECT_META[activeSingleSubject] && SUBJECT_META[activeSingleSubject].name) || activeSingleSubject)
+      : ((CLUSTER_DEFS[activeCluster] && CLUSTER_DEFS[activeCluster].title) || activeCluster);
+
+    saveTestHistory({
+      modeBadge: (EXAM_MODES[activeMode] && EXAM_MODES[activeMode].badge) || 'DTM',
+      title: titleText,
+      scoreLabel: res.totalScore.toFixed(1) + ' / ' + res.maxScale.toFixed(1),
+      correct: res.totalRight,
+      total: res.totalCount,
+      pct: pct,
+      date: getTodayIso()
+    });
+
+    try {
+      var prevSolved = parseInt(localStorage.getItem(STORAGE_SOLVED) || '0', 10) || 0;
+      localStorage.setItem(STORAGE_SOLVED, String(prevSolved + Object.keys(blockUserAnswers).length));
+      updateStatsBadges();
+    } catch (e) {}
+
+    renderOmrNavigator();
+    setReviewFilter('all');
+
+    if (typeof window.showToast === 'function') {
+      window.showToast('Imtihon yakunlandi!', 'Siz ' + res.totalScore.toFixed(1) + ' / ' + res.maxScale.toFixed(1) + ' ball to\'pladingiz.');
+    }
+
+    if (resultPanel && typeof resultPanel.scrollIntoView === 'function') {
+      resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function resetBlockTestSetup() {
+    if (blockTimerInterval) {
+      clearInterval(blockTimerInterval);
+      blockTimerInterval = null;
+    }
+    var activePanel = document.getElementById('testActivePanel');
+    var setupPanel = document.getElementById('testSetupPanel');
+    if (activePanel) activePanel.classList.add('hidden');
+    if (setupPanel) setupPanel.classList.remove('hidden');
+    renderTestHistory();
+  }
+
+  window.initDailyChallenge = initDailyChallenge;
+  window.selectDailyAnswer = selectDailyAnswer;
+  window.submitDailyChallenge = submitDailyChallenge;
+  window.resetDailyChallenge = resetDailyChallenge;
+  window.onTestModeChange = onTestModeChange;
+  window.startBlockTest = startBlockTest;
+  window.setTestSectionTab = setTestSectionTab;
+  window.setReviewFilter = setReviewFilter;
+  window.toggleOmrNavigator = toggleOmrNavigator;
+  window.scrollToQuestion = scrollToQuestion;
+  window.selectBlockAnswer = selectBlockAnswer;
+  window.toggleFlagQuestion = toggleFlagQuestion;
+  window.finishBlockTest = finishBlockTest;
+  window.resetBlockTestSetup = resetBlockTestSetup;
+  window.clearTestHistory = clearTestHistory;
+
+  document.addEventListener('DOMContentLoaded', function () {
     initDailyChallenge();
+    onTestModeChange();
+    renderTestHistory();
   });
 })();
