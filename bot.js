@@ -11,10 +11,43 @@ const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const USERS_FILE = path.join(__dirname, 'users.json');
 const ORDERS_FILE = path.join(__dirname, 'pro-orders.json');
 const PRO_SETTINGS_FILE = path.join(__dirname, 'pro-settings.json');
+const BOT_STATES_FILE = path.join(__dirname, 'bot-states.json');
 const DEFAULT_ADMIN_IDS = [8910938102, 8650751887];
 
-// In-memory conversation states: telegramId -> { step, data, tempPassword, sessionToken }
-const userStates = new Map();
+class PersistentStateMap extends Map {
+  constructor(filePath) {
+    super();
+    this.filePath = filePath;
+    try {
+      if (fs.existsSync(filePath)) {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8') || '{}');
+        for (const [k, v] of Object.entries(parsed)) {
+          super.set(Number(k) || k, v);
+        }
+      }
+    } catch {}
+  }
+  _flush() {
+    try {
+      const obj = {};
+      for (const [k, v] of this.entries()) obj[String(k)] = v;
+      fs.writeFileSync(this.filePath, JSON.stringify(obj, null, 2), 'utf-8');
+    } catch {}
+  }
+  set(key, val) {
+    super.set(key, val);
+    this._flush();
+    return this;
+  }
+  delete(key) {
+    const res = super.delete(key);
+    this._flush();
+    return res;
+  }
+}
+
+// Persistent conversation states: telegramId -> { step, data, tempPassword, sessionToken }
+const userStates = new PersistentStateMap(BOT_STATES_FILE);
 
 // Active web sessions waiting for Telegram auth: sessionToken -> { status: 'pending'|'approved', user, createdAt }
 const webAuthSessions = new Map();
@@ -892,6 +925,77 @@ async function handleUpdate(update) {
         ]
       }
     });
+    return;
+  }
+
+  // Smart fallback: if user sends a payment receipt photo or PDF even when state reset/IDLE, attach & forward it!
+  const hasPhoto = Array.isArray(message.photo) && message.photo.length > 0;
+  const docMime = (message.document && message.document.mime_type ? message.document.mime_type : '').toLowerCase();
+  const hasValidDoc = Boolean(message.document && message.document.file_id && (docMime.startsWith('image/') || docMime === 'application/pdf'));
+
+  if (hasPhoto || hasValidDoc) {
+    const fileId = hasPhoto ? message.photo[message.photo.length - 1].file_id : message.document.file_id;
+    const proofType = hasPhoto ? 'photo' : 'document';
+    const orders = loadProOrders();
+    const userDigits = existingUser ? normalizePhoneDigits(existingUser.phone) : '';
+    const tgUname = (message.from.username || '').toLowerCase();
+
+    let order = orders.slice().reverse().find(o => {
+      if (o.status !== 'pending' && o.status !== 'rejected') return false;
+      const oDigits = normalizePhoneDigits(o.phone);
+      return (
+        Number(o.telegramId) === Number(userId) ||
+        Number(o.telegramChatId) === Number(chatId) ||
+        (tgUname && o.telegramUsername && o.telegramUsername.toLowerCase() === tgUname) ||
+        (userDigits && oDigits && (oDigits === userDigits || oDigits.endsWith(userDigits) || userDigits.endsWith(oDigits)))
+      );
+    });
+
+    if (!order) {
+      const settings = loadProSettings();
+      const fallbackName = (existingUser && existingUser.name) || `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim() || 'Abituriyent';
+      const fallbackPhone = (existingUser && existingUser.phone) || (tgUname ? `@${tgUname}` : `TG:${userId}`);
+      order = {
+        id: createOrderId(),
+        name: fallbackName,
+        phone: fallbackPhone,
+        username: (existingUser && existingUser.username) || tgUname,
+        telegramId: userId,
+        telegramChatId: chatId,
+        telegramUsername: message.from.username || '',
+        score: 0,
+        subject: 'all',
+        tariff: '30_kun',
+        amount: settings.price || 29000,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        proofFileId: null,
+        proofType: null,
+        proofReceivedAt: null,
+        confirmedAt: null,
+        expiresAt: null
+      };
+      orders.push(order);
+    }
+
+    order.status = 'checking';
+    order.proofFileId = fileId;
+    order.proofType = proofType;
+    order.proofReceivedAt = new Date().toISOString();
+    order.telegramId = userId;
+    order.telegramChatId = chatId;
+    if (message.from.username) order.telegramUsername = message.from.username;
+    saveProOrders(orders);
+    userStates.delete(userId);
+
+    await sendMessage(
+      chatId,
+      `✅ <b>Chek qabul qilindi!</b>\n\n` +
+      `🆔 Buyurtma: <code>${escapeHtml(order.id)}</code>\n` +
+      `⏳ Administrator tekshiruvidan so'ng Compass PRO avtomatik faollashadi!`,
+      { reply_markup: { remove_keyboard: true } }
+    );
+    await notifyAdminsWithProof(order, fileId, proofType);
     return;
   }
 
