@@ -1,9 +1,29 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { startPolling, loadUsers, saveUsers, webAuthSessions } = require('./bot.js');
+const bot = require('./bot.js');
+
+const {
+  startPolling,
+  stopPolling,
+  loadUsers,
+  saveUsers,
+  loadProOrders,
+  saveProOrders,
+  loadProSettings,
+  linkOrderProToUser,
+  findActiveProForUser,
+  webAuthSessions,
+  notifyProApproved,
+  notifyProRejected,
+  fetchTelegramFileBuffer,
+  getBotUsername,
+  getPollingStatus
+} = bot;
 
 const PORT = process.env.PORT || 3000;
+const PRO_SETTINGS_FILE = path.join(__dirname, 'pro-settings.json');
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -14,6 +34,7 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
   '.ico': 'image/x-icon',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
@@ -23,7 +44,10 @@ const MIME_TYPES = {
 function parseJsonBody(req) {
   return new Promise((resolve) => {
     let body = '';
-    req.on('data', chunk => body += chunk);
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 2e6) req.destroy();
+    });
     req.on('end', () => {
       try {
         resolve(JSON.parse(body || '{}'));
@@ -39,13 +63,36 @@ function sendJson(res, statusCode, data) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type, x-admin-password'
   });
   res.end(JSON.stringify(data));
 }
 
+function createOrderId() {
+  return 'SC-' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 10);
+}
+
+function normalizePhoneDigits(phone) {
+  return String(phone || '').replace(/[^\d]/g, '');
+}
+
+function isAdminRequest(req) {
+  const supplied = req.headers['x-admin-password'] || '';
+  const expected = process.env.ADMIN_PASSWORD || 'komil2011';
+  return supplied === expected;
+}
+
+function pruneExpiredSessions() {
+  const cutoff = Date.now() - 15 * 60 * 1000;
+  for (const [token, sess] of webAuthSessions.entries()) {
+    if ((sess.createdAt || 0) < cutoff) {
+      webAuthSessions.delete(token);
+    }
+  }
+}
+
 const server = http.createServer(async (req, res) => {
-  const urlObj = new URL(req.url, `http://${req.headers.host}`);
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
 
   // Handle CORS Preflight
@@ -53,7 +100,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
+      'Access-Control-Allow-Headers': 'Content-Type, x-admin-password'
     });
     res.end();
     return;
@@ -61,25 +108,282 @@ const server = http.createServer(async (req, res) => {
 
   // ==================== HEALTH CHECK ====================
   if (pathname === '/health' && req.method === 'GET') {
-    sendJson(res, 200, { status: 'ok', service: 'studentcompass', uptime: process.uptime() });
+    sendJson(res, 200, {
+      status: 'ok',
+      service: 'studentcompass',
+      uptime: process.uptime(),
+      telegramBot: getPollingStatus()
+    });
     return;
   }
 
-  // ==================== REST API ENDPOINTS ====================
+  // ==================== PRO PAYMENT & SETTINGS API ====================
 
-  // 1. Check or Create Telegram Session
+  if (pathname === '/api/pro-settings' && req.method === 'GET') {
+    const settings = loadProSettings();
+    const includeAdmin = isAdminRequest(req);
+    sendJson(res, 200, {
+      success: true,
+      cardNumber: settings.cardNumber,
+      cardHolder: settings.cardHolder,
+      price: settings.price,
+      ...(includeAdmin ? { adminTelegramIds: settings.adminTelegramIds } : {})
+    });
+    return;
+  }
+
+  if (pathname === '/api/pro-settings' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const prev = loadProSettings();
+    const rawAdminIds = body.adminTelegramIds !== undefined
+      ? (Array.isArray(body.adminTelegramIds)
+          ? body.adminTelegramIds
+          : String(body.adminTelegramIds || '').split(','))
+          .map(v => Number(String(v).trim()))
+          .filter(Boolean)
+      : prev.adminTelegramIds;
+
+    const settings = {
+      cardNumber: (body.cardNumber !== undefined ? body.cardNumber : prev.cardNumber).replace(/\s/g, ''),
+      cardHolder: (body.cardHolder !== undefined ? body.cardHolder : prev.cardHolder || 'StudentCompass').trim(),
+      price: Math.max(1000, Number(body.price || prev.price || 29000) || 29000),
+      adminTelegramIds: Array.from(new Set(rawAdminIds))
+    };
+    fs.writeFileSync(PRO_SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf-8');
+    sendJson(res, 200, { success: true, ...settings });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders' && req.method === 'POST') {
+    const body = await parseJsonBody(req);
+    const name = (body.name || '').trim();
+    const phone = (body.phone || '').trim();
+    if (!name || normalizePhoneDigits(phone).length < 7) {
+      sendJson(res, 400, { success: false, error: "Ism va to'g'ri telefon raqam kiritilishi shart" });
+      return;
+    }
+
+    const settings = loadProSettings();
+    const order = {
+      id: createOrderId(),
+      name,
+      phone,
+      username: (body.username || '').replace(/^@/, '').trim(),
+      telegramId: body.telegramId || null,
+      telegramChatId: body.telegramId || null,
+      score: Number(body.score || 0),
+      subject: body.subject || 'all',
+      tariff: body.tariff || '30_kun',
+      amount: Number(settings.price || body.amount || 29000),
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      proofFileId: null,
+      proofType: null,
+      proofReceivedAt: null,
+      confirmedAt: null,
+      expiresAt: null
+    };
+
+    const orders = loadProOrders();
+    orders.push(order);
+    saveProOrders(orders);
+
+    sendJson(res, 201, {
+      success: true,
+      order,
+      botUrl: `https://t.me/${getBotUsername()}?start=pro_${order.id}`
+    });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders' && req.method === 'GET') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    sendJson(res, 200, { success: true, orders: loadProOrders().slice().reverse() });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/status' && req.method === 'GET') {
+    const id = urlObj.searchParams.get('id');
+    const orders = loadProOrders();
+    const order = orders.find(item => item.id === id);
+    if (!order) {
+      sendJson(res, 200, { success: false, order: null });
+      return;
+    }
+    if (order.status === 'active' && order.expiresAt && new Date(order.expiresAt).getTime() <= Date.now()) {
+      order.status = 'expired';
+      saveProOrders(orders);
+    }
+    sendJson(res, 200, { success: true, order });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/check-access' && req.method === 'GET') {
+    const orderId = urlObj.searchParams.get('orderId') || '';
+    const phone = urlObj.searchParams.get('phone') || '';
+    const username = (urlObj.searchParams.get('username') || '').toLowerCase().replace(/^@/, '');
+    const telegramId = Number(urlObj.searchParams.get('telegramId') || 0);
+
+    const orders = loadProOrders();
+    const users = loadUsers();
+
+    if (orderId) {
+      const ord = orders.find(o => o.id === orderId && o.status === 'active' && (!o.expiresAt || new Date(o.expiresAt).getTime() > Date.now()));
+      if (ord) {
+        sendJson(res, 200, {
+          active: true,
+          pro: { status: 'active', orderId: ord.id, expiresAt: ord.expiresAt, activatedAt: ord.confirmedAt }
+        });
+        return;
+      }
+    }
+
+    const matchedUser = users.find(u =>
+      (telegramId && Number(u.telegramId) === telegramId) ||
+      (username && (u.username || '').toLowerCase() === username) ||
+      (phone && normalizePhoneDigits(u.phone) && normalizePhoneDigits(u.phone) === normalizePhoneDigits(phone))
+    );
+
+    const activePro = findActiveProForUser(
+      matchedUser || { telegramId: telegramId || null, phone, username },
+      orders
+    );
+    sendJson(res, 200, { active: !!activePro, pro: activePro || null });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/proof' && req.method === 'GET') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const id = urlObj.searchParams.get('id');
+    const order = loadProOrders().find(item => item.id === id);
+    if (!order || !order.proofFileId) {
+      sendJson(res, 404, { success: false, error: 'Chek fayli topilmadi' });
+      return;
+    }
+    const fileData = await fetchTelegramFileBuffer(order.proofFileId);
+    if (!fileData) {
+      sendJson(res, 502, { success: false, error: 'Telegram serveridan chekni yuklab bo\'lmadi' });
+      return;
+    }
+    const ext = path.extname(fileData.filePath || '').toLowerCase();
+    const mime = MIME_TYPES[ext] || fileData.contentType || 'image/jpeg';
+    res.writeHead(200, {
+      'Content-Type': mime,
+      'Content-Length': fileData.buffer.length,
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'private, max-age=60'
+    });
+    res.end(fileData.buffer);
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/confirm' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const orders = loadProOrders();
+    const order = orders.find(item => item.id === body.id);
+    if (!order) {
+      sendJson(res, 404, { success: false, error: 'Buyurtma topilmadi' });
+      return;
+    }
+
+    const days = Math.max(1, Number(body.days || 30));
+    const baseTime = (order.status === 'active' && order.expiresAt && new Date(order.expiresAt).getTime() > Date.now())
+      ? new Date(order.expiresAt).getTime()
+      : Date.now();
+    const expiresAt = new Date(baseTime + days * 24 * 60 * 60 * 1000).toISOString();
+
+    order.status = 'active';
+    order.confirmedAt = order.confirmedAt || new Date().toISOString();
+    order.expiresAt = expiresAt;
+    saveProOrders(orders);
+
+    const linkedUser = linkOrderProToUser(order, days);
+    await notifyProApproved(order);
+
+    sendJson(res, 200, { success: true, order, linkedUser: !!linkedUser });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/reject' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const orders = loadProOrders();
+    const order = orders.find(item => item.id === body.id);
+    if (!order) {
+      sendJson(res, 404, { success: false, error: 'Buyurtma topilmadi' });
+      return;
+    }
+    order.status = 'rejected';
+    order.rejectedAt = new Date().toISOString();
+    order.rejectReason = body.reason || 'Chek tasdiqlanmadi';
+    saveProOrders(orders);
+
+    await notifyProRejected(order, order.rejectReason);
+    sendJson(res, 200, { success: true, order });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/revoke' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const orders = loadProOrders();
+    const order = orders.find(item => item.id === body.id);
+    if (!order) {
+      sendJson(res, 404, { success: false, error: 'Buyurtma topilmadi' });
+      return;
+    }
+    order.status = 'revoked';
+    order.revokedAt = new Date().toISOString();
+    saveProOrders(orders);
+
+    const users = loadUsers();
+    let changed = false;
+    for (const u of users) {
+      if (u.pro && u.pro.orderId === order.id) {
+        u.pro = null;
+        changed = true;
+      }
+    }
+    if (changed) saveUsers(users);
+
+    sendJson(res, 200, { success: true, order });
+    return;
+  }
+
+  // ==================== TELEGRAM AUTH & USERS ====================
+
   if (pathname === '/api/create-telegram-session' && req.method === 'GET') {
+    pruneExpiredSessions();
     const token = 'auth_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
     webAuthSessions.set(token, { status: 'pending', createdAt: Date.now() });
     sendJson(res, 200, {
       success: true,
       token: token,
-      botUrl: `https://t.me/studentcompass_bot?start=${token}`
+      botUrl: `https://t.me/${getBotUsername()}?start=${token}`
     });
     return;
   }
 
-  // 2. Poll for Telegram Session Status
   if (pathname === '/api/check-telegram-session' && req.method === 'GET') {
     const token = urlObj.searchParams.get('token');
     const session = webAuthSessions.get(token);
@@ -88,14 +392,15 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (session.status === 'approved') {
-      sendJson(res, 200, { authenticated: true, user: session.user });
+      const freshPro = findActiveProForUser(session.user, loadProOrders());
+      const userOut = { ...session.user, pro: freshPro || session.user.pro || null };
+      sendJson(res, 200, { authenticated: true, user: userOut });
       return;
     }
     sendJson(res, 200, { authenticated: false, status: 'pending' });
     return;
   }
 
-  // 3. User Login (Supports Username, @Username, or Phone Number)
   if (pathname === '/api/login' && req.method === 'POST') {
     const body = await parseJsonBody(req);
     const inputLogin = (body.username || '').trim().toLowerCase();
@@ -107,13 +412,13 @@ const server = http.createServer(async (req, res) => {
     }
 
     const cleanInput = inputLogin.replace(/^@/, '');
-    const cleanPhone = inputLogin.replace(/[\s\-()]/g, '');
+    const cleanPhone = normalizePhoneDigits(inputLogin);
 
     const users = loadUsers();
     const user = users.find(u => {
       const uUsername = (u.username || '').toLowerCase();
-      const uPhone = (u.phone || '').replace(/[\s\-()]/g, '');
-      return uUsername === cleanInput || uPhone === cleanPhone || (uPhone && cleanPhone && uPhone.endsWith(cleanPhone));
+      const uPhone = normalizePhoneDigits(u.phone);
+      return uUsername === cleanInput || (cleanPhone && (uPhone === cleanPhone || uPhone.endsWith(cleanPhone)));
     });
 
     if (!user) {
@@ -126,6 +431,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const activePro = findActiveProForUser(user, loadProOrders());
     sendJson(res, 200, {
       success: true,
       user: {
@@ -133,15 +439,16 @@ const server = http.createServer(async (req, res) => {
         name: user.name,
         username: user.username,
         phone: user.phone,
+        telegramId: user.telegramId || null,
         region: user.region || '',
         targetDirection: user.targetDirection || '',
-        registeredAt: user.registeredAt
+        registeredAt: user.registeredAt,
+        pro: activePro || user.pro || null
       }
     });
     return;
   }
 
-  // 4. Web Registration API
   if (pathname === '/api/register' && req.method === 'POST') {
     const body = await parseJsonBody(req);
     const { name, username, password, phone, region, targetDirection } = body;
@@ -171,6 +478,9 @@ const server = http.createServer(async (req, res) => {
       source: 'website'
     };
 
+    const activePro = findActiveProForUser(newUser, loadProOrders());
+    if (activePro) newUser.pro = activePro;
+
     users.push(newUser);
     saveUsers(users);
 
@@ -183,20 +493,20 @@ const server = http.createServer(async (req, res) => {
         phone: newUser.phone,
         region: newUser.region,
         targetDirection: newUser.targetDirection,
-        registeredAt: newUser.registeredAt
+        registeredAt: newUser.registeredAt,
+        pro: newUser.pro || null
       }
     });
     return;
   }
 
-    // 5. AI Chat Assistant API
+  // ==================== AI CHAT ASSISTANT API ====================
   if (pathname === '/api/ai-chat' && req.method === 'POST') {
     const body = await parseJsonBody(req);
     const message = body.message || '';
     const currentScore = body.currentScore || 145.5;
 
     const geminiKey = process.env.GEMINI_API_KEY;
-
     if (geminiKey) {
       try {
         const { UNIVERSITIES_DATABASE } = require('./js/universities.js');
@@ -206,7 +516,7 @@ const server = http.createServer(async (req, res) => {
 
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`;
         const systemInstruction = `Siz StudentCompass platformasining Compass AI qabul maslahatchisisiz (hozir 2026-yil dekabr, 2027/2028-o'quv yili qabuliga tayyorgarlik). FAQAT quyidagi 33 ta OTMning 2026-yilgi real o'tish ballari va kontrakt narxlariga tayanib aniq javob bering:\n${dbSummary}`;
-        
+
         const gRes = await fetch(geminiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -240,8 +550,6 @@ const server = http.createServer(async (req, res) => {
   }
 
   const filePath = path.join(__dirname, reqPath);
-
-  // Security check to prevent directory traversal
   if (!filePath.startsWith(__dirname)) {
     res.writeHead(403);
     res.end('Access Denied');
@@ -280,6 +588,16 @@ function serveFile(filePath, res) {
     res.end(data);
   });
 }
+
+process.on('SIGINT', () => {
+  stopPolling();
+  server.close(() => process.exit(0));
+});
+
+process.on('SIGTERM', () => {
+  stopPolling();
+  server.close(() => process.exit(0));
+});
 
 // Start Server and Telegram Bot Polling
 server.listen(PORT, '0.0.0.0', () => {

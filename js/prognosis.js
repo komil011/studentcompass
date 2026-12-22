@@ -878,10 +878,70 @@ if (document.readyState === 'loading') {
 
 
 /**
- * Compass PRO Deep Analysis (Monetization Feature)
- * Generates an interactive strategic report preview & order flow grounded in the 33-university DB
+ * Compass PRO Deep Analysis & Payment Flow (Monetization Feature)
+ * Grounded in the 33-university DB with persistent activation, Telegram receipt verification & PDF print.
  */
-function openProAnalysisModal() {
+let proStatusPollInterval = null;
+let cachedProPrice = 29000;
+
+function getProApiUrl(path) {
+  if (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
+    return path;
+  }
+  return 'http://localhost:3000' + path;
+}
+
+function isProValid(pro) {
+  if (!pro || pro.status !== 'active') return false;
+  if (!pro.expiresAt) return true;
+  return new Date(pro.expiresAt).getTime() > Date.now();
+}
+
+function getStoredProAccess() {
+  try {
+    const user = window.getCurrentUser ? window.getCurrentUser() : null;
+    if (user && isProValid(user.pro)) return user.pro;
+    const saved = JSON.parse(localStorage.getItem('sc_pro_access') || 'null');
+    if (isProValid(saved)) return saved;
+  } catch {}
+  return null;
+}
+
+function saveProAccess(proObj) {
+  if (!proObj) return;
+  try {
+    localStorage.setItem('sc_pro_access', JSON.stringify(proObj));
+    const userStr = localStorage.getItem('sc_current_user');
+    if (userStr) {
+      const u = JSON.parse(userStr);
+      u.pro = proObj;
+      localStorage.setItem('sc_current_user', JSON.stringify(u));
+    }
+  } catch {}
+}
+
+async function syncProAccessFromServer() {
+  try {
+    const user = window.getCurrentUser ? window.getCurrentUser() : null;
+    const lastOrder = JSON.parse(localStorage.getItem('sc_last_pro_order') || 'null');
+    const params = new URLSearchParams();
+    if (lastOrder && lastOrder.id) params.set('orderId', lastOrder.id);
+    if (user && user.phone) params.set('phone', user.phone);
+    if (user && user.username) params.set('username', user.username);
+    if (user && user.telegramId) params.set('telegramId', user.telegramId);
+    if (!params.toString()) return getStoredProAccess();
+
+    const res = await fetch(getProApiUrl('/api/pro-orders/check-access?' + params.toString()));
+    const data = await res.json();
+    if (data && data.active && data.pro) {
+      saveProAccess(data.pro);
+      return data.pro;
+    }
+  } catch {}
+  return getStoredProAccess();
+}
+
+function computeProAnalysisData() {
   const db = (typeof UNIVERSITIES_DATABASE !== 'undefined' && Array.isArray(UNIVERSITIES_DATABASE)) ? UNIVERSITIES_DATABASE : [];
   const score = typeof effectiveScore !== 'undefined' ? effectiveScore : 145.5;
   const subj = typeof currentSelectedSubject !== 'undefined' ? currentSelectedSubject : 'all';
@@ -890,15 +950,29 @@ function openProAnalysisModal() {
   if (matched.length === 0) matched = [...db];
 
   const grantList = matched.filter(u => score >= (u.grantScore ?? u.minGrant)).sort((a, b) => (b.grantScore ?? b.minGrant) - (a.grantScore ?? a.minGrant));
-  const contractList = matched.filter(u => score >= (u.contractScore ?? u.minContract) && score < (u.grantScore ?? u.minGrant));
+  const contractList = matched.filter(u => score >= (u.contractScore ?? u.minContract) && score < (u.grantScore ?? u.minGrant)).sort((a, b) => (b.contractScore ?? b.minContract) - (a.contractScore ?? a.minContract));
   const safeDistList = matched.filter(u => u.distanceAvailable && score >= u.distanceScore);
 
-  const dream = matched.find(u => (u.grantScore ?? u.minGrant) > score && (u.grantScore ?? u.minGrant) <= score + 12) || matched[0];
+  const dream = matched.find(u => (u.grantScore ?? u.minGrant) > score && (u.grantScore ?? u.minGrant) <= score + 14) || matched[0];
   const realGrant = grantList[0] || matched[1] || matched[0];
   const solidContract = contractList[0] || matched[2] || matched[0];
   const safeContract = contractList[1] || matched.find(u => (u.contractScore ?? u.minContract) <= score) || matched[3] || matched[0];
   const backupDist = safeDistList[0] || db.find(u => u.distanceAvailable) || matched[4] || matched[0];
 
+  return { db, score, subj, matched, grantList, contractList, safeDistList, dream, realGrant, solidContract, safeContract, backupDist };
+}
+
+function estimateSuperContractHint(score, minContract) {
+  const diff = Number(minContract || 0) - Number(score || 0);
+  if (diff <= 0) return 'Oddiy kontrakt (1.0x)';
+  if (diff <= 1.05) return 'Super-kontrakt ~1.5x';
+  if (diff <= 2.05) return 'Super-kontrakt ~2.0x';
+  if (diff <= 3.05) return 'Super-kontrakt ~2.5x';
+  if (diff <= 4.05) return 'Super-kontrakt ~3.0x';
+  return 'Oshirilgan super-kontrakt';
+}
+
+function ensureProModalContainer() {
   let modal = document.getElementById('compassProModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -906,15 +980,47 @@ function openProAnalysisModal() {
     modal.className = "fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md";
     document.body.appendChild(modal);
   }
+  return modal;
+}
+
+function renderUnlockedProModal(modal, proInfo) {
+  const data = computeProAnalysisData();
+  const expiryText = proInfo && proInfo.expiresAt ? new Date(proInfo.expiresAt).toLocaleDateString('uz-UZ') : 'Faol';
+  const strategyRows = [
+    { tag: '1-ustuvor (Orzu)', badgeClass: 'text-amber-300', u: data.dream },
+    { tag: '2-ustuvor (Real Grant)', badgeClass: 'text-brand-emerald', u: data.realGrant },
+    { tag: '3-ustuvor (Kontrakt)', badgeClass: 'text-brand-indigoLight', u: data.solidContract },
+    { tag: '4-ustuvor (Ishonchli)', badgeClass: 'text-brand-indigoLight', u: data.safeContract },
+    { tag: '5-ustuvor (100% Zaxira)', badgeClass: 'text-brand-cyan', u: data.backupDist }
+  ];
+
+  const allTableRows = data.matched.slice(0, 15).map(u => {
+    const g = u.grantScore ?? u.minGrant;
+    const c = u.contractScore ?? u.minContract;
+    let statusBadge = '';
+    if (data.score >= g) statusBadge = '<span class="text-brand-emerald font-bold">Grant</span>';
+    else if (data.score >= c) statusBadge = '<span class="text-brand-indigoLight font-bold">Kontrakt</span>';
+    else statusBadge = `<span class="text-amber-300">${estimateSuperContractHint(data.score, c)}</span>`;
+
+    return `
+      <tr class="border-b border-white/5 text-xs">
+        <td class="py-2 pr-2 font-semibold text-white">${u.shortName || u.name}</td>
+        <td class="py-2 px-2 font-mono text-brand-emerald">${g}</td>
+        <td class="py-2 px-2 font-mono text-gray-300">${c}</td>
+        <td class="py-2 px-2 text-gray-300">${u.avgContractCost || '-'}</td>
+        <td class="py-2 pl-2">${statusBadge}</td>
+      </tr>
+    `;
+  }).join('');
 
   modal.innerHTML = `
-    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5">
+    <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto glass-card rounded-3xl p-6 sm:p-8 border border-brand-emerald/40 shadow-2xl space-y-5">
       <div class="flex items-start justify-between pb-4 border-b border-white/10">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-            ⚡ Compass PRO • Chuqurlashtirilgan AI Tahlil
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/30">
+            ✅ Compass PRO Faol • Muddat: ${expiryText}
           </span>
-          <h3 class="text-xl font-extrabold text-white mt-2">Shaxsiy Qabul Strategiyasi Hisoboti (${score.toFixed(1)} ball)</h3>
+          <h3 class="text-xl font-extrabold text-white mt-2">To'liq Shaxsiy Qabul Strategiyasi (${data.score.toFixed(1)} ball)</h3>
         </div>
         <button type="button" onclick="closeProAnalysisModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -923,15 +1029,318 @@ function openProAnalysisModal() {
 
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="p-3 rounded-2xl bg-brand-emerald/10 border border-brand-emerald/25">
-          <div class="text-lg font-mono font-extrabold text-brand-emerald">${grantList.length} ta</div>
+          <div class="text-lg font-mono font-extrabold text-brand-emerald">${data.grantList.length} ta</div>
           <div class="text-[11px] text-gray-300">Grant imkoniyati</div>
         </div>
         <div class="p-3 rounded-2xl bg-brand-indigo/10 border border-brand-indigo/25">
-          <div class="text-lg font-mono font-extrabold text-brand-indigoLight">${contractList.length} ta</div>
+          <div class="text-lg font-mono font-extrabold text-brand-indigoLight">${data.contractList.length} ta</div>
           <div class="text-[11px] text-gray-300">Kontrakt kafolati</div>
         </div>
         <div class="p-3 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/25">
-          <div class="text-lg font-mono font-extrabold text-brand-cyan">${safeDistList.length} ta</div>
+          <div class="text-lg font-mono font-extrabold text-brand-cyan">${data.safeDistList.length} ta</div>
+          <div class="text-[11px] text-gray-300">Masofaviy zaxira</div>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="font-bold text-white text-sm">Optimal 5 bosqichli PRO tanlov portfeli:</div>
+        ${strategyRows.map(r => {
+          const u = r.u;
+          const g = u ? (u.grantScore ?? u.minGrant) : '-';
+          const c = u ? (u.contractScore ?? u.minContract) : '-';
+          return `
+            <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex flex-wrap justify-between items-center gap-2">
+              <span><strong class="${r.badgeClass}">${r.tag}:</strong> ${u ? u.name : '-'} <span class="text-gray-400">(${u ? (u.avgContractCost || '-') : '-'})</span></span>
+              <span class="font-mono text-gray-200">Grant: ${g} • Kontrakt: ${c}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="space-y-2">
+        <div class="font-bold text-white text-sm">Xavf matritsasi va super-kontrakt tahlili (TOP-${Math.min(15, data.matched.length)}):</div>
+        <div class="overflow-x-auto rounded-2xl bg-black/30 border border-white/10 p-3">
+          <table class="w-full text-left">
+            <thead class="text-[10px] font-mono uppercase text-gray-400 border-b border-white/10">
+              <tr>
+                <th class="pb-2 pr-2">OTM</th>
+                <th class="pb-2 px-2">Grant</th>
+                <th class="pb-2 px-2">Kontrakt</th>
+                <th class="pb-2 px-2">Narxi</th>
+                <th class="pb-2 pl-2">Prognoz</th>
+              </tr>
+            </thead>
+            <tbody>${allTableRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+        <button type="button" onclick="downloadProPdfReport()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-emerald to-teal-500 text-black font-extrabold text-xs hover:brightness-110 cursor-pointer flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4"></i> PDF / Chop etish
+        </button>
+        <button type="button" onclick="closeProAnalysisModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer">
+          Yopish
+        </button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  modal.style.setProperty('display', 'flex', 'important');
+  if (window.safeInitLucide) window.safeInitLucide(modal);
+}
+
+function downloadProPdfReport() {
+  const data = computeProAnalysisData();
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) {
+    window.print();
+    return;
+  }
+  const rows = data.matched.map((u, idx) => {
+    const g = u.grantScore ?? u.minGrant;
+    const c = u.contractScore ?? u.minContract;
+    const status = data.score >= g ? 'Grant' : data.score >= c ? 'Kontrakt' : estimateSuperContractHint(data.score, c);
+    return `<tr><td>${idx + 1}</td><td>${u.name}</td><td>${g}</td><td>${c}</td><td>${u.avgContractCost || '-'}</td><td>${status}</td></tr>`;
+  }).join('');
+
+  win.document.write(`
+    <!doctype html>
+    <html lang="uz">
+    <head>
+      <meta charset="utf-8">
+      <title>Compass PRO Strategik Hisobot (${data.score.toFixed(1)} ball)</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 28px; color: #111827; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        .meta { color: #4b5563; font-size: 13px; margin-bottom: 18px; }
+        .cards { display: flex; gap: 12px; margin-bottom: 18px; }
+        .card { flex: 1; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #d1d5db; padding: 7px 8px; text-align: left; }
+        th { background: #f3f4f6; }
+      </style>
+    </head>
+    <body>
+      <h1>StudentCompass PRO — Shaxsiy Qabul Strategiyasi</h1>
+      <div class="meta">Ball: <b>${data.score.toFixed(1)} / 189.0</b> • Fan majmuasi: <b>${data.subj}</b> • Sana: ${new Date().toLocaleDateString('uz-UZ')}</div>
+      <div class="cards">
+        <div class="card"><b>Grant imkoniyati:</b> ${data.grantList.length} ta OTM</div>
+        <div class="card"><b>Kontrakt kafolati:</b> ${data.contractList.length} ta OTM</div>
+        <div class="card"><b>Masofaviy zaxira:</b> ${data.safeDistList.length} ta OTM</div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>OTM nomi</th><th>Grant</th><th>Kontrakt</th><th>Kontrakt narxi</th><th>Holat</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <script>window.onload = function() { window.print(); };<\/script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+window.downloadProPdfReport = downloadProPdfReport;
+
+function renderProPaymentStep(order, botUrlOverride) {
+  const modal = ensureProModalContainer();
+  const botUrl = botUrlOverride || `https://t.me/studentcompass_bot?start=pro_${order.id}`;
+  const priceText = Number(order.amount || cachedProPrice || 29000).toLocaleString('uz-UZ');
+
+  modal.innerHTML = `
+    <div class="relative w-full max-w-lg glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+        <i data-lucide="credit-card" class="w-7 h-7"></i>
+      </div>
+      <div>
+        <p class="text-[11px] font-mono text-amber-300">BUYURTMA ${order.id}</p>
+        <h3 class="text-xl font-extrabold text-white mt-1">To'lovni amalga oshiring (${priceText} so'm)</h3>
+        <p class="text-xs text-gray-400 mt-2">1) Kartaga pul o'tkazing → 2) Chekni Telegram botga yuboring → 3) PRO avtomatik ochiladi.</p>
+      </div>
+      <div id="proCardDetails" class="p-4 rounded-2xl bg-brand-slate border border-white/10 space-y-2">
+        <div class="text-[10px] text-gray-400">Karta ma'lumoti</div>
+        <div class="text-base font-mono font-bold text-white">Yuklanmoqda...</div>
+      </div>
+      <button type="button" id="proTelegramProofButton" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-extrabold text-sm hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-2">
+        <i data-lucide="send" class="w-4 h-4"></i> Chekni Telegram botga yuborish
+      </button>
+      <div id="proOrderStatus" class="text-xs text-gray-300 bg-white/5 px-3 py-2 rounded-xl border border-white/10">
+        Tasdiqlanish holati: <strong class="text-amber-300">${order.status === 'checking' ? 'Administrator tekshirmoqda...' : 'Chek kutilmoqda'}</strong>
+      </div>
+      <div class="flex items-center justify-center gap-4 text-xs">
+        <button type="button" onclick="checkProOrderNow('${order.id}')" class="text-brand-cyan hover:underline cursor-pointer">Holatni tekshirish</button>
+        <button type="button" onclick="resetPendingProOrder()" class="text-gray-400 hover:text-amber-300 cursor-pointer">Yangi buyurtma</button>
+        <button type="button" onclick="closeProAnalysisModal()" class="text-gray-400 hover:text-white cursor-pointer">Yopish</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  modal.style.setProperty('display', 'flex', 'important');
+  if (window.safeInitLucide) window.safeInitLucide(modal);
+
+  fetch(getProApiUrl('/api/pro-settings'))
+    .then(r => r.json())
+    .then(settings => {
+      const cardEl = document.getElementById('proCardDetails');
+      if (!cardEl) return;
+      if (settings.cardNumber) {
+        const cleanCard = String(settings.cardNumber).replace(/\s+/g, '');
+        const formatted = cleanCard.replace(/(.{4})/g, '$1 ').trim();
+        cardEl.innerHTML = `
+          <div class="text-[10px] text-gray-400 uppercase font-mono">To'lov kartasi</div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-lg font-mono font-bold text-white tracking-wider">${formatted}</span>
+            <button type="button" onclick="copyProCardNumber('${cleanCard}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-300 cursor-pointer">Nusxalash</button>
+          </div>
+          <div class="text-xs text-amber-300 font-semibold">${settings.cardHolder || 'StudentCompass'}</div>
+        `;
+      } else {
+        cardEl.innerHTML = `<div class="text-xs text-amber-300">Karta raqami administrator tomonidan sozlanmagan</div>`;
+      }
+    })
+    .catch(() => {});
+
+  const proofButton = document.getElementById('proTelegramProofButton');
+  if (proofButton) {
+    proofButton.addEventListener('click', () => {
+      window.open(botUrl, '_blank');
+    });
+  }
+
+  if (proStatusPollInterval) clearInterval(proStatusPollInterval);
+  proStatusPollInterval = setInterval(() => {
+    checkProOrderNow(order.id, true);
+  }, 3000);
+}
+
+window.copyProCardNumber = function (cardNum) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cardNum).then(() => {
+      if (window.showToast) window.showToast('Nusxalandi', 'Karta raqami buferga olindi!');
+    }).catch(() => {});
+  }
+};
+
+window.resetPendingProOrder = function () {
+  if (proStatusPollInterval) {
+    clearInterval(proStatusPollInterval);
+    proStatusPollInterval = null;
+  }
+  localStorage.removeItem('sc_last_pro_order');
+  openProAnalysisModal();
+};
+
+async function checkProOrderNow(orderId, silent = false) {
+  try {
+    const statusRes = await fetch(getProApiUrl('/api/pro-orders/status?id=' + encodeURIComponent(orderId)));
+    const statusData = await statusRes.json();
+    if (!statusData.success || !statusData.order) return;
+
+    const order = statusData.order;
+    localStorage.setItem('sc_last_pro_order', JSON.stringify(order));
+    const statusElement = document.getElementById('proOrderStatus');
+
+    if (order.status === 'checking' && statusElement) {
+      statusElement.innerHTML = 'Tasdiqlanish holati: <strong class="text-brand-cyan">Administrator chekingizni tekshirmoqda...</strong>';
+    }
+    if (order.status === 'active') {
+      if (proStatusPollInterval) {
+        clearInterval(proStatusPollInterval);
+        proStatusPollInterval = null;
+      }
+      const proObj = {
+        status: 'active',
+        orderId: order.id,
+        expiresAt: order.expiresAt,
+        activatedAt: order.confirmedAt
+      };
+      saveProAccess(proObj);
+      if (window.showToast) window.showToast('Compass PRO faol!', 'Shaxsiy strategik hisobotingiz ochildi.');
+      const modal = ensureProModalContainer();
+      renderUnlockedProModal(modal, proObj);
+      return;
+    }
+    if (order.status === 'rejected') {
+      if (proStatusPollInterval) {
+        clearInterval(proStatusPollInterval);
+        proStatusPollInterval = null;
+      }
+      if (statusElement) {
+        statusElement.innerHTML = `<span class="text-brand-rose font-bold">Chek rad etildi (${order.rejectReason || 'aniq emas'}) — qayta yuboring</span>`;
+      }
+    } else if (!silent && window.showToast) {
+      window.showToast('Holat yangilandi', order.status === 'checking' ? 'Chek tekshiruvda' : 'Hali chek kutilmoqda');
+    }
+  } catch {}
+}
+window.checkProOrderNow = checkProOrderNow;
+
+async function openProAnalysisModal() {
+  const modal = ensureProModalContainer();
+
+  const existingPro = await syncProAccessFromServer();
+  if (existingPro) {
+    renderUnlockedProModal(modal, existingPro);
+    return;
+  }
+
+  try {
+    const lastOrder = JSON.parse(localStorage.getItem('sc_last_pro_order') || 'null');
+    if (lastOrder && lastOrder.id && (lastOrder.status === 'pending' || lastOrder.status === 'checking')) {
+      const sRes = await fetch(getProApiUrl('/api/pro-orders/status?id=' + encodeURIComponent(lastOrder.id)));
+      const sData = await sRes.json();
+      if (sData.success && sData.order) {
+        localStorage.setItem('sc_last_pro_order', JSON.stringify(sData.order));
+        if (sData.order.status === 'active') {
+          const proObj = { status: 'active', orderId: sData.order.id, expiresAt: sData.order.expiresAt, activatedAt: sData.order.confirmedAt };
+          saveProAccess(proObj);
+          renderUnlockedProModal(modal, proObj);
+          return;
+        }
+        if (sData.order.status === 'pending' || sData.order.status === 'checking') {
+          renderProPaymentStep(sData.order);
+          return;
+        }
+      }
+    }
+  } catch {}
+
+  try {
+    const setRes = await fetch(getProApiUrl('/api/pro-settings'));
+    const setData = await setRes.json();
+    if (setData && setData.price) cachedProPrice = Number(setData.price);
+  } catch {}
+
+  const data = computeProAnalysisData();
+  const currentUser = window.getCurrentUser ? window.getCurrentUser() : null;
+  const priceLabel = Number(cachedProPrice || 29000).toLocaleString('uz-UZ') + " so'm";
+
+  modal.innerHTML = `
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/40 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between pb-4 border-b border-white/10">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            ⚡ Compass PRO • Chuqurlashtirilgan AI Tahlil
+          </span>
+          <h3 class="text-xl font-extrabold text-white mt-2">Shaxsiy Qabul Strategiyasi Hisoboti (${data.score.toFixed(1)} ball)</h3>
+        </div>
+        <button type="button" onclick="closeProAnalysisModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-2xl bg-brand-emerald/10 border border-brand-emerald/25">
+          <div class="text-lg font-mono font-extrabold text-brand-emerald">${data.grantList.length} ta</div>
+          <div class="text-[11px] text-gray-300">Grant imkoniyati</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-brand-indigo/10 border border-brand-indigo/25">
+          <div class="text-lg font-mono font-extrabold text-brand-indigoLight">${data.contractList.length} ta</div>
+          <div class="text-[11px] text-gray-300">Kontrakt kafolati</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/25">
+          <div class="text-lg font-mono font-extrabold text-brand-cyan">${data.safeDistList.length} ta</div>
           <div class="text-[11px] text-gray-300">Masofaviy zaxira</div>
         </div>
       </div>
@@ -939,24 +1348,24 @@ function openProAnalysisModal() {
       <div class="space-y-2.5 text-xs">
         <div class="font-bold text-white text-sm">Tavsiya etilgan 5 bosqichli PRO ketma-ketlik (demo ko'rinishi):</div>
         <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-amber-300">1-ustuvor (Orzu):</strong> ${dream ? dream.name : '-'}</span>
-          <span class="font-mono text-gray-300">Grant: ${dream ? (dream.grantScore ?? dream.minGrant) : '-'}</span>
+          <span><strong class="text-amber-300">1-ustuvor (Orzu):</strong> ${data.dream ? data.dream.name : '-'}</span>
+          <span class="font-mono text-gray-300">Grant: ${data.dream ? (data.dream.grantScore ?? data.dream.minGrant) : '-'}</span>
         </div>
         <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-emerald">2-ustuvor (Real Grant):</strong> ${realGrant ? realGrant.name : '-'}</span>
-          <span class="font-mono text-brand-emerald">Grant: ${realGrant ? (realGrant.grantScore ?? realGrant.minGrant) : '-'}</span>
+          <span><strong class="text-brand-emerald">2-ustuvor (Real Grant):</strong> ${data.realGrant ? data.realGrant.name : '-'}</span>
+          <span class="font-mono text-brand-emerald">Grant: ${data.realGrant ? (data.realGrant.grantScore ?? data.realGrant.minGrant) : '-'}</span>
         </div>
         <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-indigoLight">3-ustuvor (Kontrakt):</strong> ${solidContract ? solidContract.name : '-'}</span>
-          <span class="font-mono text-gray-300">Kontrakt: ${solidContract ? (solidContract.contractScore ?? solidContract.minContract) : '-'}</span>
+          <span><strong class="text-brand-indigoLight">3-ustuvor (Kontrakt):</strong> ${data.solidContract ? data.solidContract.name : '-'}</span>
+          <span class="font-mono text-gray-300">Kontrakt: ${data.solidContract ? (data.solidContract.contractScore ?? data.solidContract.minContract) : '-'}</span>
         </div>
         <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-indigoLight">4-ustuvor (Ishonchli):</strong> ${safeContract ? safeContract.name : '-'}</span>
-          <span class="font-mono text-gray-300">Kontrakt: ${safeContract ? (safeContract.contractScore ?? safeContract.minContract) : '-'}</span>
+          <span><strong class="text-brand-indigoLight">4-ustuvor (Ishonchli):</strong> ${data.safeContract ? data.safeContract.name : '-'}</span>
+          <span class="font-mono text-gray-300">Kontrakt: ${data.safeContract ? (data.safeContract.contractScore ?? data.safeContract.minContract) : '-'}</span>
         </div>
         <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-cyan">5-ustuvor (100% Zaxira):</strong> ${backupDist ? backupDist.name : '-'}</span>
-          <span class="font-mono text-brand-cyan">${backupDist && backupDist.distanceAvailable ? 'Masofaviy: ' + backupDist.distanceScore : 'Kontrakt: ' + (backupDist ? backupDist.minContract : '-')}</span>
+          <span><strong class="text-brand-cyan">5-ustuvor (100% Zaxira):</strong> ${data.backupDist ? data.backupDist.name : '-'}</span>
+          <span class="font-mono text-brand-cyan">${data.backupDist && data.backupDist.distanceAvailable ? 'Masofaviy: ' + data.backupDist.distanceScore : 'Kontrakt: ' + (data.backupDist ? data.backupDist.minContract : '-')}</span>
         </div>
       </div>
 
@@ -964,16 +1373,16 @@ function openProAnalysisModal() {
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h4 class="font-bold text-white text-sm">To'liq PDF Strategik Hisobot & 2027/2028 Koridor Tahlili</h4>
-            <p class="text-[11px] text-gray-300 mt-0.5">Barcha 111 ta yo'nalish bo'yicha xavf matritsasi, super-kontrakt hisobi va ekspert tavsiyasi.</p>
+            <p class="text-[11px] text-gray-300 mt-0.5">Barcha OTMlar bo'yicha xavf matritsasi, super-kontrakt hisobi va chop etiladigan PDF hisobot.</p>
           </div>
           <div class="text-right">
-            <span class="text-lg font-mono font-extrabold text-amber-300">29,000 so'm</span>
-            <span class="block text-[10px] text-gray-400">Bir martalik to'lov</span>
+            <span class="text-lg font-mono font-extrabold text-amber-300">${priceLabel}</span>
+            <span class="block text-[10px] text-gray-400">30 kunlik PRO ruxsat</span>
           </div>
         </div>
         <form onsubmit="submitProOrder(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <input type="text" id="proOrderName" required placeholder="Ismingiz" class="bg-brand-slate text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400">
-          <input type="tel" id="proOrderPhone" required placeholder="+998 90 ..." class="bg-brand-slate text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400">
+          <input type="text" id="proOrderName" required placeholder="Ismingiz" value="${currentUser && currentUser.name ? currentUser.name : ''}" class="bg-brand-slate text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400">
+          <input type="tel" id="proOrderPhone" required placeholder="+998 90 ..." value="${currentUser && currentUser.phone ? currentUser.phone : ''}" class="bg-brand-slate text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400">
           <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold text-xs hover:brightness-110 cursor-pointer">
             PRO Hisobot olish
           </button>
@@ -990,6 +1399,10 @@ function openProAnalysisModal() {
 window.openProAnalysisModal = openProAnalysisModal;
 
 function closeProAnalysisModal() {
+  if (proStatusPollInterval) {
+    clearInterval(proStatusPollInterval);
+    proStatusPollInterval = null;
+  }
   const modal = document.getElementById('compassProModal');
   if (modal) {
     modal.classList.add('hidden');
@@ -1003,12 +1416,34 @@ function submitProOrder(e) {
   e.preventDefault();
   const name = document.getElementById('proOrderName').value.trim();
   const phone = document.getElementById('proOrderPhone').value.trim();
-  const leads = JSON.parse(localStorage.getItem('sc_pro_orders') || '[]');
-  leads.push({ name, phone, score: effectiveScore, subject: currentSelectedSubject, createdAt: new Date().toISOString() });
-  localStorage.setItem('sc_pro_orders', JSON.stringify(leads));
-  closeProAnalysisModal();
-  if (window.showToast) {
-    window.showToast("PRO So'rov qabul qilindi!", "Mutaxassisimiz tez orada bog'lanib, to'lov va PDF hisobotni yuboradi.");
-  }
+  const currentUser = window.getCurrentUser ? window.getCurrentUser() : null;
+
+  fetch(getProApiUrl('/api/pro-orders'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name,
+      phone,
+      username: (currentUser && currentUser.username) || '',
+      telegramId: (currentUser && currentUser.telegramId) || null,
+      score: typeof effectiveScore !== 'undefined' ? effectiveScore : 145.5,
+      subject: typeof currentSelectedSubject !== 'undefined' ? currentSelectedSubject : 'all',
+      tariff: '30_kun',
+      amount: cachedProPrice || 29000
+    })
+  }).then(async res => {
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Buyurtma yaratilmadi');
+
+    const order = data.order;
+    localStorage.setItem('sc_last_pro_order', JSON.stringify(order));
+    renderProPaymentStep(order, data.botUrl);
+  }).catch(err => {
+    if (window.showToast) window.showToast('Xatolik', err.message, true);
+  });
 }
 window.submitProOrder = submitProOrder;
+
+document.addEventListener('DOMContentLoaded', () => {
+  syncProAccessFromServer();
+});

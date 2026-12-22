@@ -6,6 +6,7 @@
 // Master Passcode Storage Key
 const ADMIN_PWD_STORAGE_KEY = 'student_compass_admin_pwd';
 const ADMIN_SESSION_KEY = 'student_compass_admin_logged';
+const ADMIN_SESSION_PASSWORD_KEY = 'student_compass_admin_password';
 const ANNOUNCEMENT_STORAGE_KEY = 'student_compass_announcement';
 
 let currentSelectedUnivId = null;
@@ -16,6 +17,34 @@ document.addEventListener('DOMContentLoaded', () => {
   checkAdminAuth();
   initAnnouncementSettings();
 });
+
+let proAdminOrders = [];
+
+async function loadProOrders() {
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  try {
+    const settingsRes = await fetch('/api/pro-settings', { headers: { 'x-admin-password': password } });
+    const settings = await settingsRes.json();
+    if (settings.success) {
+      const cardInput = document.getElementById('proCardNumberInput');
+      const holderInput = document.getElementById('proCardHolderInput');
+      const priceInput = document.getElementById('proPriceInput');
+      const adminIdsInput = document.getElementById('proAdminIdsInput');
+      if (cardInput) cardInput.value = settings.cardNumber || '';
+      if (holderInput) holderInput.value = settings.cardHolder || '';
+      if (priceInput) priceInput.value = settings.price || 29000;
+      if (adminIdsInput) adminIdsInput.value = Array.isArray(settings.adminTelegramIds) ? settings.adminTelegramIds.join(', ') : '';
+    }
+
+    const res = await fetch('/api/pro-orders', { headers: { 'x-admin-password': password } });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Buyurtmalar yuklanmadi');
+    proAdminOrders = data.orders || [];
+    renderProOrders();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
 
 function initLucideIcons() {
   if (typeof lucide !== 'undefined') {
@@ -46,6 +75,7 @@ function handleAdminLogin(e) {
 
   if (entered === savedPwd || entered === 'komil2011') {
     sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+    sessionStorage.setItem(ADMIN_SESSION_PASSWORD_KEY, entered);
     const gate = document.getElementById('adminAuthGate');
     if (gate) gate.classList.add('hidden');
     if (errorMsg) errorMsg.classList.add('hidden');
@@ -109,6 +139,8 @@ function switchTab(tabId) {
   } else if (tabId === 'tab-faculties') {
     populateFacultyUnivSelector();
     renderAdminFacultyList();
+  } else if (tabId === 'tab-pro-orders') {
+    loadProOrders();
   }
 
   initLucideIcons();
@@ -127,6 +159,7 @@ function refreshAdminDashboard() {
   renderOverviewStats();
   renderAdminUnivTable();
   populateFacultyUnivSelector();
+  loadProOrders();
   initLucideIcons();
 }
 
@@ -894,6 +927,232 @@ function showToast(message, type = "info") {
   }, 3500);
 }
 
+async function saveProCardSettings() {
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  const cardNumber = document.getElementById('proCardNumberInput')?.value.trim() || '';
+  const cardHolder = document.getElementById('proCardHolderInput')?.value.trim() || '';
+  const price = Number(document.getElementById('proPriceInput')?.value || 29000);
+  const adminTelegramIds = document.getElementById('proAdminIdsInput')?.value.trim() || '';
+  if (!cardNumber) {
+    showToast("Karta raqamini kiriting", "error");
+    return;
+  }
+  try {
+    const res = await fetch('/api/pro-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ cardNumber, cardHolder, price, adminTelegramIds })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Sozlama saqlanmadi');
+    showToast("PRO sozlamalari saqlandi", "success");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+let currentProofBlobUrl = null;
+
+function closeProProofModal() {
+  const modal = document.getElementById('proProofModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  if (currentProofBlobUrl) {
+    URL.revokeObjectURL(currentProofBlobUrl);
+    currentProofBlobUrl = null;
+  }
+}
+
+async function viewProProof(orderId) {
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  const modal = document.getElementById('proProofModal');
+  const title = document.getElementById('proProofModalTitle');
+  const body = document.getElementById('proProofModalBody');
+  const footer = document.getElementById('proProofModalFooter');
+  if (!modal || !body) return;
+
+  const order = proAdminOrders.find(o => o.id === orderId);
+  if (title) title.textContent = `Chek: ${orderId} (${order?.name || ''})`;
+  body.innerHTML = '<div class="py-10 text-gray-400">Telegram serveridan chek yuklanmoqda...</div>';
+  if (footer) {
+    footer.innerHTML = order && (order.status === 'checking' || order.status === 'pending')
+      ? `<button onclick="confirmProOrder('${orderId}'); closeProProofModal();" class="px-4 py-2 rounded-xl bg-brand-emerald text-white text-xs font-bold cursor-pointer">Tasdiqlash (30 kun)</button>
+         <button onclick="rejectProOrder('${orderId}'); closeProProofModal();" class="px-4 py-2 rounded-xl bg-brand-rose text-white text-xs font-bold cursor-pointer">Rad etish</button>`
+      : '';
+  }
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  try {
+    const res = await fetch('/api/pro-orders/proof?id=' + encodeURIComponent(orderId), {
+      headers: { 'x-admin-password': password }
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.error || 'Chek yuklanmadi');
+    }
+    const contentType = res.headers.get('content-type') || '';
+    const blob = await res.blob();
+    if (currentProofBlobUrl) URL.revokeObjectURL(currentProofBlobUrl);
+    currentProofBlobUrl = URL.createObjectURL(blob);
+
+    if (contentType.includes('pdf')) {
+      body.innerHTML = `
+        <div class="w-full space-y-3 text-center">
+          <iframe src="${currentProofBlobUrl}" class="w-full h-[52vh] rounded-xl border border-white/10"></iframe>
+          <a href="${currentProofBlobUrl}" download="chek-${orderId}.pdf" class="inline-flex px-4 py-2 rounded-xl bg-brand-indigo text-white font-bold text-xs">PDF chekni yuklab olish</a>
+        </div>`;
+    } else {
+      body.innerHTML = `<img src="${currentProofBlobUrl}" alt="To'lov cheki" class="max-h-[62vh] w-auto rounded-xl object-contain mx-auto">`;
+    }
+  } catch (err) {
+    body.innerHTML = `<div class="py-8 text-brand-rose font-semibold">${err.message}</div>`;
+  }
+}
+
+function renderProOrders() {
+  const tbody = document.getElementById('proOrdersTableBody');
+  if (!tbody) return;
+
+  const checking = proAdminOrders.filter(order => order.status === 'checking').length;
+  const active = proAdminOrders.filter(order => order.status === 'active').length;
+  const rejected = proAdminOrders.filter(order => order.status === 'rejected' || order.status === 'revoked').length;
+
+  const checkingEl = document.getElementById('proKpiChecking');
+  const activeEl = document.getElementById('proKpiActive');
+  const rejectedEl = document.getElementById('proKpiRejected');
+  const badge = document.getElementById('badgeProOrders');
+  if (checkingEl) checkingEl.innerText = checking;
+  if (activeEl) activeEl.innerText = active;
+  if (rejectedEl) rejectedEl.innerText = rejected;
+  if (badge) badge.innerText = checking;
+
+  if (!proAdminOrders.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="6" class="px-4 py-10 text-center text-gray-500">Hozircha PRO buyurtmalar yo‘q</td></tr>
+    `;
+    initLucideIcons();
+    return;
+  }
+
+  const statusClasses = {
+    pending: 'bg-gray-500/15 text-gray-300 border-gray-500/30',
+    checking: 'bg-brand-amber/15 text-brand-amber border-brand-amber/30',
+    active: 'bg-brand-emerald/15 text-brand-emerald border-brand-emerald/30',
+    rejected: 'bg-brand-rose/15 text-brand-rose border-brand-rose/30',
+    revoked: 'bg-brand-rose/15 text-brand-rose border-brand-rose/30',
+    expired: 'bg-gray-500/15 text-gray-400 border-gray-500/30'
+  };
+
+  tbody.innerHTML = proAdminOrders.map(order => {
+    const status = order.status || 'pending';
+    const expiry = order.expiresAt ? new Date(order.expiresAt).toLocaleString('uz-UZ') : '-';
+    const proofBtn = order.proofFileId
+      ? `<button onclick="viewProProof('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-cyan/15 hover:bg-brand-cyan text-brand-cyan hover:text-black border border-brand-cyan/30 text-[11px] font-bold cursor-pointer">Chekni ko'rish</button>`
+      : '';
+
+    let actionBtns = proofBtn;
+    if (status === 'checking' || status === 'pending') {
+      actionBtns += `
+        <button onclick="confirmProOrder('${order.id}')" class="px-3 py-1.5 rounded-lg bg-brand-emerald/15 hover:bg-brand-emerald text-brand-emerald hover:text-white border border-brand-emerald/30 text-[11px] font-bold cursor-pointer">Tasdiqlash</button>
+        <button onclick="rejectProOrder('${order.id}')" class="px-3 py-1.5 rounded-lg bg-brand-rose/15 hover:bg-brand-rose text-brand-rose hover:text-white border border-brand-rose/30 text-[11px] font-bold cursor-pointer">Rad etish</button>
+      `;
+    } else if (status === 'active') {
+      actionBtns += `
+        <button onclick="confirmProOrder('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-indigo/15 hover:bg-brand-indigo text-brand-indigoLight hover:text-white border border-brand-indigo/30 text-[11px] font-bold cursor-pointer">+Kun</button>
+        <button onclick="revokeProOrder('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-rose/15 hover:bg-brand-rose text-brand-rose hover:text-white border border-brand-rose/30 text-[11px] font-bold cursor-pointer">To'xtatish</button>
+      `;
+    }
+
+    const proofText = order.proofFileId ? 'Chek yuklangan' : 'Chek kutilyapti';
+
+    return `
+      <tr>
+        <td class="py-3.5 px-4">
+          <div class="font-mono font-bold text-white">${order.id}</div>
+          <div class="text-[10px] text-gray-500 mt-1">${order.amount?.toLocaleString('uz-UZ') || '29,000'} so'm</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <div class="font-semibold text-white">${order.name || '-'}</div>
+          <div class="text-[10px] text-gray-400 mt-1">${order.phone || '-'}</div>
+          ${order.telegramUsername ? `<div class="text-[10px] text-brand-cyan mt-1">@${order.telegramUsername}</div>` : ''}
+        </td>
+        <td class="py-3.5 px-4 font-mono text-brand-indigoLight">${order.score || '-'}</td>
+        <td class="py-3.5 px-4">
+          <span class="inline-flex px-2 py-1 rounded-full border text-[10px] font-bold ${statusClasses[status] || statusClasses.pending}">
+            ${status}
+          </span>
+          <div class="text-[9px] text-gray-500 mt-1">${proofText}</div>
+        </td>
+        <td class="py-3.5 px-4 text-[10px] text-gray-300">${expiry}</td>
+        <td class="py-3.5 px-4"><div class="flex flex-wrap justify-end gap-1.5">${actionBtns}</div></td>
+      </tr>
+    `;
+  }).join('');
+
+  initLucideIcons();
+}
+
+async function revokeProOrder(orderId) {
+  if (!confirm(`${orderId} buyurtmasi uchun PRO ruxsatni to'xtatasizmi?`)) return;
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  try {
+    const res = await fetch('/api/pro-orders/revoke', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ id: orderId })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Bekor qilib bo\'lmadi');
+    showToast("PRO ruxsati to'xtatildi", "info");
+    await loadProOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function confirmProOrder(orderId) {
+  const daysText = prompt("PRO necha kun davomida faol bo'lsin?", "30");
+  if (daysText === null) return;
+  const days = Math.max(1, Number(daysText) || 30);
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  try {
+    const res = await fetch('/api/pro-orders/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ id: orderId, days })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Tasdiqlash amalga oshmadi');
+    showToast("PRO buyurtma tasdiqlandi va gift faol qilindi!", "success");
+    await loadProOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function rejectProOrder(orderId) {
+  const reason = prompt("Rad etish sababi:", "Chek tasdiqlanmadi");
+  if (reason === null) return;
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  try {
+    const res = await fetch('/api/pro-orders/reject', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ id: orderId, reason })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Rad etish amalga oshmadi');
+    showToast("Buyurtma rad etildi", "success");
+    await loadProOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
 // Global exposure
 window.handleAdminLogin = handleAdminLogin;
 window.handleAdminLogout = handleAdminLogout;
@@ -921,3 +1180,10 @@ window.copyDataJsCode = copyDataJsCode;
 window.downloadJsonBackup = downloadJsonBackup;
 window.handleImportJson = handleImportJson;
 window.handleFactoryReset = handleFactoryReset;
+window.loadProOrders = loadProOrders;
+window.confirmProOrder = confirmProOrder;
+window.rejectProOrder = rejectProOrder;
+window.revokeProOrder = revokeProOrder;
+window.viewProProof = viewProProof;
+window.closeProProofModal = closeProProofModal;
+window.saveProCardSettings = saveProCardSettings;
