@@ -1035,26 +1035,50 @@ async function viewProProof(orderId) {
   }
 }
 
+let proOrdersFilter = 'all';
+
+function setProOrdersFilter(filterKey) {
+  proOrdersFilter = filterKey || 'all';
+  document.querySelectorAll('.pro-filter-btn').forEach(btn => {
+    const active = btn.getAttribute('data-pro-filter') === proOrdersFilter;
+    btn.className = active
+      ? 'pro-filter-btn px-3 py-1.5 rounded-lg bg-brand-indigo text-white text-xs font-bold cursor-pointer'
+      : 'pro-filter-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold cursor-pointer';
+  });
+  renderProOrders();
+}
+
 function renderProOrders() {
   const tbody = document.getElementById('proOrdersTableBody');
   if (!tbody) return;
 
   const checking = proAdminOrders.filter(order => order.status === 'checking').length;
-  const active = proAdminOrders.filter(order => order.status === 'active').length;
-  const rejected = proAdminOrders.filter(order => order.status === 'rejected' || order.status === 'revoked').length;
+  const activeOrders = proAdminOrders.filter(order => order.status === 'active');
+  const closed = proAdminOrders.filter(order => ['rejected', 'revoked', 'expired'].includes(order.status)).length;
+  const revenue = proAdminOrders
+    .filter(order => order.status === 'active' || order.status === 'expired')
+    .reduce((sum, o) => sum + (Number(o.amount) || 29000), 0);
 
   const checkingEl = document.getElementById('proKpiChecking');
   const activeEl = document.getElementById('proKpiActive');
   const rejectedEl = document.getElementById('proKpiRejected');
+  const revenueEl = document.getElementById('proKpiRevenue');
   const badge = document.getElementById('badgeProOrders');
   if (checkingEl) checkingEl.innerText = checking;
-  if (activeEl) activeEl.innerText = active;
-  if (rejectedEl) rejectedEl.innerText = rejected;
+  if (activeEl) activeEl.innerText = activeOrders.length;
+  if (rejectedEl) rejectedEl.innerText = closed;
+  if (revenueEl) revenueEl.innerText = revenue.toLocaleString('uz-UZ') + " so'm";
   if (badge) badge.innerText = checking;
 
-  if (!proAdminOrders.length) {
+  const filteredOrders = proAdminOrders.filter(order => {
+    if (proOrdersFilter === 'all') return true;
+    if (proOrdersFilter === 'closed') return ['rejected', 'revoked', 'expired'].includes(order.status);
+    return order.status === proOrdersFilter;
+  });
+
+  if (!filteredOrders.length) {
     tbody.innerHTML = `
-      <tr><td colspan="6" class="px-4 py-10 text-center text-gray-500">Hozircha PRO buyurtmalar yo‘q</td></tr>
+      <tr><td colspan="6" class="px-4 py-10 text-center text-gray-500">Bu bo'limda hozircha PRO buyurtmalar yo‘q</td></tr>
     `;
     initLucideIcons();
     return;
@@ -1066,12 +1090,30 @@ function renderProOrders() {
     active: 'bg-brand-emerald/15 text-brand-emerald border-brand-emerald/30',
     rejected: 'bg-brand-rose/15 text-brand-rose border-brand-rose/30',
     revoked: 'bg-brand-rose/15 text-brand-rose border-brand-rose/30',
-    expired: 'bg-gray-500/15 text-gray-400 border-gray-500/30'
+    expired: 'bg-purple-500/15 text-purple-300 border-purple-500/30'
   };
 
-  tbody.innerHTML = proAdminOrders.map(order => {
+  const statusLabels = {
+    pending: 'Chek kutilmoqda',
+    checking: 'Tekshiruvda',
+    active: 'Faol',
+    rejected: 'Rad etilgan',
+    revoked: "To'xtatilgan",
+    expired: 'Muddati tugagan'
+  };
+
+  tbody.innerHTML = filteredOrders.map(order => {
     const status = order.status || 'pending';
-    const expiry = order.expiresAt ? new Date(order.expiresAt).toLocaleString('uz-UZ') : '-';
+    const expiryDate = order.expiresAt ? new Date(order.expiresAt) : null;
+    const expiryStr = expiryDate ? expiryDate.toLocaleDateString('uz-UZ') : '-';
+    let remainingBadge = '';
+    if (expiryDate && status === 'active') {
+      const daysLeft = Math.max(0, Math.ceil((expiryDate.getTime() - Date.now()) / (24 * 60 * 60 * 1000)));
+      remainingBadge = `<div class="text-[10px] text-brand-emerald font-mono mt-0.5">${daysLeft} kun qoldi</div>`;
+    } else if (status === 'expired') {
+      remainingBadge = `<div class="text-[10px] text-purple-300 font-mono mt-0.5">30 kun tugagan</div>`;
+    }
+
     const proofBtn = order.proofFileId
       ? `<button onclick="viewProProof('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-cyan/15 hover:bg-brand-cyan text-brand-cyan hover:text-black border border-brand-cyan/30 text-[11px] font-bold cursor-pointer">Chekni ko'rish</button>`
       : '';
@@ -1087,29 +1129,33 @@ function renderProOrders() {
         <button onclick="confirmProOrder('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-indigo/15 hover:bg-brand-indigo text-brand-indigoLight hover:text-white border border-brand-indigo/30 text-[11px] font-bold cursor-pointer">+Kun</button>
         <button onclick="revokeProOrder('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-rose/15 hover:bg-brand-rose text-brand-rose hover:text-white border border-brand-rose/30 text-[11px] font-bold cursor-pointer">To'xtatish</button>
       `;
+    } else if (status === 'expired' || status === 'rejected' || status === 'revoked') {
+      actionBtns += `
+        <button onclick="confirmProOrder('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-emerald/15 hover:bg-brand-emerald text-brand-emerald hover:text-white border border-brand-emerald/30 text-[11px] font-bold cursor-pointer">Qayta yoqish</button>
+      `;
     }
 
-    const proofText = order.proofFileId ? 'Chek yuklangan' : 'Chek kutilyapti';
+    const proofText = order.proofFileId ? 'Chek biriktirilgan' : 'Chek yuborilmagan';
 
     return `
-      <tr>
+      <tr class="hover:bg-white/[0.02] transition-colors">
         <td class="py-3.5 px-4">
           <div class="font-mono font-bold text-white">${order.id}</div>
-          <div class="text-[10px] text-gray-500 mt-1">${order.amount?.toLocaleString('uz-UZ') || '29,000'} so'm</div>
+          <div class="text-[10px] text-amber-300 font-mono mt-1">${Number(order.amount || 29000).toLocaleString('uz-UZ')} so'm</div>
         </td>
         <td class="py-3.5 px-4">
           <div class="font-semibold text-white">${order.name || '-'}</div>
-          <div class="text-[10px] text-gray-400 mt-1">${order.phone || '-'}</div>
-          ${order.telegramUsername ? `<div class="text-[10px] text-brand-cyan mt-1">@${order.telegramUsername}</div>` : ''}
+          <div class="text-[10px] text-gray-400 font-mono mt-0.5">${order.phone || '-'}</div>
+          ${order.telegramUsername ? `<div class="text-[10px] text-brand-cyan mt-0.5">@${order.telegramUsername}</div>` : ''}
         </td>
         <td class="py-3.5 px-4 font-mono text-brand-indigoLight">${order.score || '-'}</td>
         <td class="py-3.5 px-4">
-          <span class="inline-flex px-2 py-1 rounded-full border text-[10px] font-bold ${statusClasses[status] || statusClasses.pending}">
-            ${status}
+          <span class="inline-flex px-2.5 py-1 rounded-full border text-[10px] font-bold ${statusClasses[status] || statusClasses.pending}">
+            ${statusLabels[status] || status}
           </span>
           <div class="text-[9px] text-gray-500 mt-1">${proofText}</div>
         </td>
-        <td class="py-3.5 px-4 text-[10px] text-gray-300">${expiry}</td>
+        <td class="py-3.5 px-4 text-[10px] text-gray-300 font-mono">${expiryStr}${remainingBadge}</td>
         <td class="py-3.5 px-4"><div class="flex flex-wrap justify-end gap-1.5">${actionBtns}</div></td>
       </tr>
     `;
@@ -1203,6 +1249,7 @@ window.downloadJsonBackup = downloadJsonBackup;
 window.handleImportJson = handleImportJson;
 window.handleFactoryReset = handleFactoryReset;
 window.loadProOrders = loadProOrders;
+window.setProOrdersFilter = setProOrdersFilter;
 window.confirmProOrder = confirmProOrder;
 window.rejectProOrder = rejectProOrder;
 window.revokeProOrder = revokeProOrder;

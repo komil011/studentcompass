@@ -937,6 +937,16 @@ async function syncProAccessFromServer() {
       saveProAccess(data.pro);
       return data.pro;
     }
+    if (data && data.active === false) {
+      localStorage.removeItem('sc_pro_access');
+      const userStr = localStorage.getItem('sc_current_user');
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        u.pro = null;
+        localStorage.setItem('sc_current_user', JSON.stringify(u));
+      }
+      return null;
+    }
   } catch {}
   return getStoredProAccess();
 }

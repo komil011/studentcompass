@@ -228,26 +228,36 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  function expireOverdueOrders(orders) {
+    let changed = false;
+    const now = Date.now();
+    for (const o of orders) {
+      if (o.status === 'active' && o.expiresAt && new Date(o.expiresAt).getTime() <= now) {
+        o.status = 'expired';
+        changed = true;
+      }
+    }
+    if (changed) saveProOrders(orders);
+    return orders;
+  }
+
   if (pathname === '/api/pro-orders' && req.method === 'GET') {
     if (!isAdminRequest(req)) {
       sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
       return;
     }
-    sendJson(res, 200, { success: true, orders: loadProOrders().slice().reverse() });
+    const orders = expireOverdueOrders(loadProOrders());
+    sendJson(res, 200, { success: true, orders: orders.slice().reverse() });
     return;
   }
 
   if (pathname === '/api/pro-orders/status' && req.method === 'GET') {
     const id = urlObj.searchParams.get('id');
-    const orders = loadProOrders();
+    const orders = expireOverdueOrders(loadProOrders());
     const order = orders.find(item => item.id === id);
     if (!order) {
       sendJson(res, 200, { success: false, order: null });
       return;
-    }
-    if (order.status === 'active' && order.expiresAt && new Date(order.expiresAt).getTime() <= Date.now()) {
-      order.status = 'expired';
-      saveProOrders(orders);
     }
     sendJson(res, 200, { success: true, order });
     return;
@@ -259,7 +269,7 @@ const server = http.createServer(async (req, res) => {
     const username = (urlObj.searchParams.get('username') || '').toLowerCase().replace(/^@/, '');
     const telegramId = Number(urlObj.searchParams.get('telegramId') || 0);
 
-    const orders = loadProOrders();
+    const orders = expireOverdueOrders(loadProOrders());
     const users = loadUsers();
 
     if (orderId) {
@@ -283,6 +293,10 @@ const server = http.createServer(async (req, res) => {
       matchedUser || { telegramId: telegramId || null, phone, username },
       orders
     );
+    if (!activePro && matchedUser && matchedUser.pro && matchedUser.pro.status === 'active') {
+      matchedUser.pro = null;
+      saveUsers(users);
+    }
     sendJson(res, 200, { active: !!activePro, pro: activePro || null });
     return;
   }

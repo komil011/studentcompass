@@ -338,13 +338,18 @@ async function sendProStatusSummary(chatId, userId, existingUser) {
     pending: '⏳ Chek kutilmoqda',
     checking: '🔎 Admin tekshiruvida',
     active: '✅ Faol (Tasdiqlangan)',
-    rejected: '❌ Rad etilgan'
+    expired: '⌛ Muddati tugagan',
+    rejected: '❌ Rad etilgan',
+    revoked: '⛔ To\'xtatilgan'
   };
 
   const lines = latest.map(o => {
+    const effectiveStatus = (o.status === 'active' && o.expiresAt && new Date(o.expiresAt).getTime() <= Date.now())
+      ? 'expired'
+      : o.status;
     const expiry = o.expiresAt ? `\n   ⏰ Tugash: ${new Date(o.expiresAt).toLocaleDateString('uz-UZ')}` : '';
-    const reason = o.status === 'rejected' && o.rejectReason ? `\n   💬 Sabab: ${escapeHtml(o.rejectReason)}` : '';
-    return `🆔 <code>${escapeHtml(o.id)}</code> — <b>${statusLabels[o.status] || o.status}</b>\n   💰 ${formatMoney(o.amount)}${expiry}${reason}`;
+    const reason = effectiveStatus === 'rejected' && o.rejectReason ? `\n   💬 Sabab: ${escapeHtml(o.rejectReason)}` : '';
+    return `🆔 <code>${escapeHtml(o.id)}</code> — <b>${statusLabels[effectiveStatus] || effectiveStatus}</b>\n   💰 ${formatMoney(o.amount)}${expiry}${reason}`;
   });
 
   const keyboard = [];
