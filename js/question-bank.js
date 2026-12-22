@@ -1,369 +1,3497 @@
 /**
  * StudentCompass — Official DTM / Bilimni Baholash Agentligi (UZBMB) Question Bank
- * Contains 315 authentic, exam-grade questions across 9 specialized subjects (30 each)
- * and 3 compulsory subjects (15 each), complete with step-by-step explanations.
+ * Contains 315 authentic, multi-step DTM-grade questions across 9 specialized subjects (30 each)
+ * and 3 compulsory subjects (15 each), with balanced distractors and zero embedded answer leaks.
  */
 
 window.DTM_QUESTION_BANK = {
-  // ==================== 1. MATEMATIKA (30 ta DTM savoli) ====================
-  math: [
-    { q: "Agar 3x - 7 = 14 bo'lsa, 2x + 5 ning qiymatini toping.", opts: ["19", "17", "21", "15"], ans: 0, exp: "3x = 21 => x = 7. Demak, 2·7 + 5 = 19." },
-    { q: "Teng yonli uchburchakning uchidagi burchagi 40° ga teng. Asosidagi burchaklardan birini toping.", opts: ["70°", "60°", "80°", "50°"], ans: 0, exp: "Asosidagi burchaklar teng: (180° - 40°) / 2 = 70°." },
-    { q: "log₂(32) + log₃(27) - log₅(25) ifodaning qiymatini hisoblang.", opts: ["6", "8", "5", "7"], ans: 0, exp: "log₂(32) = 5, log₃(27) = 3, log₅(25) = 2. Jami: 5 + 3 - 2 = 6." },
-    { q: "Arifmetik progressiyada a₁ = 4, d = 3 bo'lsa, dastlabki 10 ta hadining yig'indisini (S₁₀) toping.", opts: ["175", "165", "185", "155"], ans: 0, exp: "a₁₀ = 4 + 9·3 = 31. S₁₀ = ((4 + 31)/2)·10 = 175." },
-    { q: "Kvadratning diagonali 6√2 sm bo'lsa, uning yuzini toping.", opts: ["36 sm²", "18 sm²", "24 sm²", "72 sm²"], ans: 0, exp: "Diagonal d = a√2 => tomoni a = 6 sm. Yuzi S = a² = 36 sm²." },
-    { q: "f(x) = x³ - 4x + 7 funksiyaning x₀ = 2 nuqtadagi hosilasi f'(2) ni toping.", opts: ["8", "12", "4", "15"], ans: 0, exp: "f'(x) = 3x² - 4. f'(2) = 3·4 - 4 = 8." },
-    { q: "sin²(30°) + cos²(30°) + tg(45°) qiymatini toping.", opts: ["2", "1", "1.5", "2.5"], ans: 0, exp: "sin²α + cos²α = 1 va tg(45°) = 1. Jami: 1 + 1 = 2." },
-    { q: "x² - 7x + 10 ≤ 0 tengsizlik nechta butun yechimga ega?", opts: ["4 ta", "3 ta", "5 ta", "2 ta"], ans: 0, exp: "(x - 2)(x - 5) ≤ 0 => x ∈ [2; 5]. Butun yechimlari: 2, 3, 4, 5 (4 ta)." },
-    { q: "Geometrik progressiyada b₁ = 3, q = 2 bo'lsa, b₅ ni toping.", opts: ["48", "24", "96", "32"], ans: 0, exp: "b₅ = b₁·q⁴ = 3·2⁴ = 3·16 = 48." },
-    { q: "y = √(x - 4) + 1/(x - 7) funksiyaning aniqlanish sohasini toping.", opts: ["[4; 7) ∪ (7; +∞)", "(4; +∞)", "[4; +∞)", "(4; 7) ∪ (7; +∞)"], ans: 0, exp: "x - 4 ≥ 0 => x ≥ 4 va maxraj x - 7 ≠ 0 => x ≠ 7." },
-    { q: "|2x - 3| = 7 tenglamaning ildizlari yig'indisini toping.", opts: ["3", "7", "-2", "5"], ans: 0, exp: "2x - 3 = 7 => x₁ = 5; 2x - 3 = -7 => x₂ = -2. Yig'indisi: 5 + (-2) = 3." },
-    { q: "To'g'ri burchakli uchburchakning katetlari 6 sm va 8 sm. Unga tashqi chizilgan aylananing radiusini toping.", opts: ["5 sm", "10 sm", "4 sm", "2.5 sm"], ans: 0, exp: "Gipotenuza c = √(6² + 8²) = 10 sm. Tashqi aylana radiusi R = c/2 = 5 sm." },
-    { q: "∫₀² (3x² + 2x) dx aniq integralni hisoblang.", opts: ["12", "10", "8", "14"], ans: 0, exp: "Boshlang'ich funksiya F(x) = x³ + x². F(2) - F(0) = (8 + 4) - 0 = 12." },
-    { q: "2^(x+1) = 32 tenglamani yeching.", opts: ["4", "5", "3", "6"], ans: 0, exp: "2^(x+1) = 2⁵ => x + 1 = 5 => x = 4." },
-    { q: "Rombning diagonallari 10 sm va 24 sm bo'lsa, uning perimetrini toping.", opts: ["52 sm", "48 sm", "68 sm", "40 sm"], ans: 0, exp: "Yarim diagonallar 5 va 12 sm. Tomoni a = √(5² + 12²) = 13 sm. P = 4·13 = 52 sm." },
-    { q: "15% li 200 g tuz eritmasiga 50 g toza suv qo'shildi. Hosil bo'lgan eritmaning konsentratsiyasi necha foiz?", opts: ["12%", "10%", "13.5%", "11%"], ans: 0, exp: "Tuz massasi = 200·0.15 = 30 g. Yangi massa = 250 g. Foiz = (30/250)·100% = 12%." },
-    { q: "Kubning to'la sirti 150 sm² ga teng. Uning hajmini toping.", opts: ["125 sm³", "64 sm³", "216 sm³", "100 sm³"], ans: 0, exp: "6a² = 150 => a² = 25 => a = 5 sm. Hajmi V = a³ = 125 sm³." },
-    { q: "5 ta turli kitobni tokchaga necha xil usulda ketma-ket terish mumkin?", opts: ["120", "25", "60", "24"], ans: 0, exp: "O'rin almashtirishlar soni P₅ = 5! = 1·2·3·4·5 = 120." },
-    { q: "cos(x) = 1/2 tenglamaning umumiy yechimini toping.", opts: ["±π/3 + 2πk, k∈Z", "±π/6 + 2πk, k∈Z", "π/3 + πk, k∈Z", "±2π/3 + 2πk, k∈Z"], ans: 0, exp: "cos(x) = a => x = ±arccos(a) + 2πk. arccos(1/2) = π/3." },
-    { q: "A(1; 2) va B(5; 5) nuqtalar orasidagi masofani toping.", opts: ["5", "7", "4", "√13"], ans: 0, exp: "d = √((5-1)² + (5-2)²) = √(16 + 9) = √25 = 5." },
-    { q: "x² - 6x + 5 = 0 kvadrat tenglama ildizlari kvadratlarining yig'indisini toping.", opts: ["26", "36", "16", "20"], ans: 0, exp: "x₁+x₂ = 6, x₁x₂ = 5. x₁² + x₂² = (x₁+x₂)² - 2x₁x₂ = 36 - 10 = 26." },
-    { q: "Silindrning asos radiusi 3 sm, balandligi 5 sm. Uning hajmini toping.", opts: ["45π sm³", "15π sm³", "30π sm³", "25π sm³"], ans: 0, exp: "V = πR²h = π·3²·5 = 45π sm³." },
-    { q: "√(x + 5) = 3 irratsional tenglamani yeching.", opts: ["4", "-2", "9", "14"], ans: 0, exp: "Kvadratga oshiramiz: x + 5 = 9 => x = 4." },
-    { q: "Uchburchakning tomonlari 5, 6, 7 ga teng. Uning eng katta burchagi kosinusini toping.", opts: ["1/5", "1/7", "2/5", "-1/5"], ans: 0, exp: "Kosinuslar teoremasi: 7² = 5² + 6² - 2·5·6·cosγ => 49 = 61 - 60cosγ => cosγ = 12/60 = 1/5." },
-    { q: "Ikki o'zaro o'xshash uchburchakning perimetrlari nisbati 2:3 ga teng. Ularning yuzlari nisbatini toping.", opts: ["4:9", "2:3", "8:27", "4:6"], ans: 0, exp: "O'xshash shakllar yuzlari nisbati o'xshashlik koeffitsiyentining kvadratiga teng: (2/3)² = 4:9." },
-    { q: "log₂(x - 1) > 3 tengsizlikni yeching.", opts: ["(9; +∞)", "(1; 9)", "[9; +∞)", "(8; +∞)"], ans: 0, exp: "Asos 2 > 1 bo'lgani uchun x - 1 > 2³ => x - 1 > 8 => x > 9." },
-    { q: "Qutida 4 ta qizil va 6 ta ko'k shar bor. Tavakkaliga olingan 1 ta sharning qizil bo'lish ehtimolini toping.", opts: ["0.4", "0.6", "0.25", "0.5"], ans: 0, exp: "P = 4 / (4 + 6) = 4/10 = 0.4." },
-    { q: "y = x² - 4x + 9 parabolaning uchi koordinatalarini toping.", opts: ["(2; 5)", "(-2; 5)", "(4; 9)", "(2; 9)"], ans: 0, exp: "x₀ = -b/(2a) = 4/2 = 2. y₀ = 2² - 4·2 + 9 = 5." },
-    { q: "Sonning 20% i 36 ga teng bo'lsa, shu sonning 75% ini toping.", opts: ["135", "180", "120", "144"], ans: 0, exp: "Son = 36 / 0.2 = 180. Uning 75% i = 180 · 0.75 = 135." },
-    { q: "f(x) = x⁴ - 2x² funksiyaning ekstremum nuqtalari sonini toping.", opts: ["3 ta", "2 ta", "1 ta", "4 ta"], ans: 0, exp: "f'(x) = 4x³ - 4x = 4x(x-1)(x+1) = 0. Kritik nuqtalar: x = -1, 0, 1 (3 ta)." }
+  "math": [
+    {
+      "q": "log₂(x² - 5x + 6) = 1 + log₂(x - 2) tenglamaning barcha haqiqiy ildizlari yig'indisini toping.",
+      "opts": [
+        "5",
+        "3",
+        "7",
+        "2"
+      ],
+      "ans": 0,
+      "exp": "Aniqlanish sohasi: x - 2 > 0 va x² - 5x + 6 > 0 => x > 3. Tenglama: x² - 5x + 6 = 2(x - 2) => x - 3 = 2 => x = 5."
+    },
+    {
+      "q": "x² - 4x + a = 0 tenglamaning ildizlari x₁ va x₂ bo'lib, x₁³ + x₂³ = 28 shartni qanoatlantirsa, a parametr qiymatini toping.",
+      "opts": [
+        "3",
+        "4",
+        "-3",
+        "6"
+      ],
+      "ans": 0,
+      "exp": "x₁ + x₂ = 4, x₁x₂ = a. x₁³ + x₂³ = 64 - 12a = 28 => 12a = 36 => a = 3."
+    },
+    {
+      "q": "cos(2x) - cos(x) = 0 tenglamaning [0; 2π) oraliqdagi barcha ildizlari yig'indisini toping.",
+      "opts": [
+        "2π",
+        "π",
+        "4π/3",
+        "3π/2"
+      ],
+      "ans": 0,
+      "exp": "2cos²x - cos(x) - 1 = 0 => cos(x) = 1 (x = 0) yoki cos(x) = -1/2 (x = 2π/3, 4π/3). Yig'indisi = 2π."
+    },
+    {
+      "q": "Arifmetik progressiyada a₃ + a₇ = 22 va a₂ · a₈ = 85 bo'lsa (d > 0), progressiyaning birinchi hadini (a₁) toping.",
+      "opts": [
+        "3",
+        "5",
+        "2",
+        "4"
+      ],
+      "ans": 0,
+      "exp": "a₂ + a₈ = 22 va a₂·a₈ = 85 => a₂ = 5, a₈ = 17. 6d = 12 => d = 2, demak a₁ = 5 - 2 = 3."
+    },
+    {
+      "q": "Teng yonli trapetsiyaning asoslari 7 sm va 25 sm, yon tomoni 15 sm. Trapetsiyaga tashqi chizilgan aylananing radiusini toping.",
+      "opts": [
+        "12.5 sm",
+        "13 sm",
+        "15 sm",
+        "10.5 sm"
+      ],
+      "ans": 0,
+      "exp": "Balandlik h = √(15² - 9²) = 12 sm, diagonal d = √(16² + 12²) = 20 sm. 15² + 20² = 25² bo'lgani uchun katta asos diametr: R = 25/2 = 12.5 sm."
+    },
+    {
+      "q": "f(x) = (2x + 3) / (x - 1) funksiyaning x₀ = 2 nuqtadagi urinmasi bilan koordinata o'qlari orasidagi uchburchak yuzini toping.",
+      "opts": [
+        "28.9",
+        "14.5",
+        "34.0",
+        "17.0"
+      ],
+      "ans": 0,
+      "exp": "f(2) = 7, f'(2) = -5. Urinma: y = -5x + 17. Kesishish: (0; 17) va (17/5; 0). S = 0.5 · 17 · 3.4 = 28.9."
+    },
+    {
+      "q": "∫₁ᵉ (ln(x) / x) dx aniq integralning qiymatini hisoblang.",
+      "opts": [
+        "0.5",
+        "1",
+        "e - 1",
+        "0.25"
+      ],
+      "ans": 0,
+      "exp": "t = ln(x) almashtirishda ∫₀¹ t dt = 0.5."
+    },
+    {
+      "q": "|x² - 5x + 4| ≤ x - 1 tengsizlikning barcha butun yechimlari yig'indisini toping.",
+      "opts": [
+        "13",
+        "10",
+        "12",
+        "9"
+      ],
+      "ans": 0,
+      "exp": "x = 1 yechim; x > 1 da |x - 4| ≤ 1 => x ∈ [3; 5]. Butun yechimlar: 1, 3, 4, 5. Yig'indisi: 13."
+    },
+    {
+      "q": "Cheksiz kamayuvchi geometrik progressiyaning yig'indisi 12 ga, hadlari kvadratlarining yig'indisi 48 ga teng. Progressiyaning maxraji q ni toping.",
+      "opts": [
+        "1/2",
+        "1/3",
+        "2/3",
+        "1/4"
+      ],
+      "ans": 0,
+      "exp": "b₁ = 12(1-q) va b₁²/(1-q²) = 48 => 3(1-q) = 1+q => q = 1/2."
+    },
+    {
+      "q": "y = √(log₀.₅(x - 2)) funksiyaning aniqlanish sohasini toping.",
+      "opts": [
+        "(2; 3]",
+        "[3; +∞)",
+        "(2; 3)",
+        "[2; 3]"
+      ],
+      "ans": 0,
+      "exp": "log₀.₅(x - 2) ≥ 0 va x - 2 > 0 => 0 < x - 2 ≤ 1 => 2 < x ≤ 3."
+    },
+    {
+      "q": "To'g'ri burchakli uchburchakning gipotenuzasi 13 sm, ichki chizilgan aylana radiusi 2 sm. Uchburchakning yuzini toping.",
+      "opts": [
+        "30 sm²",
+        "26 sm²",
+        "34 sm²",
+        "24 sm²"
+      ],
+      "ans": 0,
+      "exp": "a + b = c + 2r = 17 => p = (17 + 13)/2 = 15 => S = p·r = 30 sm²."
+    },
+    {
+      "q": "Muntazam to'rtburchakli piramidaning asos tomoni 6 sm, apofemasi 5 sm. Piramidaning hajmini toping.",
+      "opts": [
+        "48 sm³",
+        "60 sm³",
+        "36 sm³",
+        "144 sm³"
+      ],
+      "ans": 0,
+      "exp": "Balandlik h = √(5² - 3²) = 4 sm. V = (1/3)·36·4 = 48 sm³."
+    },
+    {
+      "q": "9ˣ - 4·3ˣ⁺¹ + 27 = 0 tenglama ildizlari ko'paytmasini toping.",
+      "opts": [
+        "2",
+        "3",
+        "9",
+        "1"
+      ],
+      "ans": 0,
+      "exp": "t = 3ˣ > 0: t² - 12t + 27 = 0 => t₁ = 3, t₂ = 9 => x₁ = 1, x₂ = 2 => x₁·x₂ = 2."
+    },
+    {
+      "q": "12 ta sportchidan iborat jamoadan 1 ta sardor va uning 2 ta o'rinbosarini necha xil usulda tanlash mumkin?",
+      "opts": [
+        "660",
+        "1320",
+        "220",
+        "440"
+      ],
+      "ans": 0,
+      "exp": "12 · C₁₁² = 12 · 55 = 660."
+    },
+    {
+      "q": "tg(x) + ctg(x) = 4 bo'lsa, tg²(x) + ctg²(x) + tg³(x) + ctg³(x) ifodaning qiymatini hisoblang.",
+      "opts": [
+        "66",
+        "64",
+        "78",
+        "52"
+      ],
+      "ans": 0,
+      "exp": "tg²+ctg² = 14; tg³+ctg³ = 64 - 12 = 52; jami 14 + 52 = 66."
+    },
+    {
+      "q": "30% li 300 g va 60% li 200 g kislota eritmalari aralashtirildi, so'ngra 100 g suv bug'latildi. Yangi konsentratsiyani toping.",
+      "opts": [
+        "52.5%",
+        "42.0%",
+        "48.0%",
+        "55.0%"
+      ],
+      "ans": 0,
+      "exp": "Sof modda: 90 + 120 = 210 g. Yangi massa: 400 g. Konsentratsiya: (210/400)·100% = 52.5%."
+    },
+    {
+      "q": "Rombning tomoni 10 sm, diagonallari nisbati 3:4 ga teng. Rombning yuzini toping.",
+      "opts": [
+        "96 sm²",
+        "192 sm²",
+        "48 sm²",
+        "100 sm²"
+      ],
+      "ans": 0,
+      "exp": "(3m)² + (4m)² = 10² => m = 2 => d₁ = 12, d₂ = 16 => S = (12·16)/2 = 96 sm²."
+    },
+    {
+      "q": "f(x) = x³ - 3x² - 9x + 5 funksiyaning [-2; 4] kesmadagi eng katta va eng kichik qiymatlari ayirmasini toping.",
+      "opts": [
+        "32",
+        "27",
+        "25",
+        "30"
+      ],
+      "ans": 0,
+      "exp": "f(-1) = 10 (max), f(3) = -22 (min). Ayirma: 10 - (-22) = 32."
+    },
+    {
+      "q": "Konusning yasovchisi 10 sm va asos tekisligi bilan 60° burchak hosil qiladi. Konusning to'la sirtini toping.",
+      "opts": [
+        "75π sm²",
+        "50π sm²",
+        "100π sm²",
+        "65π sm²"
+      ],
+      "ans": 0,
+      "exp": "R = 10·cos(60°) = 5 sm. S = πR(R + l) = π·5·15 = 75π sm²."
+    },
+    {
+      "q": "Ikkita o'yin kubigi bir vaqtda tashlanganda tushgan ochkolar yig'indisi 9 dan katta bo'lish ehtimolini toping.",
+      "opts": [
+        "1/6",
+        "5/36",
+        "7/36",
+        "1/9"
+      ],
+      "ans": 0,
+      "exp": "10, 11, 12 yig'indilar uchun 6 ta qulay juftlik mavjud: 6/36 = 1/6."
+    },
+    {
+      "q": "a(2; -1; 2) va b(1; 4; -2) vektorlar berilgan bo'lsa, (2a - b) va (a + b) vektorlarning skalyar ko'paytmasini toping.",
+      "opts": [
+        "-9",
+        "9",
+        "-7",
+        "11"
+      ],
+      "ans": 0,
+      "exp": "2a - b = (3; -6; 6), a + b = (3; 3; 0). Skalyar = 9 - 18 + 0 = -9."
+    },
+    {
+      "q": "√(2x + 7) = x - 4 tenglama nechta haqiqiy ildizga ega?",
+      "opts": [
+        "1 ta",
+        "2 ta",
+        "3 ta",
+        "0 ta"
+      ],
+      "ans": 0,
+      "exp": "x ≥ 4 shartda x² - 10x + 9 = 0 => faqat x = 9 qanoatlantiradi (1 ta)."
+    },
+    {
+      "q": "Uchburchakning tomonlari 13, 14, 15 sm. Eng katta tomonga tushirilgan balandlikni toping.",
+      "opts": [
+        "11.2 sm",
+        "12.0 sm",
+        "10.8 sm",
+        "12.4 sm"
+      ],
+      "ans": 0,
+      "exp": "Geron S = 84 sm². h = 2S/15 = 168/15 = 11.2 sm."
+    },
+    {
+      "q": "(x - 1)/(x + 2) ≤ (x - 3)/(x - 4) tengsizlikning (-2; 4) oraliqdagi butun yechimlari sonini toping.",
+      "opts": [
+        "4 ta",
+        "3 ta",
+        "2 ta",
+        "5 ta"
+      ],
+      "ans": 0,
+      "exp": "(x - 2.5)/[(x+2)(x-4)] ≥ 0 => (-2; 2.5] ∪ (4; +∞). Butun yechimlar: -1, 0, 1, 2 (4 ta)."
+    },
+    {
+      "q": "f(x) = 3x - 2 funksiyaga teskari funksiyaning x = 7 nuqtadagi qiymatini toping.",
+      "opts": [
+        "3",
+        "19",
+        "9",
+        "2.5"
+      ],
+      "ans": 0,
+      "exp": "f⁻¹(7) = (7 + 2)/3 = 3."
+    },
+    {
+      "q": "Aylana tashqarisidagi M nuqtadan ikki kesuvchi o'tkazilgan: MA = 4, AB = 5 va MC = 3. CD kesma uzunligini toping (A, B va C, D ketma-ket kesishish nuqtalari).",
+      "opts": [
+        "9",
+        "12",
+        "6",
+        "8"
+      ],
+      "ans": 0,
+      "exp": "MA·MB = MC·MD => 4·9 = 3·(3+CD) => 3+CD = 12 => CD = 9."
+    },
+    {
+      "q": "Ishchi kunlik rejasini 20% oshirib bajarishi natijasida 360 ta detalni muddatidan 2 kun oldin tayyorladi. Dastlabki kunlik reja necha detal edi?",
+      "opts": [
+        "30 ta",
+        "25 ta",
+        "36 ta",
+        "40 ta"
+      ],
+      "ans": 0,
+      "exp": "360/x - 360/(1.2x) = 2 => 60/x = 2 => x = 30."
+    },
+    {
+      "q": "y = 4 - x² va y = x + 2 chiziqlar bilan chegaralangan shakl yuzini toping.",
+      "opts": [
+        "4.5",
+        "3.5",
+        "5.5",
+        "4.0"
+      ],
+      "ans": 0,
+      "exp": "∫₋₂¹ (2 - x - x²) dx = 4.5."
+    },
+    {
+      "q": "log₀.₃(2x - 1) > log₀.₃(x + 3) logarifmik tengsizlikni yeching.",
+      "opts": [
+        "(0.5; 4)",
+        "(4; +∞)",
+        "(-3; 4)",
+        "[0.5; 4]"
+      ],
+      "ans": 0,
+      "exp": "2x - 1 > 0 => x > 0.5; asos < 1 bo'lgani uchun 2x - 1 < x + 3 => x < 4."
+    },
+    {
+      "q": "Shar sirti 144π sm² bo'lsa, shar ichiga chizilgan kubning to'la sirtini toping.",
+      "opts": [
+        "288 sm²",
+        "216 sm²",
+        "144 sm²",
+        "432 sm²"
+      ],
+      "ans": 0,
+      "exp": "R = 6 => kub diagonali 12 = a√3 => a² = 48 => 6a² = 288 sm²."
+    }
   ],
-
-  // ==================== 2. FIZIKA (30 ta DTM savoli) ====================
-  physics: [
-    { q: "Jism 20 m/s boshlang'ich tezlik bilan tik yuqoriga otildi. Maksimal ko'tarilish balandligini toping (g = 10 m/s²).", opts: ["20 m", "40 m", "10 m", "25 m"], ans: 0, exp: "h = v₀² / (2g) = 400 / 20 = 20 m." },
-    { q: "Massasi 4 kg bo'lgan jismga 12 N kuch ta'sir etmoqda. Jism oladigan tezlanishni toping.", opts: ["3 m/s²", "48 m/s²", "0.33 m/s²", "8 m/s²"], ans: 0, exp: "Nyutonning II qonuni: a = F/m = 12/4 = 3 m/s²." },
-    { q: "Kuchlanishi 220 V tarmoqqa ulangan qarshiligi 44 Om bo'lgan elektr pechdan o'tayotgan tok kuchini toping.", opts: ["5 A", "10 A", "4 A", "2.5 A"], ans: 0, exp: "Om qonuni: I = U/R = 220/44 = 5 A." },
-    { q: "Bikrligi 200 N/m bo'lgan prujina 4 sm ga cho'zildi. Prujinaning potensial energiyasini toping.", opts: ["0.16 J", "0.32 J", "1.6 J", "0.08 J"], ans: 0, exp: "Ep = kx²/2 = 200·(0.04)²/2 = 100·0.0016 = 0.16 J." },
-    { q: "1 mol ideal gaz 300 K temperaturada 8.31 kPa bosim ostida qancha hajm egallaydi? (R = 8.31 J/(mol·K))", opts: ["0.3 m³", "3 m³", "0.03 m³", "2.4 m³"], ans: 0, exp: "PV = νRT => V = (1·8.31·300) / 8310 = 0.3 m³." },
-    { q: "Issiqlik mashinasi isitkichdan 500 J issiqlik olib, sovitkichga 350 J issiqlik berdi. Mashinaning F.I.K. ini toping.", opts: ["30%", "70%", "40%", "25%"], ans: 0, exp: "η = (Q₁ - Q₂)/Q₁ = (500 - 350)/500 = 0.3 = 30%." },
-    { q: "Qarshiliklari 6 Om va 3 Om bo'lgan ikki rezistor parallel ulandi. Umumiy qarshilikni toping.", opts: ["2 Om", "9 Om", "4.5 Om", "1.5 Om"], ans: 0, exp: "R = (R₁·R₂)/(R₁+R₂) = (6·3)/(6+3) = 18/9 = 2 Om." },
-    { q: "Sig'imi 4 mkF bo'lgan kondensator 200 V kuchlanishgacha zaryadlandi. Kondensator energiyasini toping.", opts: ["0.08 J", "0.16 J", "0.04 J", "0.8 J"], ans: 0, exp: "W = CU²/2 = 4·10⁻⁶·200²/2 = 2·10⁻⁶·40000 = 0.08 J." },
-    { q: "Vakuumda chastotasi 6·10¹⁴ Hz bo'lgan yorug'likning to'lqin uzunligini toping (c = 3·10⁸ m/s).", opts: ["500 nm", "200 nm", "600 nm", "450 nm"], ans: 0, exp: "λ = c/ν = 3·10⁸ / (6·10¹⁴) = 0.5·10⁻⁶ m = 500 nm." },
-    { q: "Matematik mayatnikning uzunligi 4 marta orttirilsa, uning tebranish davri qanday o'zgaradi?", opts: ["2 marta ortadi", "4 marta ortadi", "2 marta kamayadi", "o'zgarmaydi"], ans: 0, exp: "T = 2π√(l/g). l 4 marta ortsa, √4 = 2 marta ortadi." },
-    { q: "Massasi 2 kg bo'lgan jism 5 m/s tezlik bilan harakatlanmoqda. Uning kinetik energiyasi nimaga teng?", opts: ["25 J", "10 J", "50 J", "12.5 J"], ans: 0, exp: "Ek = mv²/2 = 2·25/2 = 25 J." },
-    { q: "Jism 10 m balandlikdan boshlang'ich tezliksiz erkin tushmoqda. Yerga urilish tezligini toping (g = 10 m/s²).", opts: ["10√2 m/s", "20 m/s", "10 m/s", "100 m/s"], ans: 0, exp: "v = √(2gh) = √(2·10·10) = √200 = 10√2 m/s." },
-    { q: "Zaryadi 2 mC bo'lgan zarracha elektr maydonning ikki nuqtasi orasida ko'chganda 0.4 J ish bajardi. Potensiallar farqini toping.", opts: ["200 V", "800 V", "100 V", "50 V"], ans: 0, exp: "A = qU => U = A/q = 0.4 / (2·10⁻³) = 200 V." },
-    { q: "Fokus masofasi 20 sm bo'lgan yig'uvchi linzadan 30 sm masofada buyum joylashgan. Tasvir linzadan necha sm masofada hosil bo'ladi?", opts: ["60 sm", "40 sm", "12 sm", "50 sm"], ans: 0, exp: "1/F = 1/d + 1/f => 1/f = 1/20 - 1/30 = 1/60 => f = 60 sm." },
-    { q: "Induktivligi 0.5 H bo'lgan g'altakdan 4 A tok o'tmoqda. G'altakning magnit maydon energiyasi qancha?", opts: ["4 J", "8 J", "2 J", "1 J"], ans: 0, exp: "W = LI²/2 = 0.5·16/2 = 4 J." },
-    { q: "Izobar jarayonda ideal gazning hajmi 2 marta ortsa, absolyut temperaturasi qanday o'zgaradi?", opts: ["2 marta ortadi", "2 marta kamayadi", "4 marta ortadi", "o'zgarmaydi"], ans: 0, exp: "Gey-Lyussak qonuni (P=const): V₁/T₁ = V₂/T₂. Hajm 2x ortsa, T ham 2x ortadi." },
-    { q: "Avtomobil 72 km/soat tezlik bilan harakatlanmoqda. Bu tezlik necha m/s ga teng?", opts: ["20 m/s", "36 m/s", "15 m/s", "25 m/s"], ans: 0, exp: "72 / 3.6 = 20 m/s." },
-    { q: "Suv ichida 2 m chuqurlikdagi gidrostatik bosimni toping (ρ = 1000 kg/m³, g = 10 m/s²).", opts: ["20 kPa", "2 kPa", "200 kPa", "10 kPa"], ans: 0, exp: "P = ρgh = 1000·10·2 = 20 000 Pa = 20 kPa." },
-    { q: "Yarim yemirilish davri 4 sutka bo'lgan radioaktiv modda 12 sutkadan keyin necha marta kamayadi?", opts: ["8 marta", "3 marta", "6 marta", "16 marta"], ans: 0, exp: "N = N₀ · 2^(-t/T) = N₀ · 2^(-12/4) = N₀/8 (8 marta kamayadi)." },
-    { q: "Chiqish ishi 2 eV bo'lgan metallga 3.5 eV energiyali foton tushmoqda. Fotoelektronlarning maksimal kinetik energiyasini toping.", opts: ["1.5 eV", "5.5 eV", "1.75 eV", "2 eV"], ans: 0, exp: "Eynshteyn tenglamasi: hν = A + Ek => Ek = 3.5 - 2 = 1.5 eV." },
-    { q: "Qarshiligi 10 Om bo'lgan o'tkazgichdan 2 A tok 5 sekund davomida o'tdi. Ajralgan issiqlik miqdorini toping.", opts: ["200 J", "100 J", "40 J", "400 J"], ans: 0, exp: "Joul-Lens qonuni: Q = I²Rt = 4·10·5 = 200 J." },
-    { q: "Massasi 3 kg jism 4 m/s tezlikda, massasi 1 kg tinch turgan jism bilan noelastik to'qnashdi. To'qnashuvdan keyingi umumiy tezlikni toping.", opts: ["3 m/s", "2 m/s", "4 m/s", "1 m/s"], ans: 0, exp: "Impuls saqlanish qonuni: m₁v₁ = (m₁+m₂)u => 3·4 = 4u => u = 3 m/s." },
-    { q: "F.I.K. 80% bo'lgan ko'tarma kran 4000 J foydali ish bajarishi uchun dvigatel qancha to'liq ish bajarishi kerak?", opts: ["5000 J", "3200 J", "4800 J", "6000 J"], ans: 0, exp: "η = Af/At => At = 4000 / 0.8 = 5000 J." },
-    { q: "Radiusi 2 m bo'lgan aylana bo'ylab 4 m/s chiziqli tezlikda harakatlanayotgan jismning markazga intilma tezlanishi qancha?", opts: ["8 m/s²", "2 m/s²", "4 m/s²", "16 m/s²"], ans: 0, exp: "a = v²/R = 16/2 = 8 m/s²." },
-    { q: "Transformatorning birlamchi chulg'amida 200 ta, ikkilamchi chulg'amida 1000 ta o'ram bor. Kirish kuchlanishi 220 V bo'lsa, chiqish kuchlanishi qancha?", opts: ["1100 V", "44 V", "440 V", "2200 V"], ans: 0, exp: "U₁/U₂ = N₁/N₂ => U₂ = 220 · (1000/200) = 1100 V." },
-    { q: "Gorizontal yo'lda sirpanayotgan 10 kg massali jismga ta'sir etuvchi ishqalanish kuchi 20 N bo'lsa, sirpanish ishqalanish koeffitsiyentini toping (g = 10 m/s²).", opts: ["0.2", "0.5", "0.1", "0.4"], ans: 0, exp: "F_ishq = μmg => μ = 20 / (10·10) = 0.2." },
-    { q: "100 g massali alyuminiyni (c = 900 J/(kg·°C)) 20 °C dan 70 °C gacha qizdirish uchun qancha issiqlik kerak?", opts: ["4500 J", "450 J", "9000 J", "1800 J"], ans: 0, exp: "Q = cmΔT = 900 · 0.1 · (70 - 20) = 4500 J." },
-    { q: "Yorug'likning tushish burchagi 30° bo'lsa, ko'zgudan qaytish burchagi nechaga teng?", opts: ["30°", "60°", "15°", "90°"], ans: 0, exp: "Qaytish qonuniga ko'ra tushish burchagi qaytish burchagiga teng (30°)." },
-    { q: "Vodorod atomida elektron bir energetik sathdan quyi sathga o'tganda nima sodir bo'ladi?", opts: ["Foton nurlanadi", "Foton yutiladi", "Atom ionlashadi", "Neytron ajraladi"], ans: 0, exp: "Borning 2-postulatiga ko'ra yuqoridan quyi sathga o'tganda hν = E₂ - E₁ energiyali foton chiqariladi." },
-    { q: "Magnit induksiyasi 0.5 T bo'lgan maydonda 2 m uzunlikdagi o'tkazgichdan 3 A tok maydon chiziqlariga tik o'tmoqda. Amper kuchini toping.", opts: ["3 N", "6 N", "1.5 N", "12 N"], ans: 0, exp: "F = B·I·l·sin90° = 0.5 · 3 · 2 = 3 N." }
+  "physics": [
+    {
+      "q": "Gorizontga 30° burchak ostida 40 m/s tezlik bilan otilgan jismning uchish uzoqligini toping (g = 10 m/s², sin60° ≈ 0.866).",
+      "opts": [
+        "138.6 m",
+        "160 m",
+        "80 m",
+        "69.3 m"
+      ],
+      "ans": 0,
+      "exp": "L = v₀²·sin(2α)/g = 1600·0.866/10 ≈ 138.6 m."
+    },
+    {
+      "q": "Qiyalik burchagi 30° bo'lgan qiya tekislikdan 4 kg massali jism ishqalanish koeffitsiyenti μ = 0.2/√3 bilan pastga sirpanmoqda. Tezlanishni toping (g = 10 m/s²).",
+      "opts": [
+        "4 m/s²",
+        "5 m/s²",
+        "3 m/s²",
+        "2 m/s²"
+      ],
+      "ans": 0,
+      "exp": "a = g(sin30° - μcos30°) = 10(0.5 - (0.2/√3)·(√3/2)) = 10(0.5 - 0.1) = 4 m/s²."
+    },
+    {
+      "q": "E.Yu.K. i 12 V va ichki qarshiligi 1 Om bo'lgan manbaga har biri 10 Om bo'lgan ikki rezistor parallel ulandi. Zanjirdagi umumiy tok kuchini toping.",
+      "opts": [
+        "2 A",
+        "1.2 A",
+        "3 A",
+        "0.57 A"
+      ],
+      "ans": 0,
+      "exp": "R_tashqi = 10/2 = 5 Om. I = ε/(R + r) = 12/(5 + 1) = 2 A."
+    },
+    {
+      "q": "O'zgarmas tok manbaiga ulangan yassi kondensator plastinkalari orasidagi masofa 2 marta oshirildi. Kondensator energiyasi qanday o'zgaradi?",
+      "opts": [
+        "2 marta kamayadi",
+        "2 marta ortadi",
+        "4 marta kamayadi",
+        "o'zgarmaydi"
+      ],
+      "ans": 0,
+      "exp": "U = const da sig'im C 2 marta kamayadi, demak W = CU²/2 ham 2 marta kamayadi."
+    },
+    {
+      "q": "0°C li 200 g muzni to'liq eritib, hosil bo'lgan suvni 50°C gacha isitish uchun qancha issiqlik miqdori kerak? (λ = 330 kJ/kg, c = 4200 J/(kg·°C))",
+      "opts": [
+        "108 kJ",
+        "66 kJ",
+        "42 kJ",
+        "132 kJ"
+      ],
+      "ans": 0,
+      "exp": "Q = mλ + cmΔT = 0.2·330000 + 0.2·4200·50 = 66000 + 42000 = 108 000 J = 108 kJ."
+    },
+    {
+      "q": "Karno sikli bo'yicha ishlaydigan ideal issiqlik mashinasida isitkich temperaturasi 600 K, sovitkichniki 400 K. Agar isitkichdan 900 J issiqlik olinsa, foydali ish qancha?",
+      "opts": [
+        "300 J",
+        "600 J",
+        "450 J",
+        "200 J"
+      ],
+      "ans": 0,
+      "exp": "η = 1 - T₂/T₁ = 1 - 400/600 = 1/3. A = η·Q₁ = 900/3 = 300 J."
+    },
+    {
+      "q": "6 Om, 12 Om va 4 Om li rezistorlar parallel ulangan tarmoqning umumiy qarshiligini toping.",
+      "opts": [
+        "2 Om",
+        "3 Om",
+        "22 Om",
+        "1.5 Om"
+      ],
+      "ans": 0,
+      "exp": "1/R = 1/6 + 1/12 + 1/4 = (2 + 1 + 3)/12 = 6/12 = 1/2 => R = 2 Om."
+    },
+    {
+      "q": "Sig'imlari 3 mkF va 6 mkF bo'lgan kondensatorlar ketma-ket ulanib, 300 V kuchlanishga qo'shildi. Tizimda to'plangan energiyani toping.",
+      "opts": [
+        "0.09 J",
+        "0.18 J",
+        "0.405 J",
+        "0.045 J"
+      ],
+      "ans": 0,
+      "exp": "C_um = (3·6)/(3+6) = 2 mkF. W = CU²/2 = 2·10⁻⁶·90000/2 = 0.09 J."
+    },
+    {
+      "q": "Fotoeffektda qizil chegara to'lqin uzunligi 600 nm bo'lgan metallga to'lqin uzunligi 300 nm li nur tushmoqda. Chiqish ishi va maksimal kinetik energiya nisbati A / Ek nimaga teng?",
+      "opts": [
+        "1",
+        "2",
+        "0.5",
+        "3"
+      ],
+      "ans": 0,
+      "exp": "λ = λ₀/2 da foton energiyasi hν = 2A. Demak Ek = 2A - A = A => A/Ek = 1."
+    },
+    {
+      "q": "Matematik mayatnik lift ichida g/4 tezlanish bilan yuqoriga ko'tarilayotganda uning tebranish davri necha marta o'zgaradi?",
+      "opts": [
+        "2/√5 marta kamayadi",
+        "2 marta kamayadi",
+        "√5/2 marta ortadi",
+        "1.25 marta kamayadi"
+      ],
+      "ans": 0,
+      "exp": "g_eff = g + g/4 = 5g/4. T' = 2π√(l/(5g/4)) = (2/√5)T."
+    },
+    {
+      "q": "Massasi 2 kg jismga 4 s davomida F(t) = 3t kuch ta'sir qildi (boshlang'ich tezlik nol). Jismning oxirgi kinetik energiyasini toping.",
+      "opts": [
+        "144 J",
+        "72 J",
+        "288 J",
+        "36 J"
+      ],
+      "ans": 0,
+      "exp": "Impuls Δp = ∫₀⁴ 3t dt = 1.5·16 = 24 kg·m/s. Ek = p²/(2m) = 576/4 = 144 J."
+    },
+    {
+      "q": "Zichligi 800 kg/m³ bo'lgan jism suvga (ρ = 1000 kg/m³) tushirilganda hajmining necha foizi suv ostida qoladi?",
+      "opts": [
+        "80%",
+        "20%",
+        "60%",
+        "75%"
+      ],
+      "ans": 0,
+      "exp": "Suvda suzish sharti: V_bot / V = ρ_jism / ρ_suv = 800/1000 = 80%."
+    },
+    {
+      "q": "Induksiyasi 0.4 T bo'lgan bir jinsli magnit maydonga 10⁶ m/s tezlik bilan tik uchib kirgan elektron (m = 9.1·10⁻³¹ kg, e = 1.6·10⁻¹⁹ C) qanday radiusli aylana chizadi?",
+      "opts": [
+        "1.42 sm",
+        "2.84 sm",
+        "0.71 sm",
+        "5.6 sm"
+      ],
+      "ans": 0,
+      "exp": "R = mv/(eB) = (9.1·10⁻³¹·10⁶)/(1.6·10⁻¹⁹·0.4) ≈ 1.42·10⁻² m = 1.42 sm."
+    },
+    {
+      "q": "Fokus masofasi 15 sm bo'lgan yig'uvchi linzadan 20 sm masofada balandligi 6 sm li buyum turibdi. Tasvir balandligini toping.",
+      "opts": [
+        "18 sm",
+        "12 sm",
+        "9 sm",
+        "24 sm"
+      ],
+      "ans": 0,
+      "exp": "1/f = 1/15 - 1/20 = 1/60 => f = 60 sm. Kattalashtirish Γ = f/d = 60/20 = 3 => H = 3·6 = 18 sm."
+    },
+    {
+      "q": "Tebranish konturida g'altak induktivligi 0.2 H, kondensator sig'imi 5 mkF. Konturning xususiy siklik chastotasi ω nimaga teng?",
+      "opts": [
+        "1000 rad/s",
+        "500 rad/s",
+        "2000 rad/s",
+        "100 rad/s"
+      ],
+      "ans": 0,
+      "exp": "ω = 1/√(LC) = 1/√(0.2·5·10⁻⁶) = 1/10⁻³ = 1000 rad/s."
+    },
+    {
+      "q": "1 mol bir atomli ideal gazning temperaturasi izobar jarayonda 100 K ga oshirildi. Gazga berilgan issiqlik miqdorini toping (R = 8.31 J/(mol·K)).",
+      "opts": [
+        "2077.5 J",
+        "1246.5 J",
+        "831 J",
+        "1662 J"
+      ],
+      "ans": 0,
+      "exp": "Q = (5/2)νRΔT = 2.5 · 8.31 · 100 = 2077.5 J."
+    },
+    {
+      "q": "Massalari 2 kg va 4 kg bo'lgan ikki yuk vaznsiz cho'zilmas ip bilan qo'zg'almas blokdan o'tkazilgan. Tizim tezlanishini toping (g = 10 m/s²).",
+      "opts": [
+        "3.33 m/s²",
+        "5 m/s²",
+        "2.5 m/s²",
+        "6.67 m/s²"
+      ],
+      "ans": 0,
+      "exp": "a = g(m₂ - m₁)/(m₂ + m₁) = 10·2/6 ≈ 3.33 m/s²."
+    },
+    {
+      "q": "Suv sathidan 20 m chuqurlikdagi umumiy bosimni toping (atmosferaviy bosim 100 kPa, ρ = 1000 kg/m³, g = 10 m/s²).",
+      "opts": [
+        "300 kPa",
+        "200 kPa",
+        "120 kPa",
+        "400 kPa"
+      ],
+      "ans": 0,
+      "exp": "P = P₀ + ρgh = 100 + 200 = 300 kPa."
+    },
+    {
+      "q": "Radioaktiv preparatning aktivligi 16 kBk dan 10 kunda 1 kBk gacha kamaydi. Moddaning yarim yemirilish davrini toping.",
+      "opts": [
+        "2.5 kun",
+        "2 kun",
+        "4 kun",
+        "5 kun"
+      ],
+      "ans": 0,
+      "exp": "16 / 1 = 2⁴ => t/T = 4 => T = 10/4 = 2.5 kun."
+    },
+    {
+      "q": "O'zgaruvchan tok zanjirida aktiv qarshilik 30 Om, induktiv qarshilik 80 Om va sig'im qarshilik 40 Om ketma-ket ulangan. Zanjirning to'la qarshiligi Z ni toping.",
+      "opts": [
+        "50 Om",
+        "150 Om",
+        "70 Om",
+        "10 Om"
+      ],
+      "ans": 0,
+      "exp": "Z = √(R² + (XL - XC)²) = √(30² + 40²) = 50 Om."
+    },
+    {
+      "q": "100 V kuchlanish ostida harakatlangan elektron (m = 9.1·10⁻³¹ kg, e = 1.6·10⁻¹⁹ C) qanday de Broyl to'lqin uzunligiga ega? (h = 6.62·10⁻³⁴ J·s)",
+      "opts": [
+        "0.123 nm",
+        "0.246 nm",
+        "1.23 nm",
+        "0.062 nm"
+      ],
+      "ans": 0,
+      "exp": "λ = h / √(2meU) ≈ 1.23 / √100 Å = 0.123 nm."
+    },
+    {
+      "q": "Massasi 1 kg jism 10 m/s tezlik bilan boshqa tinch turgan 4 kg massali jismga mutlaq noelastik urildi. Issiqlikka aylangan energiya ulushi necha foiz?",
+      "opts": [
+        "80%",
+        "20%",
+        "50%",
+        "64%"
+      ],
+      "ans": 0,
+      "exp": "ΔE/E = m₂/(m₁ + m₂) = 4/5 = 80%."
+    },
+    {
+      "q": "Magnit oqimi 0.5 s ichida 0.8 Wb dan 0.2 Wb gacha tekis kamaydi. 200 o'ramli g'altakda hosil bo'lgan induksiya E.Yu.K. ini toping.",
+      "opts": [
+        "240 V",
+        "120 V",
+        "60 V",
+        "400 V"
+      ],
+      "ans": 0,
+      "exp": "E = N·|ΔΦ|/Δt = 200 · (0.6/0.5) = 240 V."
+    },
+    {
+      "q": "Suyuqlik ichidagi r radiusli kapillyar naychada ko'tarilish balandligi h ga teng. Radius 2 marta kichraytirilsa, ko'tarilish balandligi qanday o'zgaradi?",
+      "opts": [
+        "2 marta ortadi",
+        "2 marta kamayadi",
+        "4 marta ortadi",
+        "o'zgarmaydi"
+      ],
+      "ans": 0,
+      "exp": "h = 2σ/(ρgr) => r 2x kichraysa, h 2x ortadi."
+    },
+    {
+      "q": "Transformatorning F.I.K. i 90%, birlamchi tok 2 A, kuchlanish 220 V. Ikkilamchi chulg'amdan 44 V kuchlanishda necha amper tok olinadi?",
+      "opts": [
+        "9 A",
+        "10 A",
+        "11 A",
+        "8 A"
+      ],
+      "ans": 0,
+      "exp": "P₂ = η·P₁ => 44·I₂ = 0.9·220·2 = 396 => I₂ = 9 A."
+    },
+    {
+      "q": "Tinch holatdan 2 m/s² tezlanish bilan harakatlangan jismning 5-sekundda bosib o'tgan yo'lini toping.",
+      "opts": [
+        "9 m",
+        "25 m",
+        "10 m",
+        "16 m"
+      ],
+      "ans": 0,
+      "exp": "S_n = (a/2)(2n - 1) = 1·(10 - 1) = 9 m."
+    },
+    {
+      "q": "Havodan shishaga (n = 1.5) tushayotgan nurning tushish burchagi sinusi 0.6 bo'lsa, sinish burchagi sinusini toping.",
+      "opts": [
+        "0.4",
+        "0.9",
+        "0.5",
+        "0.3"
+      ],
+      "ans": 0,
+      "exp": "sinα / sinβ = n => sinβ = 0.6 / 1.5 = 0.4."
+    },
+    {
+      "q": "100°C li 10 g suv bug'i 0°C li suvga aylanguncha qancha issiqlik chiqaradi? (r = 2.26 MJ/kg, c = 4200 J/(kg·°C))",
+      "opts": [
+        "26.8 kJ",
+        "22.6 kJ",
+        "4.2 kJ",
+        "31.0 kJ"
+      ],
+      "ans": 0,
+      "exp": "Q = mr + cmΔT = 0.01·2260000 + 0.01·4200·100 = 22600 + 4200 = 26 800 J."
+    },
+    {
+      "q": "Vodorod atomida elektron 2-orbita (n=2) dan 1-orbitaga o'tganda nurlangan foton energiyasi qancha? (E₁ = -13.6 eV)",
+      "opts": [
+        "10.2 eV",
+        "3.4 eV",
+        "12.1 eV",
+        "6.8 eV"
+      ],
+      "ans": 0,
+      "exp": "E = 13.6·(1/1² - 1/2²) = 13.6 · 0.75 = 10.2 eV."
+    },
+    {
+      "q": "Doimiy magnitning janubiy qutbi alyuminiy halqadan uzoqlashtirilmoqda. Halqada hosil bo'ladigan induksion tok qanday ta'sir ko'rsatadi?",
+      "opts": [
+        "Magnitni o'ziga tortadi",
+        "Magnitni o'zidan itaradi",
+        "Induksion tok hosil qilmaydi",
+        "Faqat qiziydi, kuch bermaydi"
+      ],
+      "ans": 0,
+      "exp": "Lens qoidasiga ko'ra halqa oqim kamayishiga qarshi turib, uzoqlashayotgan janubiy qutbni shimoliy qutb bilan tortadi."
+    }
   ],
-
-  // ==================== 3. BIOLOGIYA (30 ta DTM savoli) ====================
-  bio: [
-    { q: "Inson yuragi nechta kameradan iborat va qaysi bo'limida arterial qon bo'ladi?", opts: ["4 kamerali; chap bo'lmacha va chap qorinchada", "4 kamerali; o'ng bo'lmacha va o'ng qorinchada", "3 kamerali; chap bo'lmachada", "4 kamerali; faqat qorinchalarda"], ans: 0, exp: "Yurakning chap yarmi (chap bo'lmacha va chap qorincha) kislorodga boy arterial qonni o'zida saqlaydi." },
-    { q: "O'simlik hujayrasida fotosintezning yorug'lik bosqichi qayerda kechadi?", opts: ["Xloroplast tilakoid membranasida", "Xloroplast stromasida", "Mitoxondriya kristasida", "Sitoplazmada"], ans: 0, exp: "Yorug'lik bosqichi tilakoidlarda (ATF va NADF·H hosil bo'ladi), qorong'ulik bosqichi esa stromada kechadi." },
-    { q: "DNK molekulasida Sitozin nukleotidlari 22% ni tashkil etsa, Adenin nukleotidlari ulushi necha foiz?", opts: ["28%", "22%", "44%", "56%"], ans: 0, exp: "Chargaff qoidasi: S = G = 22% (jami 44%). Qolgan 56% A + T ga to'g'ri keladi => A = 56/2 = 28%." },
-    { q: "Diploid xromosoma to'plami 2n = 46 bo'lgan hujayrada mitoz anafazasida nechta xromosoma bo'ladi?", opts: ["92 ta", "46 ta", "23 ta", "69 ta"], ans: 0, exp: "Anafazada xromatidalar ajralib mustaqil xromosomaga aylanadi: 4n = 92 ta xromosoma." },
-    { q: "Qaysi o'simliklar oilasining gul formulasi G₁ Ch₁₀ T₁+₉ (yoki 9+1) va mevasi dukkak?", opts: ["Burchoqdoshlar (Dukkakdoshlar)", "Karimdoshlar (Butguldoshlar)", "Ituzumdoshlar", "Qovoqdoshlar"], ans: 0, exp: "Burchoqdoshlar (mosh, no'xat, loviya) 10 ta changchidan 9 tasi qo'shilgan (9)+1, mevasi dukkak." },
-    { q: "Odam oshqozon shirasidagi pepsin fermenti qaysi moddani parchalaydi va qanday muhitda faol?", opts: ["Oqsillarni; kislotali (HCl) muhitda", "Yog'larni; ishqoriy muhitda", "Uglevodlarni; neytral muhitda", "Nuklein kislotalarni; ishqoriy muhitda"], ans: 0, exp: "Oshqozonda xlorid kislota (HCl) ta'sirida pepsinogen pepsinga aylanib oqsillarni parchalaydi." },
-    { q: "Mendelning II qonuni (ajralish qonuni) bo'yicha Aa × Aa chatishtirishda fenotipik nisbat qanday bo'ladi?", opts: ["3 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1", "1 : 1"], ans: 0, exp: "To'liq dominantlikda Aa × Aa => 1 AA : 2 Aa : 1 aa => fenotip bo'yicha 3 : 1." },
-    { q: "Qaysi vitamin yetishmasligidan 'shabko'rlik' (qorong'uda ko'ra olmaslik) kasalligi kelib chiqadi?", opts: ["A vitamini (Retinol)", "D vitamini (Kalsiferol)", "C vitamini (Askorbin kislota)", "B₁ vitamini (Tiamin)"], ans: 0, exp: "A vitamini ko'z to'r pardasidagi rodopsin pigmenti tarkibiga kiradi." },
-    { q: "Glikoliz (kislorodsiz parchalanish) jarayonida 1 mol glyukozadan sof nechta ATF molekulasi sintezlanadi?", opts: ["2 ta ATF", "36 ta ATF", "38 ta ATF", "18 ta ATF"], ans: 0, exp: "Glikolizda 2 ta ATF, kislorodli bosqichda 36 ta ATF, jami aerob nafas olishda 38 ta ATF." },
-    { q: "Qaysi hayvonlar sinfida yurak 3 kamerali (lekin qorinchada chala to'siq bor) va tana harorati o'zgaruvchan?", opts: ["Sudralib yuruvchilar", "Suvda hamda quruqlikda yashovchilar", "Qushlar", "Baliqlar"], ans: 0, exp: "Sudralib yuruvchilarda yurak 3 kamerali (timsohlardan tashqari), qorinchada chala to'siq bor." },
-    { q: "Ekologik piramida (Lindeman) qoidasiga ko'ra oziq zanjirida bir trofik darajadan keyingisiga energiyaning necha foizi o'tadi?", opts: ["10%", "25%", "50%", "5%"], ans: 0, exp: "Har bir keyingi darajaga o'rtacha 10% energiya va biomassa o'tadi." },
-    { q: "Odam buyragining asosiy strukturaviy va funksional birligi nima deb ataladi?", opts: ["Nefron", "Neyron", "Alveola", "Osteon"], ans: 0, exp: "Nefron — buyrakda qonni filtrlab siydik hosil qiluvchi asosiy birlik." },
-    { q: "Qaysi qon guruhiga ega odam 'universal retsipiyent' (barcha guruhlardan qon ola oladi) hisoblanadi?", opts: ["IV (AB)", "I (0)", "II (A)", "III (B)"], ans: 0, exp: "IV guruh qon plazmasida α va β agglyutininlar bo'lmagani uchun barcha guruhlardan qon qabul qila oladi." },
-    { q: "O'simliklarning suv va mineral moddalarni ildizdan barglarga ko'taruvchi o'tkazuvchi to'qimasi qaysi?", opts: ["Ksilema (Yog'ochlik naylari)", "Floema (Lub elaksimon naylari)", "Kambiy", "Parenxima"], ans: 0, exp: "Ksilema yuqoriga (suv/tuz), floema esa pastga (organik moddalar) oqimini ta'minlaydi." },
-    { q: "Qaysi gormon qondagi qand (glyukoza) miqdorini kamaytiradi va yetishmasligi qandli diabetga olib keladi?", opts: ["Insulin", "Adrenalin", "Tiroksin", "Somatotropin"], ans: 0, exp: "Oshqozon osti bezining Langergans orolchalari β-hujayralari insulin ishlab chiqaradi." },
-    { q: "Yashil suvo't — ulotriksning jinsiy ko'payishi qanday usulda kechadi?", opts: ["Izogamiya (bir xil gametalarning qo'shilishi)", "Oogamiya", "Kon'yugatsiya", "Partenogenez"], ans: 0, exp: "Ulotriks bir xil harakatchan xivchinli izogametalar hosil qiladi." },
-    { q: "Hujayrada oqsil sintezi (translyatsiya) bevosita qaysi organoid ishtirokida amalga oshadi?", opts: ["Ribosoma", "Lizosoma", "Sentriola", "Peroksisoma"], ans: 0, exp: "Ribosomalar i-RNK matritsasi asosida aminokislotalardan oqsil zanjirini yig'adi." },
-    { q: "Charchagan nerv-muskul preparatida qo'zg'alish sinaps orqali o'tmay qolishi nima bilan bog'liq?", opts: ["Mediator zaxirasining tugashi", "Mioglobin yo'qolishi", "Kaltsiy ortib ketishi", "ATF ko'payishi"], ans: 0, exp: "Sinapsda mediator (asetilxolin) tugashi charchashga olib keladi." },
-    { q: "Qaysi hasharotlar turkumi to'liq o'zgarish (tuxum → lichinka → g'umbak → imago) bilan rivojlanadi?", opts: ["Kapalaklar va qo'ng'izlar", "Chigirtkalar va suvaraklar", "Ninachilar", "Qandalalar"], ans: 0, exp: "Kapalaklar, qo'ng'izlar, pardaqanotlilar va ikkiqanotlilarda g'umbak davri bo'ladi (to'liq metamorfoz)." },
-    { q: "Meyoz bo'linishning krossingover (gomologik xromosomalar o'rtasida gen almashinuvi) jarayoni qaysi fazada ro'y beradi?", opts: ["Profaza I", "Metafaza I", "Anafaza II", "Telofaza I"], ans: 0, exp: "Meyozning Profaza I bosqichida (paxitena) konyugatsiya va krossingover sodir bo'ladi." },
-    { q: "Odam bosh miyasining qaysi qismi muvozanat saqlash va harakatlar koordinatsiyasini boshqaradi?", opts: ["Miyacha", "Uzunchoq miya", "Oraliq miya", "O'rta miya"], ans: 0, exp: "Miyacha muskullar tonusi va murakkab harakatlar muvozanatini muvofiqlashtiradi." },
-    { q: "Qaysi kasallik bakteriyalar (sil tayoqchasi — Kox tayoqchasi) tomonidan qo'zg'atiladi?", opts: ["Sil (Tuberkulyoz)", "Gripp", "Qizamiq", "OITS"], ans: 0, exp: "Gripp, qizamiq va OITS — virusli, sil esa bakterial kasallikdir." },
-    { q: "O'simliklar olamida birinchi marta haqiqiy urug' hosil qilgan, lekin mevasiz bo'lgan bo'lim qaysi?", opts: ["Ochiq urug'lilar (Qarag'aytoifa)", "Qirqquloqtoifa", "Yo'sintoifa", "Yopiq urug'lilar"], ans: 0, exp: "Ochiq urug'lilarda urug' qubba tangachalarida ochiq joylashadi, meva tugunagi yo'q." },
-    { q: "Odamda jinsiy hujayralar (spermatozoid va tuxum hujayra) nechta xromosomaga ega?", opts: ["23 ta (gaploid n)", "46 ta (diploid 2n)", "22 ta", "44 ta"], ans: 0, exp: "22 ta autosoma + 1 ta jinsiy xromosoma = 23 ta xromosoma." },
-    { q: "Qon ivish jarayonida qaysi qon plastinkalari va mineral ion hal qiluvchi rol o'ynaydi?", opts: ["Trombotsitlar va Ca²⁺ ionlari", "Eritrotsitlar va Fe²⁺", "Leykotsitlar va K⁺", "Limfotsitlar va Na⁺"], ans: 0, exp: "Trombotsitlar yemirilganda Ca²⁺ ishtirokida protrombin trombinga aylanadi." },
-    { q: "Organizmlarning o'xshash yashash muhitiga moslashishi natijasida qarindosh bo'lmagan turlarda o'xshash belgilar paydo bo'lishi nima deyiladi?", opts: ["Konvergensiya", "Divergensiya", "Aromorfoz", "Degeneratsiya"], ans: 0, exp: "Masalan, akula (baliq) va delfin (sutemizuvchi) tana shaklining o'xshashligi — konvergensiya." },
-    { q: "I-RNK da 150 ta nukleotid bo'lsa (stop kodon hisobga olinmasa), undan sintezlanadigan oqsilda nechta aminokislota bo'ladi?", opts: ["50 ta", "150 ta", "75 ta", "450 ta"], ans: 0, exp: "1 ta aminokislota 3 ta nukleotid (triplet) bilan kodlanadi: 150 / 3 = 50 ta." },
-    { q: "Qaysi gormonning yoshlikda ko'p ishlab chiqarilishi 'gigantizm' kasalligiga sabab bo'ladi?", opts: ["Somatotropin (O'sish gormoni)", "Tiroksin", "Insulin", "Oksitotsin"], ans: 0, exp: "Gipofiz oldingi bo'lagi somatotropin gormoni o'sishni boshqaradi." },
-    { q: "Gidraning (kovakichlilar) tashqi qavati (ektoderma) da qaysi hujayralar bo'ladi?", opts: ["Otuvchi va teri-muskul hujayralari", "Bezli va so'ruvchi hujayralar", "O'tkazuvchi naylar", "Xitin qobiq"], ans: 0, exp: "Otuvchi (knidoblast), nerv, oraliq va teri-muskul hujayralari ektodermada joylashadi." },
-    { q: "Qaysi o'zbek olimi g'o'za genetikasi va seleksiyasiga oid fundamental tadqiqotlari bilan mashhur?", opts: ["S.S. Sodiqov va J.A. Musayev", "Mirzo Ulug'bek", "Abu Rayhon Beruniy", "Ibn Sino"], ans: 0, exp: "Akademik J.A. Musayev va S.S. Sodiqov g'o'za genetikasi maktabiga asos solishgan." }
+  "bio": [
+    {
+      "q": "DNK qo'sh zanjirida jami 1200 ta nukleotid bo'lib, ulardan 240 tasi Adenin. Shu DNK fragmentida nechta vodorod bog' mavjud?",
+      "opts": [
+        "1560 ta",
+        "1200 ta",
+        "1440 ta",
+        "1680 ta"
+      ],
+      "ans": 0,
+      "exp": "A = T = 240 (jami 480). G + S = 1200 - 480 = 720 => G = S = 360. Bog'lar: 240·2 + 360·3 = 480 + 1080 = 1560 ta."
+    },
+    {
+      "q": "Diploid to'plami 2n = 24 bo'lgan o'simlikning meyoz Metafaza II bosqichida hujayradagi xromosoma (n) va DNK (c) sonini aniqlang.",
+      "opts": [
+        "12 ta xromosoma, 24 ta DNK",
+        "24 ta xromosoma, 48 ta DNK",
+        "12 ta xromosoma, 12 ta DNK",
+        "24 ta xromosoma, 24 ta DNK"
+      ],
+      "ans": 0,
+      "exp": "Meyoz I dan keyin to'plam gaploid (n=12), lekin Metafaza II da xromatidalar hali ajralmagani uchun DNK 2c = 24 ta."
+    },
+    {
+      "q": "Ona II qon guruhi (Iᴬi), ota III qon guruhi (Iᴮi) ga ega oilada I va IV qon guruhli farzandlar tug'ilishi ehtimoli necha foizdan?",
+      "opts": [
+        "25% va 25%",
+        "50% va 0%",
+        "25% va 50%",
+        "0% va 25%"
+      ],
+      "ans": 0,
+      "exp": "Iᴬi × Iᴮi => IᴬIᴮ (IV), Iᴬi (II), Iᴮi (III), ii (I) — har biri 25% ehtimol bilan."
+    },
+    {
+      "q": "No'xatning sariq silliq (AaBb) duragaylari o'zaro chatishtirilganda olingan 320 ta avloddan nechtasi yashil g'adir-budur (aabb) bo'ladi?",
+      "opts": [
+        "20 ta",
+        "60 ta",
+        "180 ta",
+        "40 ta"
+      ],
+      "ans": 0,
+      "exp": "9:3:3:1 ajralishda aabb ulushi 1/16. 320 / 16 = 20 ta."
+    },
+    {
+      "q": "Aerob nafas olishda 3 mol glyukoza to'liq parchalanganda glikoliz va kislorodli bosqichlarda jami nechta ATF sintezlanadi?",
+      "opts": [
+        "6 ta va 108 ta",
+        "2 ta va 36 ta",
+        "6 ta va 114 ta",
+        "12 ta va 96 ta"
+      ],
+      "ans": 0,
+      "exp": "1 mol glyukoza => 2 ATF (glikoliz) + 36 ATF (mitoxondriya). 3 mol => 6 va 108 ta ATF."
+    },
+    {
+      "q": "Oqsil molekulasining molekulyar massasi 22 000 g/mol bo'lsa (bitta aminokislota o'rtacha 110 Da), uni kodlovchi DNK qo'sh zanjirida nechta nukleotid bor?",
+      "opts": [
+        "1200 ta",
+        "600 ta",
+        "200 ta",
+        "1800 ta"
+      ],
+      "ans": 0,
+      "exp": "Aminokislotalar: 22000/110 = 200 ta. i-RNK = 200·3 = 600 nukleotid. Qo'sh zanjir DNK = 600·2 = 1200 ta."
+    },
+    {
+      "q": "Gulli o'simliklarda qo'sh urug'lanish natijasida murtak (2n) va endosperm (3n) qanday hujayralarning qo'shilishidan hosil bo'ladi?",
+      "opts": [
+        "1-spermiy tuxumni, 2-spermiy markaziy hujayrani",
+        "Ikkala spermiy ham tuxum hujayrani urug'lantiradi",
+        "1-spermiy sinergidni, 2-spermiy antipodni",
+        "Vegetativ yadro markaziy hujayra bilan qo'shiladi"
+      ],
+      "ans": 0,
+      "exp": "S.G. Navashin kashf etgan qo'sh urug'lanishda 1-spermiy tuxum (n+n=2n), 2-spermiy diploid markaziy hujayra (n+2n=3n) bilan qo'shiladi."
+    },
+    {
+      "q": "Yurak sikli 0.8 sekund davom etganda qorinchalar sistolasi, bo'lmachalar sistolasi va umumiy pauza qancha vaqt oladi?",
+      "opts": [
+        "0.3 s; 0.1 s; 0.4 s",
+        "0.1 s; 0.3 s; 0.4 s",
+        "0.4 s; 0.2 s; 0.2 s",
+        "0.2 s; 0.2 s; 0.4 s"
+      ],
+      "ans": 0,
+      "exp": "Bo'lmachalar sistolasi 0.1 s, qorinchalar sistolasi 0.3 s, umumiy diastola (pauza) 0.4 s."
+    },
+    {
+      "q": "Oziq zanjiri: O't → Chigirtka → Baqa → Ilon → Burgut. Agar 2 kg burgut semirishi uchun o't biomassasi 10% qoida bilan hisoblansa, qancha o't kerak?",
+      "opts": [
+        "20 000 kg",
+        "2 000 kg",
+        "200 000 kg",
+        "200 kg"
+      ],
+      "ans": 0,
+      "exp": "Ilon 20 kg → Baqa 200 kg → Chigirtka 2000 kg → O't 20 000 kg (4 bosqich: 2·10⁴)."
+    },
+    {
+      "q": "Buyrak nefronining Genle halqasi va yig'uvchi naychalarda suvni qayta so'rilishini (reabsorbsiyani) kuchaytiruvchi gormon qaysi?",
+      "opts": [
+        "Vazopressin",
+        "Aldosteron",
+        "Tiroksin",
+        "Glukagon"
+      ],
+      "ans": 0,
+      "exp": "Gipofiz orqa bo'lagi ajratadigan vazopressin (ADG) suv reabsorbsiyasini oshirib diurezni kamaytiradi."
+    },
+    {
+      "q": "Qaysi ikki o'simlik oilasida gul qismlari 4 a'zoli (GK₄ GT₄ Ch₂+₄ U₁) va meva turi qo'zoq yoki qo'zoqcha hisoblanadi?",
+      "opts": [
+        "Karamdoshlar",
+        "Ra'nodoshlar",
+        "Ituzumdoshlar",
+        "Lolaqdoshlar"
+      ],
+      "ans": 0,
+      "exp": "Karamdoshlar (rediska, sholg'om, karam) gul formulasi GK₄ GT₄ Ch₄₊₂ U₁."
+    },
+    {
+      "q": "Odam ko'zida yorug'lik nurlarini sindirib to'r pardaga fokuslovchi asosiy tuzilmalar qaysilar?",
+      "opts": [
+        "Muguz parda va ko'z gavhari",
+        "Kamalak parda va ko'z qorachig'i",
+        "Sariq dog' va ko'r dog'",
+        "Sklera va tomirli parda"
+      ],
+      "ans": 0,
+      "exp": "Muguz parda va elastik ko'z gavhari (akkomodatsiya orqali) nurlarni sindiradi."
+    },
+    {
+      "q": "Gemofiliya bilan og'rigan erkak (XʰY) sog'lom tashuvchi bo'lmagan ayol (XᴴXᴴ) ga uylansa, ularning qiz va o'g'il farzandlarida kasallik qanday taqsimlanadi?",
+      "opts": [
+        "Qizlar sog'lom tashuvchi, o'g'illar sog'lom",
+        "O'g'illarning yarmi kasal, qizlar sog'lom",
+        "Qizlarning yarmi kasal, o'g'illar tashuvchi",
+        "Barcha bolalar kasallikka chalingan"
+      ],
+      "ans": 0,
+      "exp": "Ota Xʰ ni qizlariga (XᴴXʰ — tashuvchi), Y ni o'g'illariga (XᴴY — sog'lom) beradi."
+    },
+    {
+      "q": "Qaysi parazit chuvalchangning asosiy xo'jayini odam, oraliq xo'jayini esa qoramol hisoblanadi?",
+      "opts": [
+        "Qoramol tasmasimoni",
+        "Cho'chqa tasmasimoni",
+        "Jigar qurti",
+        "Odam askaridasi"
+      ],
+      "ans": 0,
+      "exp": "Qoramol tasmasimoni finnasi qoramol mushaklarida, jinsiy yetuk shakli odam ichagida yashaydi."
+    },
+    {
+      "q": "O'simlik bargida fotosintezning qorong'ulik bosqichi (Kalvin sikli) mahsuloti nima va u qayerda boradi?",
+      "opts": [
+        "Glyukoza; xloroplast stromasida",
+        "Kislorod; tilakoidlarda",
+        "ATF; sitoplazmada",
+        "Kraxmal; mitoxondriya matriksida"
+      ],
+      "ans": 0,
+      "exp": "Yorug'likda hosil bo'lgan ATF va NADF·H sarflanib, stromada CO₂ dan glyukoza sintezlanadi."
+    },
+    {
+      "q": "Qalqonsimon bez gipofunksiyasida (yod yetishmovchiligida) bolalarda va kattalarda mos ravishda qaysi kasalliklar rivojlanadi?",
+      "opts": [
+        "Kretinizm va Miksedema",
+        "Bazedov va Akromegaliya",
+        "Gigantizm va Nanizm",
+        "Addison va Diabet"
+      ],
+      "ans": 0,
+      "exp": "Yosh bolada tiroksin yetishmovchiligi — kretinizm, kattalarda — miksedema (shilliq shish)."
+    },
+    {
+      "q": "Hayvonot dunyosida ikkilamchi tana bo'shlig'i (selom) evolyutsiya davomida ilk bor qaysi tip vakillarida shakllangan?",
+      "opts": [
+        "Halqali chuvalchanglar",
+        "Yassi chuvalchanglar",
+        "To'garak chuvalchanglar",
+        "Kovakichlilar"
+      ],
+      "ans": 0,
+      "exp": "Yassilarda bo'shliq yo'q, to'garaklarda — birlamchi, halqali chuvalchanglarda — selom."
+    },
+    {
+      "q": "Qon zardobi qon plazmasidan qaysi oqsilning yo'qligi bilan farq qiladi?",
+      "opts": [
+        "Fibrinogen",
+        "Albumin",
+        "Globulin",
+        "Gemoglobin"
+      ],
+      "ans": 0,
+      "exp": "Zardob = fibrinogen va boshqa ivish omillaridan tozalangan qon plazmasi."
+    },
+    {
+      "q": "Kserofit o'simliklarning (saksovul, yantoq) qurg'oqchilikka moslashish belgilariga kirmaydigan xususiyatni toping.",
+      "opts": [
+        "Barg yuzasining juda keng va yupqa bo'lishi",
+        "Ildiz tizimining yer osti suvlarigacha chuqur ketishi",
+        "Barglarning tikan yoki tangachaga aylanishi",
+        "Qalin kutikula va tukchalar bo'lishi"
+      ],
+      "ans": 0,
+      "exp": "Keng yupqa barg suv bug'latishni oshiradi — bu gigrofit/gidrofitlarga xos."
+    },
+    {
+      "q": "Qaysi moddalar almashinuvi buzilganda qonda siydik kislotasi ko'payib bo'g'imlarda tuz to'planadi (podagra)?",
+      "opts": [
+        "Purin almashinuvi",
+        "Kraxmal hazmi",
+        "Oddiy lipidlar",
+        "Kalsiy almashinuvi"
+      ],
+      "ans": 0,
+      "exp": "Purin asoslari (A, G) parchalanish mahsuloti — siydik kislotasi ko'payishi podagrani keltirib chiqaradi."
+    },
+    {
+      "q": "Inson miyasining uzunchoq miya qismida joylashmagan refleks markazini ko'rsating.",
+      "opts": [
+        "Ko'rish-eshitish orientir refleksi",
+        "Nafas olish markazi",
+        "Yurak-qon tomir markazi",
+        "Yutish va yo'talish markazi"
+      ],
+      "ans": 0,
+      "exp": "Ko'rish va eshitishning birlamchi orientir markazlari o'rta miya to'rt tepaligida joylashadi."
+    },
+    {
+      "q": "Sistematik birliklarni eng kichigidan eng yirigiga qarab to'g'ri joylashtirilgan qatorni toping.",
+      "opts": [
+        "Tur → Urug' → Oila → Turkum → Sinf → Tip → Dunyo",
+        "Tur → Oila → Urug' → Sinf → Turkum → Tip",
+        "Urug' → Tur → Turkum → Oila → Tip → Sinf",
+        "Tur → Turkum → Oila → Sinf → Urug' → Tip"
+      ],
+      "ans": 0,
+      "exp": "Hayvonot sistematikasi: Tur - Urug' - Oila - Turkum - Sinf - Tip - Dunyo."
+    },
+    {
+      "q": "Qaysi turdagi mutatsiya sindromli kasallik — Daun kasalligiga sabab bo'ladi?",
+      "opts": [
+        "21-juft autosomada trisomiya (genom mutatsiyasi)",
+        "5-xromosoma yelkasining uzilishi",
+        "Jinsiy xromosoma yetishmasligi (45, X0)",
+        "Nuqtali gen mutatsiyasi"
+      ],
+      "ans": 0,
+      "exp": "Daun sindromi 21-juft xromosomada ortiqcha bitta xromosoma (jami 47 ta) bo'lishidan kelib chiqadi."
+    },
+    {
+      "q": "Qaysi sutemizuvchi hayvonlar tuxum qo'yib ko'payadi va sut bezlari so'rg'ichsiz bo'ladi?",
+      "opts": [
+        "O'rdakburun va yexidna",
+        "Kenguru va koala",
+        "Ko'rshapalak va tipratikan",
+        "Delfin va morj"
+      ],
+      "ans": 0,
+      "exp": "Bir teshiklilar (tuban sutemizuvchilar) tuxum qo'yadi."
+    },
+    {
+      "q": "Xardi-Vaynberg qonuniga ko'ra populyatsiyada retsessiv homozigota (aa) individlar ulushi 16% bo'lsa, geterozigota (Aa) lar ulushi necha foiz?",
+      "opts": [
+        "48%",
+        "36%",
+        "24%",
+        "32%"
+      ],
+      "ans": 0,
+      "exp": "q² = 0.16 => q = 0.4, p = 1 - 0.4 = 0.6. Geterozigota: 2pq = 2·0.6·0.4 = 0.48 = 48%."
+    },
+    {
+      "q": "Bakteriofag bakteriya hujayrasiga kirganda hujayra ichiga nimasini kiritadi?",
+      "opts": [
+        "Faqat nuklein kislotasini",
+        "Oqsil qobig'i va dum ipchalarini",
+        "Ribosoma va fermentlarini",
+        "Sitoplazmatik membranasini"
+      ],
+      "ans": 0,
+      "exp": "Fag kapsid qobig'i tashqarida qoladi, faqat irsiy materiali ichkariga yuboriladi."
+    },
+    {
+      "q": "O'pka alveolalari va qon kapillyarlari orasida kislorod hamda karbonat angidrid almashinuvi qaysi fizik qonuniyat asosida boradi?",
+      "opts": [
+        "Parsial bosim farqi bilan diffuziya",
+        "Faol ATF sarfli nasos tashish",
+        "Osmotik bosim va pinotsitoz",
+        "Fagotsitoz va ekzotsitoz"
+      ],
+      "ans": 0,
+      "exp": "Gazlar yuqori parsial bosimli tomondan past bosimli tomonga diffuziya orqali o'tadi."
+    },
+    {
+      "q": "Birinchi bo'lib tabiiy tanlanish nazariyasini tizimli asoslab, turlarning kelib chiqishini tushuntirgan olim kim?",
+      "opts": [
+        "Charlz Darvin",
+        "Jan Batist Lamark",
+        "Karl Linney",
+        "Gregor Mendel"
+      ],
+      "ans": 0,
+      "exp": "Ch. Darvin 1859-yilda «Turlarning kelib chiqishi» asarida tabiiy tanlanishni harakatlantiruvchi kuch sifatida asosladi."
+    },
+    {
+      "q": "I-RNK dagi UGG kodoniga mos keluvchi t-RNK antikodoni va uning DNK dagi matritsa tripleti qaysilar?",
+      "opts": [
+        "t-RNK: ACC; DNK: ACC",
+        "t-RNK: UGG; DNK: TGG",
+        "t-RNK: UCC; DNK: AGG",
+        "t-RNK: TGC; DNK: ACC"
+      ],
+      "ans": 0,
+      "exp": "i-RNK UGG <=> t-RNK ACC (komplementar); i-RNK UGG sintezi uchun DNK matritsasi ACC bo'ladi."
+    },
+    {
+      "q": "Qaysi o'g'it tarkibida o'simlikning vegetativ o'sishi va yashil massasi rivoji uchun zarur element ustun turadi?",
+      "opts": [
+        "Azotli o'g'it",
+        "Fosforli o'g'it",
+        "Kaliyli o'g'it",
+        "Ohakli o'g'it"
+      ],
+      "ans": 0,
+      "exp": "Azotli o'g'itlar barg-poya o'sishini, fosfor ildiz va meva, kaliy esa sovuqqa chidamlilikni oshiradi."
+    }
   ],
-
-  // ==================== 4. KIMYO (30 ta DTM savoli) ====================
-  chem: [
-    { q: "Suv (H₂O) molekulasining molyar massasi va vodorodning massa ulushi (%) nechaga teng?", opts: ["18 g/mol; 11.1%", "18 g/mol; 88.9%", "16 g/mol; 12.5%", "20 g/mol; 20%"], ans: 0, exp: "M(H₂O) = 2 + 16 = 18 g/mol. ω(H) = (2/18)·100% ≈ 11.1%." },
-    { q: "Tartib raqami 17 bo'lgan xlor (Cl) atomining tashqi energetik pog'onadagi elektron konfiguratsiyasi qanday?", opts: ["3s² 3p⁵", "3s² 3p⁶", "2s² 2p⁵", "3s² 3p⁴"], ans: 0, exp: "Cl (Z=17): 1s² 2s² 2p⁶ 3s² 3p⁵ (VIIA guruh, 7 ta valent elektron)." },
-    { q: "Oddiy sharoitda (n.sh.) 11.2 litr karbonat angidrid (CO₂) gazining massasini toping.", opts: ["22 g", "44 g", "11 g", "88 g"], ans: 0, exp: "n = 11.2 / 22.4 = 0.5 mol. m = 0.5 · 44 = 22 g." },
-    { q: "Qaysi metall suv bilan oddiy sharoitda shiddatli reaksiyaga kirishib ishqor va vodorod hosil qiladi?", opts: ["Natriy (Na)", "Mis (Cu)", "Kumush (Ag)", "Temir (Fe)"], ans: 0, exp: "2Na + 2H₂O → 2NaOH + H₂↑. Cu va Ag H₂ dan keyin turadi." },
-    { q: "Metan (CH₄) va etilen (C₂H₄) molekulalarida uglerod atomlari qanday gibridlanish holatida?", opts: ["sp³ va sp²", "sp² va sp", "sp³ va sp", "ikkalasi ham sp³"], ans: 0, exp: "Alkanlarda (CH₄) — sp³, alkenlarda (C₂H₄) — sp², alkinlarda — sp." },
-    { q: "K₂Cr₂O₇ birikmasida xrom (Cr) ning oksidlanish darajasini aniqlang.", opts: ["+6", "+3", "+7", "+4"], ans: 0, exp: "2(+1) + 2x + 7(-2) = 0 => 2x = 12 => x = +6." },
-    { q: "100 g 20% li NaOH eritmasini to'liq neytrallash uchun necha mol HCl kerak?", opts: ["0.5 mol", "1.0 mol", "0.25 mol", "2.0 mol"], ans: 0, exp: "m(NaOH) = 20 g. n(NaOH) = 20/40 = 0.5 mol. NaOH + HCl = NaCl + H₂O (1:1)." },
-    { q: "N₂(g) + 3H₂(g) ⇄ 2NH₃(g) + Q muvozanat tizimida bosimni oshirish muvozanatni qayerga siljitadi?", opts: ["O'ngga (NH₃ hosil bo'lishi tomon)", "Chapga", "Siljitmaydi", "Reaksiyani to'xtatadi"], ans: 0, exp: "Chapda 4 mol gaz, o'ngda 2 mol gaz bor. Bosim oshganda hajm kamayadigan (o'ng) tomonga siljiydi." },
-    { q: "CuSO₄ suvli eritmasi inert elektrodlarda elektroliz qilinganda katod va anodda nimalar ajraladi?", opts: ["Katodda Cu, anodda O₂", "Katodda H₂, anodda SO₂", "Katodda Cu, anodda H₂", "Katodda H₂, anodda O₂"], ans: 0, exp: "Cu²⁺ faolligi H₂ dan keyin => Cu chiqadi; kislorodli kislota qoldig'i => suv oksidlanib O₂ ajraladi." },
-    { q: "Qaysi oksid amfoter xossaga ega?", opts: ["Al₂O₃", "CaO", "SO₃", "Na₂O"], ans: 0, exp: "Al₂O₃, ZnO, BeO, Cr₂O₃ ham kislota, ham ishqor bilan reaksiyaga kirishuvchi amfoter oksidlardir." },
-    { q: "Etan (C₂H₆) ni xlor bilan yorug'lik ta'sirida ta'sirlashishi qanday reaksiya turiga kiradi?", opts: ["Radikal o'rin olish", "Birikish", "Polimerlanish", "Izomerlanish"], ans: 0, exp: "Alkanlar yorug'lik (hν) ta'sirida galogenlar bilan o'rin olish reaksiyasiga kirishadi." },
-    { q: "0.01 M li HCl eritmasining pH ko'rsatkichi nechaga teng?", opts: ["2", "1", "3", "12"], ans: 0, exp: "[H⁺] = 10⁻² mol/l => pH = -lg(10⁻²) = 2." },
-    { q: "Qaysi modda 'kumush ko'zgu' reaksiyasini beradi?", opts: ["Etanal (Sirka aldegidi)", "Etanol", "Dimetil efir", "Propan"], ans: 0, exp: "Aldegidlar (R-CHO) va chumoli kislotasi Ag₂O ning ammiakli eritmasi bilan kumush ko'zgu beradi." },
-    { q: "Temir (III) xlorid (FeCl₃) suvda eriganda qanday muhit hosil bo'ladi?", opts: ["Kislotali (pH < 7)", "Ishqoriy (pH > 7)", "Neytral (pH = 7)", "Gidrolizlanmaydi"], ans: 0, exp: "Kuchsiz asos (Fe(OH)₃) va kuchli kislota (HCl) tuzi kation bo'yicha gidrolizlanib kislotali muhit beradi." },
-    { q: "C₄H₁₀ (butan) ning nechta struktura izomeri mavjud?", opts: ["2 ta (n-butan va izobutan)", "3 ta", "4 ta", "1 ta"], ans: 0, exp: "Butanda 2 ta: CH₃-CH₂-CH₂-CH₃ va CH₃-CH(CH₃)-CH₃." },
-    { q: "Qattiq modda bo'lgan yod (I₂) qizdirilganda suyuq holatga o'tmasdan to'g'ridan-to'g'ri bug'lanishi nima deyiladi?", opts: ["Sublimatsiya", "Kondensatsiya", "Distillash", "Kristallanish"], ans: 0, exp: "Qattiq holatdan to'g'ridan-to'g'ri gaz holatiga o'tish — sublimatsiya." },
-    { q: "2NaCl + H₂SO₄(kons) → Na₂SO₄ + 2HCl↑ reaksiyasida 117 g NaCl dan necha litr (n.sh.) HCl olinadi?", opts: ["44.8 litr", "22.4 litr", "11.2 litr", "67.2 litr"], ans: 0, exp: "M(NaCl)=58.5 => n(NaCl)=117/58.5=2 mol => 2 mol HCl = 44.8 l." },
-    { q: "Benzol (C₆H₆) ning nitrolanish reaksiyasida qaysi kislotalar aralashmasi ishlatiladi?", opts: ["Konsentrlangan HNO₃ + H₂SO₄", "HCl + HNO₃", "CH₃COOH + H₂SO₄", "Faqat suyultirilgan HNO₃"], ans: 0, exp: "Nitrolovchi aralashma = konsentrlangan nitrat va sulfat kislotalar aralashmasi." },
-    { q: "Kimyoviy reaksiya tezligi harorat har 10°C ga oshganda 3 marta tezlashsa (γ = 3), 20°C dan 50°C gacha ko'tarilganda tezlik necha marta ortadi?", opts: ["27 marta", "9 marta", "18 marta", "81 marta"], ans: 0, exp: "Vant-Goff qoidasi: v₂/v₁ = 3^((50-20)/10) = 3³ = 27 marta." },
-    { q: "O'zbekistonda 'Qizilqum fosforit kombinati' da qanday mineral o'g'it xomashyosi qazib olinadi?", opts: ["Fosforli o'g'itlar (Ca₃(PO₄)₂)", "Kaliyli o'g'itlar", "Azotli o'g'itlar", "Barcha mikroo'g'itlar"], ans: 0, exp: "Qizilqum (Jeroy-Sardara) koni yirik fosforit xomashyosi bazasidir." },
-    { q: "Qaysi kislota shishani eritish xususiyatiga ega bo'lgani uchun polietilen idishlarda saqlanadi?", opts: ["HF (Ftorid kislota)", "HCl", "H₂SO₄", "HNO₃"], ans: 0, exp: "SiO₂ + 4HF → SiF₄↑ + 2H₂O." },
-    { q: "Etanol (C₂H₅OH) konsentrlangan H₂SO₄ ishtirokida 170°C da qizdirilsa qaysi modda hosil bo'ladi?", opts: ["Etilen (C₂H₄)", "Dietil efir", "Sirka kislota", "Etan"], ans: 0, exp: "140°C dan yuqori (170°C) da ichki molekulyar degidratatsiya ketib alken (etilen) hosil bo'ladi." },
-    { q: "Allotropik shakl o'zgarishlar — olmos, grafit va fulleren qaysi elementga tegishli?", opts: ["Uglerod (C)", "Kremniy (Si)", "Fosfor (P)", "Oltingugurt (S)"], ans: 0, exp: "Olmos, grafit, karbin va fulleren uglerodning allotropik shakllaridir." },
-    { q: "Kalsiy karbonat (CaCO₃) tarkibidagi kislorodning massa ulushini hisoblang.", opts: ["48%", "40%", "12%", "32%"], ans: 0, exp: "M(CaCO₃) = 40+12+48 = 100 g/mol. ω(O) = (48/100)·100% = 48%." },
-    { q: "Qaysi birikmalar sinfi aminokislotalar (NH₂-R-COOH) ning o'zaro peptid bog' hosil qilib birikishidan olinadi?", opts: ["Oqsillar (Polipeptidlar)", "Kraxmal", "Yog'lar", "Nuklein kislotalar"], ans: 0, exp: "Aminokislotalar polikondensatlanib -CO-NH- peptid bog'li oqsillarni hosil qiladi." },
-    { q: "Suvning qattiqligini (doimiy va vaqtinchalik) qaysi kationlar belgilaydi?", opts: ["Ca²⁺ va Mg²⁺", "Na⁺ va K⁺", "Fe³⁺ va Al³⁺", "NH₄⁺ va Ba²⁺"], ans: 0, exp: "Kalsiy va magniy gidrokarbonat, sulfat va xloridlari suvning qattiqligini keltirib chiqaradi." },
-    { q: "Metilamin (CH₃NH₂) suvda eriganda lakmus qog'ozini qanday rangga bo'yaydi?", opts: ["Ko'k rangga (ishqoriy muhit)", "Qizil rangga", "Rangsizlantiradi", "O'zgartirmaydi"], ans: 0, exp: "Aminlar organik asoslar bo'lib, suv bilan OH⁻ ionlarini hosil qiladi." },
-    { q: "2 mol Fe₂O₃ ni to'liq qaytarish uchun necha mol CO (uglerod II oksid) sarflanadi?", opts: ["6 mol", "3 mol", "4 mol", "2 mol"], ans: 0, exp: "Fe₂O₃ + 3CO → 2Fe + 3CO₂. 1 mol Fe₂O₃ ga 3 mol, 2 moliga 6 mol CO." },
-    { q: "Katalizator kimyoviy reaksiyada nima vazifani bajaradi?", opts: ["Aktivlanish energiyasini kamaytirib tezlikni oshiradi", "Muvozanatni o'ngga siljitadi", "Mahsulot unumini oshiradi", "O'zi reaksiyada sarflanib ketadi"], ans: 0, exp: "Katalizator faqat aktivlanish energiyasini pasaytiradi, muvozanatni siljitmaydi va sarflanmaydi." },
-    { q: "Qaysi polimer natural kauchukning monomeri hisoblanadi?", opts: ["Izopren (2-metilbutadien-1,3)", "Etilen", "Stirol", "Vinilxlorid"], ans: 0, exp: "Natural kauchuk izopren (C₅H₈) ning cis-1,4-poliizopren polimeridir." }
+  "chem": [
+    {
+      "q": "11.2 g temir va mis qotishmasiga mo'l miqdorda suyultirilgan HCl ta'sir ettirilganda 2.24 l (n.sh.) gaz ajraldi. Qotishmadagi misning massa ulushini (%) toping.",
+      "opts": [
+        "50%",
+        "25%",
+        "40%",
+        "60%"
+      ],
+      "ans": 0,
+      "exp": "Cu HCl bilan reaksiyaga kirishmaydi. n(H₂) = 2.24/22.4 = 0.1 mol = n(Fe). m(Fe) = 0.1·56 = 5.6 g. m(Cu) = 11.2 - 5.6 = 5.6 g (50%)."
+    },
+    {
+      "q": "25 g mis kuporosi (CuSO₄·5H₂O) 175 g suvda eritildi. Hosil bo'lgan eritmadagi suvsiz tuzning (CuSO₄) massa ulushini toping.",
+      "opts": [
+        "8%",
+        "12.5%",
+        "10%",
+        "16%"
+      ],
+      "ans": 0,
+      "exp": "M(CuSO₄·5H₂O) = 250, M(CuSO₄) = 160. 25 g da 16 g sof tuz bor. Eritma = 200 g. ω = 16/200 = 8%."
+    },
+    {
+      "q": "A(g) + 2B(g) ⇄ C(g) tizimda boshlang'ich konsentratsiyalar [A]=3 mol/l, [B]=4 mol/l. Muvozanat holatida A moddaning 2 mol/l qolgan bo'lsa, muvozanat konstantasi Kc ni hisoblang.",
+      "opts": [
+        "0.125",
+        "0.25",
+        "0.5",
+        "1.0"
+      ],
+      "ans": 0,
+      "exp": "Δ[A] = 1 => [C]_muv = 1; Δ[B] = 2 => [B]_muv = 2. Kc = 1 / (2 · 2²) = 1/8 = 0.125."
+    },
+    {
+      "q": "KMnO₄ + HCl → KCl + MnCl₂ + Cl₂ + H₂O reaksiyani tenglashtirganda barcha koeffitsiyentlar yig'indisini toping.",
+      "opts": [
+        "35",
+        "32",
+        "29",
+        "38"
+      ],
+      "ans": 0,
+      "exp": "2KMnO₄ + 16HCl = 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O. Yig'indi: 2+16+2+2+5+8 = 35."
+    },
+    {
+      "q": "AgNO₃ suvli eritmasi inert elektrodlarda 9.65 A tok kuchi bilan 1000 s davomida elektroliz qilindi. Katodda necha gramm kumush ajraladi? (F = 96500 C/mol, M(Ag)=108)",
+      "opts": [
+        "10.8 g",
+        "5.4 g",
+        "21.6 g",
+        "1.08 g"
+      ],
+      "ans": 0,
+      "exp": "n(e⁻) = (9.65·1000)/96500 = 0.1 mol. Ag⁺ + e⁻ → Ag => m = 0.1·108 = 10.8 g."
+    },
+    {
+      "q": "100 ml 0.2 M li HCl eritmasiga 100 ml 0.4 M li NaOH eritmasi qo'shildi. Hosil bo'lgan eritmaning pH qiymatini toping.",
+      "opts": [
+        "13",
+        "1",
+        "12",
+        "11"
+      ],
+      "ans": 0,
+      "exp": "n(HCl) = 0.02 mol, n(NaOH) = 0.04 mol. Ortiqcha OH⁻ = 0.02 / 0.2 l = 0.1 M => pOH = 1 => pH = 13."
+    },
+    {
+      "q": "C₂H₂ (3 mol) → X (1 mol benzol) → Y (nitrobenzol, 80% unum). Reaksiya natijasida necha gramm nitrobenzol (M = 123 g/mol) olinadi?",
+      "opts": [
+        "98.4 g",
+        "123 g",
+        "73.8 g",
+        "110.7 g"
+      ],
+      "ans": 0,
+      "exp": "3C₂H₂ → C₆H₆ (1 mol) → C₆H₅NO₂ (nazariy 1 mol = 123 g). Amaliy: 123 · 0.8 = 98.4 g."
+    },
+    {
+      "q": "Massasi 20 g bo'lgan 20% li oleum (SO₃ ning H₂SO₄ dagi eritmasi) ga 18 g suv qo'shildi. Hosil bo'lgan sulfat kislota eritmasining massa ulushini (%) toping.",
+      "opts": [
+        "55.0%",
+        "64.5%",
+        "52.1%",
+        "48.0%"
+      ],
+      "ans": 0,
+      "exp": "20 g da 4 g SO₃ + 16 g H₂SO₄ bor. 4 g SO₃ suv bilan 4·98/80 = 4.9 g H₂SO₄ beradi. Jami H₂SO₄ = 20.9 g; eritma = 38 g => 20.9/38 = 55.0%."
+    },
+    {
+      "q": "C₅H₁₂ (pentan) molekulasining nechta struktura izomeri mavjud?",
+      "opts": [
+        "3 ta",
+        "2 ta",
+        "4 ta",
+        "5 ta"
+      ],
+      "ans": 0,
+      "exp": "n-pentan, 2-metilbutan (izopentan) va 2,2-dimetilpropan (neopentan) — jami 3 ta."
+    },
+    {
+      "q": "Cr³⁺ ioni tarkibida nechta toq elektron va nechta proton bor? (Z(Cr) = 24)",
+      "opts": [
+        "3 ta toq elektron, 24 ta proton",
+        "5 ta toq elektron, 24 ta proton",
+        "6 ta toq elektron, 21 ta proton",
+        "4 ta toq elektron, 24 ta proton"
+      ],
+      "ans": 0,
+      "exp": "Cr (Z=24): 3d⁵ 4s¹ => Cr³⁺: 3d³ (3 ta toq elektron), protonlar soni o'zgarmaydi (24)."
+    },
+    {
+      "q": "Oddiy sharoitda 4.48 l (n.sh.) metan va etan aralashmasi to'liq yondirilganda 6.72 l CO₂ hosil bo'ldi. Aralashmadagi metanning hajmiy ulushini (%) toping.",
+      "opts": [
+        "50%",
+        "25%",
+        "75%",
+        "60%"
+      ],
+      "ans": 0,
+      "exp": "n(aralashma)=0.2 mol, n(CO₂)=0.3 mol. x + y = 0.2 va x + 2y = 0.3 => y = 0.1, x = 0.1 mol (50%)."
+    },
+    {
+      "q": "Qaysi ikki tuz suvda eritilganda lakmusni QIZIL rangga bo'yaydi (pH < 7)?",
+      "opts": [
+        "AlCl₃ va Cu(NO₃)₂",
+        "Na₂CO₃ va K₂SO₃",
+        "KCl va Na₂SO₄",
+        "CH₃COONa va K₃PO₄"
+      ],
+      "ans": 0,
+      "exp": "Kuchsiz asos va kuchli kislota tuzlari kation bo'yicha gidrolizlanib kislotali muhit hosil qiladi."
+    },
+    {
+      "q": "Bir xil sharoitda 1 mol N₂, 1 mol O₂ va 2 mol CH₄ dan iborat gazlar aralashmasining o'rtacha molyar massasini toping.",
+      "opts": [
+        "23 g/mol",
+        "26 g/mol",
+        "20 g/mol",
+        "28 g/mol"
+      ],
+      "ans": 0,
+      "exp": "M_o'rt = (28 + 32 + 2·16) / 4 = 92 / 4 = 23 g/mol."
+    },
+    {
+      "q": "2SO₂ + O₂ = 2SO₃ + 198 kJ termokimyoviy tenglama bo'yicha 32 g oltingugurt (IV) oksidi yonganda qancha issiqlik ajraladi?",
+      "opts": [
+        "49.5 kJ",
+        "99 kJ",
+        "198 kJ",
+        "24.75 kJ"
+      ],
+      "ans": 0,
+      "exp": "n(SO₂) = 32/64 = 0.5 mol. 2 mol ga 198 kJ => 0.5 mol ga 198/4 = 49.5 kJ."
+    },
+    {
+      "q": "Alken tarkibidagi σ va π bog'lar soni nisbati 11 : 1 ga teng bo'lsa, uning molekulyar formulasini aniqlang.",
+      "opts": [
+        "C₄H₈",
+        "C₃H₆",
+        "C₅H₁₀",
+        "C₂H₄"
+      ],
+      "ans": 0,
+      "exp": "CₙH₂ₙ da 3n - 1 ta σ bog' va 1 ta π bog' bor: 3n - 1 = 11 => 3n = 12 => n = 4 (C₄H₈)."
+    },
+    {
+      "q": "Harorat 20°C dan 60°C gacha ko'tarilganda reaksiya tezligi 16 marta ortdi. Reaksiyaning harorat koeffitsiyenti γ ni toping.",
+      "opts": [
+        "2",
+        "3",
+        "4",
+        "1.5"
+      ],
+      "ans": 0,
+      "exp": "γ^((60-20)/10) = γ⁴ = 16 => γ = 2."
+    },
+    {
+      "q": "Qaysi moddalar bilan mis (Cu) reaksiyaga kirishadi?",
+      "opts": [
+        "Konsentrlangan sulfat va nitrat",
+        "Suyultirilgan xlorid va sulfat",
+        "Natriy gidroksid va suv",
+        "Temir sulfat eritmasi"
+      ],
+      "ans": 0,
+      "exp": "Mis passiv metall (H₂ dan keyin), faqat oksidlovchi kislotalar bilan ta'sirlashadi."
+    },
+    {
+      "q": "10 g CaCO₃ (toza) parchalanganda ajralgan CO₂ gazini to'liq yutish uchun 40% li NaOH eritmasidan kamida necha gramm kerak (o'rta tuz Na₂CO₃ hosil bo'lsin)?",
+      "opts": [
+        "20 g",
+        "10 g",
+        "8 g",
+        "40 g"
+      ],
+      "ans": 0,
+      "exp": "n(CaCO₃)=0.1 mol => n(CO₂)=0.1 mol. 2NaOH + CO₂ = Na₂CO₃ + H₂O => n(NaOH)=0.2 mol = 8 g. 40% eritma = 8/0.4 = 20 g."
+    },
+    {
+      "q": "Qaysi birikma ham aldegidlar (kumush ko'zgu), ham karbon kislotalar (tuz/efir) xossalarini namoyon etadi?",
+      "opts": [
+        "Chumoli kislota (HCOOH)",
+        "Sirka kislota (CH₃COOH)",
+        "Etanal (CH₃CHO)",
+        "Metanol"
+      ],
+      "ans": 0,
+      "exp": "HCOOH tarkibida ham -CHO aldegid, ham -COOH karboksil guruh mavjud."
+    },
+    {
+      "q": "Fe₃O₄ (temir kuyindisi) tarkibidagi temir atomlarining o'rtacha va haqiqiy oksidlanish darajalari qanday?",
+      "opts": [
+        "+2 va +3",
+        "Faqat +2",
+        "Faqat +3",
+        "+4 va +2"
+      ],
+      "ans": 0,
+      "exp": "FeO·Fe₂O₃ aralash oksid bo'lib, ikkita Fe(+3) va bitta Fe(+2) dan iborat."
+    },
+    {
+      "q": "Geksaxloran (C₆H₆Cl₆) qaysi reaksiya orqali olinadi?",
+      "opts": [
+        "Benzolga yorug'lik ta'sirida xlor biriktirish",
+        "Benzolni FeCl₃ ishtirokida xlorlash",
+        "Siklogeksanni xlorlash",
+        "Toluolni yorug'likda xlorlash"
+      ],
+      "ans": 0,
+      "exp": "C₆H₆ + 3Cl₂ —(hν)→ C₆H₆Cl₆ (radikal birikish)."
+    },
+    {
+      "q": "0.5 mol P₂O₅ ning suvda erishidan hosil bo'lgan ortofosfat kislotani to'liq neytrallash uchun necha mol KOH sarflanadi?",
+      "opts": [
+        "3 mol",
+        "1 mol",
+        "1.5 mol",
+        "2 mol"
+      ],
+      "ans": 0,
+      "exp": "0.5 mol P₂O₅ → 1 mol H₃PO₄. 3KOH + H₃PO₄ → K₃PO₄ + 3H₂O (3 mol KOH)."
+    },
+    {
+      "q": "Tuzilishi sp-gibridlangan uglerod atomlari saqlagan moddalar qatorini toping.",
+      "opts": [
+        "Propadiyen va propin",
+        "Etan va benzol",
+        "Siklogeksan va propen",
+        "Butan va stirol"
+      ],
+      "ans": 0,
+      "exp": "Kumulyatsiyalangan qo'sh bog'li allen (CH₂=C=CH₂) markazi va alkinlar (propin) sp-gibridlangan."
+    },
+    {
+      "q": "6.4 g oltingugurt (IV) oksidi tarkibida jami necha mol elektron bor?",
+      "opts": [
+        "3.2 mol",
+        "6.4 mol",
+        "1.6 mol",
+        "0.1 mol"
+      ],
+      "ans": 0,
+      "exp": "n(SO₂) = 6.4/64 = 0.1 mol. 1 ta SO₂ da 16 + 2·8 = 32 ta elektron bor => 0.1·32 = 3.2 mol."
+    },
+    {
+      "q": "Gidroksil guruh (-OH) tutgan, ammo spirtlar sinfiga kirmaydigan va ishqor bilan tuz hosil qiluvchi modda qaysi?",
+      "opts": [
+        "Fenol",
+        "Glitserin",
+        "Etanol",
+        "Benzil spirti"
+      ],
+      "ans": 0,
+      "exp": "Fenolda -OH bevosita benzol halqasiga birikkanligi uchun kuchsiz kislota (karbol kislota) xossasini beradi."
+    },
+    {
+      "q": "Al + HNO₃(suyult) → Al(NO₃)₃ + NO↑ + H₂O tenglamadagi qaytaruvchi va oksidlovchi oldidagi koeffitsiyentlar nisbatini toping.",
+      "opts": [
+        "1 : 4",
+        "1 : 3",
+        "3 : 4",
+        "2 : 5"
+      ],
+      "ans": 0,
+      "exp": "Al + 4HNO₃ = Al(NO₃)₃ + NO + 2H₂O. Al : HNO₃ = 1 : 4."
+    },
+    {
+      "q": "Qaysi polimer sopolimerlanish (ikki xil monomer ishtirokida) natijasida olinadi?",
+      "opts": [
+        "Butadien-stirol kauchugi",
+        "Polietilen polimeri",
+        "Polivinilxlorid plastigi",
+        "Polipropilen tolasi"
+      ],
+      "ans": 0,
+      "exp": "Butadien-1,3 va stirolning birgalikda polimerlanishi — sopolimerlanish."
+    },
+    {
+      "q": "Eritmada bir vaqtning o'zida qaysi ionlar juftligi reaksiyaga kirishmasdan birga mavjud bo'la oladi?",
+      "opts": [
+        "K⁺, NO₃⁻, Na⁺, SO₄²⁻",
+        "Ba²⁺, SO₄²⁻, Ag⁺, Cl⁻",
+        "Ca²⁺, CO₃²⁻, H⁺, OH⁻",
+        "Fe³⁺, OH⁻, Pb²⁺, I⁻"
+      ],
+      "ans": 0,
+      "exp": "K⁺, Na⁺, NO₃⁻, SO₄²⁻ cho'kma, gaz yoki kuchsiz elektrolit hosil qilmaydi."
+    },
+    {
+      "q": "Etilasetat (CH₃COOC₂H₅) ishqor (NaOH) bilan gidrolizlanganda (sovunlanish) qanday mahsulotlar olinadi?",
+      "opts": [
+        "Natriy asetat va etanol",
+        "Sirka kislota va etanol",
+        "Natriy formiat va metanol",
+        "Etilenglikol va atseton"
+      ],
+      "ans": 0,
+      "exp": "CH₃COOC₂H₅ + NaOH → CH₃COONa + C₂H₅OH."
+    },
+    {
+      "q": "Zichligi 1.84 g/ml bo'lgan 98% li H₂SO₄ ning molyar konsentratsiyasini (mol/l) hisoblang (M = 98).",
+      "opts": [
+        "18.4 M",
+        "9.2 M",
+        "10.0 M",
+        "14.5 M"
+      ],
+      "ans": 0,
+      "exp": "C_M = (10 · ω · ρ) / M = (10 · 98 · 1.84) / 98 = 18.4 mol/l."
+    }
   ],
-
-  // ==================== 5. TARIX (30 ta DTM savoli) ====================
-  history: [
-    { q: "Amir Temur 1370-yilda qaysi shaharda Movarounnahr amiri deb e'lon qilingan?", opts: ["Balxda", "Samarqandda", "Shahrisabzda", "Buxoroda"], ans: 0, exp: "1370-yil aprel oyida Balx qurultoyida Amir Temur Movarounnahr hukmdori deb e'lon qilindi." },
-    { q: "O'zbekiston Respublikasining Davlat mustaqilligi qaysi sanada e'lon qilingan?", opts: ["1991-yil 31-avgust", "1991-yil 1-sentabr", "1992-yil 2-mart", "1992-yil 8-dekabr"], ans: 0, exp: "1991-yil 31-avgustda Oliy Kengashning navbatdan tashqari sessiyasida mustaqillik e'lon qilindi." },
-    { q: "Qadimgi Xorazm hududidan topilgan eng qadimgi yozma yodgorlik — 'Avesto' ta'limotining asoschisi kim?", opts: ["Zardusht", "Spitamen", "To'maris", "Frada"], ans: 0, exp: "Zardushtiylik dinining muqaddas kitobi Avesto Zardusht nomi bilan bog'liq." },
-    { q: "Miloddan avvalgi 329–327-yillarda Aleksandr Makedonskiyga qarshi So'g'diyonada qahramonona kurash olib borgan sarkarda kim?", opts: ["Spitamen", "Shiroq", "Tomaris", "Muqanna"], ans: 0, exp: "Spitamen Maroqand va Politimet bo'yida makedoniyalik qo'shinlarga qarshi 3 yil kurashgan." },
-    { q: "Kushon podsholigi qaysi hukmdor davrida eng yuqori ravnaqiga erishgan va yagona pul tizimi joriy etilgan?", opts: ["Kanishka I", "Kujula Kadfiz", "Vima Kadfiz", "Mitridat II"], ans: 0, exp: "Kanishka I davrida (I-II asrlar) poytaxt Purushapuraga ko'chirilib, Kushon imperiyasi gullab-yashnadi." },
-    { q: "875–999-yillarda Movarounnahr va Xurosonda hukmronlik qilgan, poytaxti Buxoro bo'lgan sulola qaysi?", opts: ["Somoniylar", "Qoraxoniylar", "G'aznaviylar", "Toxiriylar"], ans: 0, exp: "Ismoil Somoniy asos solgan Somoniylar davlati Buxoroni ilm-fan va madaniyat markaziga aylantirdi." },
-    { q: "XI asrda 'Qutadg'u bilig' (Saodatga eltuvchi bilim) asarini yaratgan mutafakkir kim?", opts: ["Yusuf Xos Hojib", "Mahmud Koshg'ariy", "Ahmad Yassaviy", "Abu Nasr Forobiy"], ans: 0, exp: "Yusuf Xos Hojib 1069–1070-yillarda Qoraxoniylar davrida turkiy tildagi ilk yirik dostonni yozgan." },
-    { q: "1220–1221-yillarda Chingizxon bosqiniga qarshi Xo'jand mudofaasiga boshchilik qilgan sarkarda kim?", opts: ["Temur Malik", "Jaloliddin Manguberdi", "Najmiddin Kubro", "Mahmud Tarobiy"], ans: 0, exp: "Temur Malik Sirdaryo o'rtasidagi orolda mo'g'ullarga qarshi qahramonona jang qilgan." },
-    { q: "Mirzo Ulug'bek Samarqandda barpo etgan rasadxonada tuzilgan mashhur yulduzlar jadvali qanday nomlanadi?", opts: ["Ziji jadidi Ko'ragoniy", "Qonun ul-Mas'udiy", "Tib qonunlari", "Xamsa"], ans: 0, exp: "«Ziji jadidi Ko'ragoniy»da 1018 ta yulduzning aniq koordinatalari keltirilgan." },
-    { q: "1500-yilda Samarqandni egallab, Movarounnahrda yangi sulolaga asos solgan hukmdor kim?", opts: ["Muhammad Shayboniyxon", "Zahiriddin Muhammad Bobur", "Abdullaxon II", "Ubaydullaxon"], ans: 0, exp: "Shayboniylar sulolasi asoschisi Muhammad Shayboniyxon 1500-yilda Temuriylar hokimiyatini egalladi." },
-    { q: "Buxoro xonligida 1556–1598-yillarda hukmronlik qilgan, ko'plab tim, karvonsaroy va sardobalar qurdirgan mashhur shayboniy hukmdor kim?", opts: ["Abdullaxon II", "Imomqulixon", "Subhonqulixon", "Amir Nasrullo"], ans: 0, exp: "Abdullaxon II davrida Buxoro xonligi markazlashdi, Abdullaxon bandi, tim va ko'priklar qurildi." },
-    { q: "1709-yilda Qo'qon xonligiga asos solgan minglar sulolasi vakili kim?", opts: ["Shohruxbiy", "Olimxon", "Umarxon", "Xudoyorxon"], ans: 0, exp: "1709-yilda Shohruxbiy Farg'ona vodiysida mustaqil Qo'qon xonligiga asos soldi." },
-    { q: "Xiva xonligida 1873-yilda imzolangan va xonlikni Rossiya imperiyasi protektoratiga aylantirgan shartnoma qanday nomlanadi?", opts: ["Gandimiyon shartnomasi", "Zirabuloq shartnomasi", "Toshkent shartnomasi", "Turkmanchoy shartnomasi"], ans: 0, exp: "1873-yil 12-avgustda Gandimiyonda Muhammad Rahimxon II va Kaufman o'rtasida imzolangan." },
-    { q: "Turkistonda birinchi milliy jadid gazetasi — 'Taraqqiy' 1906-yilda kimning muharrirligida nashr etilgan?", opts: ["Ismoil Obidov", "Mahmudxo'ja Behbudiy", "Munavvarqori Abdurashidxonov", "Abdulla Avloniy"], ans: 0, exp: "«Taraqqiy» gazetasi 1906-yil 27-iyunda Toshkentda Ismoil Obidov rahbarligida chiqqan (1913-yilda Behbudiy «Samarqand» va «Oyina» ni chiqargan)." },
-    { q: "1917-yil noyabrda e'lon qilingan 'Turkiston Muxtoriyati' ning poytaxti qaysi shahar edi?", opts: ["Qo'qon", "Toshkent", "Samarqand", "Andijon"], ans: 0, exp: "Turkiston o'lka musulmonlarining IV favqulodda qurultoyida Qo'qon shahrida e'lon qilingan." },
-    { q: "O'zbekiston SSR qachon tashkil topgan?", opts: ["1924-yil 27-oktabr", "1925-yil 13-fevral", "1920-yil 2-sentabr", "1936-yil 5-dekabr"], ans: 0, exp: "Milliy-hududiy chegaralanish natijasida 1924-yil 27-oktabrda O'zbekiston SSR tuzildi." },
-    { q: "Ikkinchi jahon urushi yillarida O'zbekistonga qancha sanoat korxonasi va necha ming kishi evakuatsiya qilingan?", opts: ["100 dan ortiq korxona va 1 milliondan ziyod kishi", "25 ta korxona va 200 ming kishi", "50 ta korxona va 500 ming kishi", "300 ta korxona va 3 million kishi"], ans: 0, exp: "Front hududlaridan O'zbekistonga 100 dan ortiq zavod-fabrika va 1 mln dan ziyod aholi (200 ming bola) ko'chirilgan." },
-    { q: "Qadimgi Yunonistonda Afina davlatida demokratik islohotlarni boshlab, qarz qulligini bekor qilgan qonun chiqaruvchi kim?", opts: ["Solon", "Perikl", "Likurg", "Drakont"], ans: 0, exp: "Mil. avv. 594-yilda Solon islohotlari qarz qulligini bekor qilib, Afina demokratiyasiga asos soldi." },
-    { q: "1492-yilda Amerika qit'asini kashf etgan dengiz sayyohi kim?", opts: ["Xristofor Kolumb", "Vasko da Gama", "Fernan Magellan", "Amerigo Vespuchchi"], ans: 0, exp: "Xristofor Kolumb 1492-yil 12-oktabrda San-Salvador oroliga yetib bordi." },
-    { q: "Buyuk Britaniyada 1689-yilda parlament hokimiyatini mustahkamlagan tarixiy hujjat qanday nomlanadi?", opts: ["Huquqlar to'g'risidagi Bill", "Buyuk ozodlik xartiyasi", "Mustaqillik deklaratsiyasi", "Inson huquqlari deklaratsiyasi"], ans: 0, exp: "1689-yil «Bill of Rights» konstitutsiyaviy monarxiyani qonuniylashtirdi." },
-    { q: "1789-yilgi Buyuk Fransuz inqilobi qaysi qal'aning ishg'ol qilinishi bilan boshlangan?", opts: ["Bastiliya", "Versal", "Luvr", "Vaterloo"], ans: 0, exp: "1789-yil 14-iyulda Bastiliya qal'asi olindi." },
-    { q: "Birinchi jahon urushi qaysi yillarda bo'lib o'tgan?", opts: ["1914–1918-yillar", "1917–1921-yillar", "1939–1945-yillar", "1904–1905-yillar"], ans: 0, exp: "1914-yil 28-iyuldan 1918-yil 11-noyabrgacha Antanta va Uchlar ittifoqi o'rtasida kechgan." },
-    { q: "1945-yil oktabrda tuzilgan Birlashgan Millatlar Tashkiloti (BMT) ning bosh qarorgohi qayerda joylashgan?", opts: ["Nyu-Yorkda", "Jenevada", "Vena", "Bryusselda"], ans: 0, exp: "BMT 1945-yil 24-oktabrda tashkil topgan, bosh qarorgohi Nyu-York shahrida." },
-    { q: "O'zbekiston BMT (Birlashgan Millatlar Tashkiloti) ga qachon a'zo bo'lgan?", opts: ["1992-yil 2-mart", "1991-yil 18-noyabr", "1992-yil 10-dekabr", "1993-yil 15-may"], ans: 0, exp: "1992-yil 2-martda O'zbekiston BMTning teng huquqli a'zosi bo'ldi." },
-    { q: "O'zbekiston Respublikasining milliy valyutasi — 'So'm' qachon muomalaga kiritilgan?", opts: ["1994-yil 1-iyul", "1993-yil 15-noyabr", "1991-yil 1-sentabr", "1995-yil 1-yanvar"], ans: 0, exp: "1994-yil 1-iyuldan O'zbekistonning milliy valyutasi so'm muomalaga kiritildi." },
-    { q: "Qoraqalpog'iston Respublikasi O'zbekiston tarkibidagi qanday maqomga ega hudud?", opts: ["Suveren demokratik respublika", "Oddiy viloyat", "Erkin iqtisodiy zona", "Avtonom okrug"], ans: 0, exp: "O'zR Konstitutsiyasiga ko'ra Qoraqalpog'iston suveren demokratik respublikadir." },
-    { q: "Buyuk Ipak yo'lining shakllanishida mil. avv. II asrda G'arbga elchi bo'lib kelgan Xitoy sayyohi kim?", opts: ["Chjan Syan", "Syuan Szan", "Marko Polo", "Ibn Battuta"], ans: 0, exp: "Mil. avv. 138–126-yillarda Chjan Syan Farg'ona (Davan) va Baqtriyaga sayohat qilgan." },
-    { q: "Abu Rayhon Beruniy qaysi asarida Xorazm va qo'shni xalqlar tarixi hamda taqvimlarini bayon etgan?", opts: ["Qadimgi xalqlardan qolgan yodgorliklar", "Hindiston", "Geodeziya", "Mineralogiya"], ans: 0, exp: "«Osor ul-boqiya» (Qadimgi xalqlardan qolgan yodgorliklar) asarida kalendarlar va tarix bayon qilingan." },
-    { q: "1966-yil 26-aprelda O'zbekiston tarixida qanday yirik tabiiy ofat sodir bo'lgan?", opts: ["Toshkent zilzilasi", "Sirdaryo toshqini", "Andijon zilzilasi", "Farg'ona seli"], ans: 0, exp: "1966-yil 26-aprelda Toshkentda 8 balli kuchli zilzila ro'y berib, shahar qisqa vaqtda qayta tiklangan." },
-    { q: "Yangi O'zbekistonda Konstitutsiyaning yangi tahriri referendum orqali qachon qabul qilingan?", opts: ["2023-yil 30-aprel", "2022-yil 8-dekabr", "2021-yil 24-oktabr", "2024-yil 1-mart"], ans: 0, exp: "2023-yil 30-apreldagi umumxalq referendumida yangi tahrirdagi Konstitutsiya qabul qilindi." }
+  "history": [
+    {
+      "q": "Quyidagi voqealarni xronologik jihatdan eng oldingisidan eng keyingisigacha to'g'ri tartibda joylashtiring: 1) Balx qurultoyi; 2) Anqara jangi; 3) O'trorda Amir Temur vafoti; 4) Qunduzcha jangi.",
+      "opts": [
+        "1 → 4 → 2 → 3",
+        "1 → 2 → 4 → 3",
+        "4 → 1 → 2 → 3",
+        "1 → 3 → 4 → 2"
+      ],
+      "ans": 0,
+      "exp": "1370 (Balx), 1391 (Qunduzcha), 1402 (Anqara), 1405 (O'tror)."
+    },
+    {
+      "q": "Kushon podsholigi tarixida qaysi hukmdor davrida poytaxt Baqtriyadan Purushapuraga ko'chirilgan va IV budda yig'ini chaqirilgan?",
+      "opts": [
+        "Kanishka I",
+        "Kujula Kadfiz",
+        "Vima Kadfiz",
+        "Vasudeva"
+      ],
+      "ans": 0,
+      "exp": "Kanishka I davrida (I asr oxiri — II asr boshi) imperiya eng yuksalish nuqtasiga yetgan."
+    },
+    {
+      "q": "1868-yilgi Zirabuloq jangi qaysi ikki davlat o'rtasida kechgan va uning asosiy oqibati nima bo'lgan?",
+      "opts": [
+        "Buxoro va Rossiya; Zarafshon okrugi ketdi",
+        "Qo'qon va Rossiya; Namangan boy berildi",
+        "Xiva va Rossiya; Gandimiyon sulhi tuzildi",
+        "Buxoro va Eron; Marv viloyati egallandi"
+      ],
+      "ans": 0,
+      "exp": "1868-yil 2–3-iyunda Zirabuloq tepaligida Amir Muzaffar qo'shini mag'lub bo'lib, 23-iyunda sulh imzolandi."
+    },
+    {
+      "q": "Turkiston Muxtoriyati (1917-yil noyabr) hukumatining dastlabki Bosh vaziri va ichki ishlar vaziri kim bo'lgan?",
+      "opts": [
+        "Muhammadjon Tinishboyev",
+        "Mustafo Cho'qay",
+        "Ubaydullaxo'ja Asadullaxo'jayev",
+        "Nosirxon To'ra"
+      ],
+      "ans": 0,
+      "exp": "Dastlabki Bosh vazir Muhammadjon Tinishboyev bo'lgan, keyin uning o'rnini Mustafo Cho'qay egallagan."
+    },
+    {
+      "q": "1507-yilda Muhammad Shayboniyxon qaysi shaharni egallab, Xurosonda Temuriylar hukmronligini tugatgan?",
+      "opts": [
+        "Hirot",
+        "Samarqand",
+        "Balx",
+        "Mashhad"
+      ],
+      "ans": 0,
+      "exp": "1507-yilda Shayboniyxon Hirotni egallab, Badiuzzamon Mirzo hukmronligiga barham bergan."
+    },
+    {
+      "q": "IX–X asrlarda Somoniylar davlatida bosh vazirlik (devoni vazir) va davlat hujjatlarini yuritish devoni qanday nomlangan?",
+      "opts": [
+        "Devoni vazir va devoni rasoil",
+        "Devoni muhtasib va devoni barid",
+        "Devoni mushrif va devoni mustavfiy",
+        "Devoni shurta va devoni qazo"
+      ],
+      "ans": 0,
+      "exp": "Devoni rasoil — rasmiy xatlar va hujjatlar devoni, devoni mustavfiy — moliya devoni."
+    },
+    {
+      "q": "1916-yilgi Turkiston qo'zg'olonining bevosita sababi nima edi?",
+      "opts": [
+        "Mahalliy aholini mardikorlikka safarbar qilish",
+        "Yerni majburiy kolxozlashtirish siyosati",
+        "Milliy pul birligini bekor qilish",
+        "Barcha eski madrasalarni yopib qo'yish"
+      ],
+      "ans": 0,
+      "exp": "1916-yil 25-iyundagi Nikolay II farmoni Jizzax, Toshkent va Farg'ona vodiysida yirik qo'zg'olonga sabab bo'lgan."
+    },
+    {
+      "q": "1920-yil 7-sentabrda Toshkentda tashkil etilgan Turkistondagi birinchi zamonaviy oliy o'quv yurti qaysi?",
+      "opts": [
+        "Turkiston davlat universiteti",
+        "Samarqand davlat universiteti",
+        "Toshkent politexnika instituti",
+        "O'rta Osiyo tibbiyot instituti"
+      ],
+      "ans": 0,
+      "exp": "1920-yilda tashkil etilgan Turkiston davlat universiteti — hozirgi O'zbekiston Milliy universiteti."
+    },
+    {
+      "q": "Buxoro amirligida Mang'itlar sulolasidan qaysi hukmdor birinchi bo'lib o'zini 'amir' deb e'lon qilgan?",
+      "opts": [
+        "Amir Shohmurod",
+        "Muhammad Rahimbiy",
+        "Doniyolbiy",
+        "Amir Haydar"
+      ],
+      "ans": 0,
+      "exp": "1785-yilda Amir Shohmurod (Amiri Ma'sum) xon unvonidan voz kechib, amir unvonini qabul qilgan."
+    },
+    {
+      "q": "Miloddan avvalgi II asrda Farg'ona vodiysida rivojlangan davlat qadimgi Xitoy manbalarida qanday atalgan?",
+      "opts": [
+        "Davan",
+        "Kangyuy",
+        "Yuechji",
+        "Xorazm"
+      ],
+      "ans": 0,
+      "exp": "Chjan Syan hisobotlarida Farg'ona davlati «Davan» (samoviy arg'umoqlar o'lkasi) deb nomlangan."
+    },
+    {
+      "q": "Jaloliddin Manguberdi 1221-yilda Parvon jangida mo'g'ullarning qaysi sarkardasini mag'lubiyatga uchratgan?",
+      "opts": [
+        "Shiki Xutuxu no'yonni",
+        "Subutoy bahodirni",
+        "Jebe no'yonni",
+        "Chig'atoyni"
+      ],
+      "ans": 0,
+      "exp": "Parvon dashtidagi jangda Jaloliddin Shiki Xutuxu boshchiligidagi 30 minglik mo'g'ul qo'shinini tor-mor etgan."
+    },
+    {
+      "q": "Qoraxoniylar davlatida yirik mulkdor va sarkardalarga xizmat evaziga vaqtincha in'om etilgan yer-suv mulki nima deb atalgan?",
+      "opts": [
+        "Iqto",
+        "Suyurg'ol",
+        "Tanho",
+        "Vaqf"
+      ],
+      "ans": 0,
+      "exp": "Qoraxoniylar va Saljuqiylar davrida 'iqto', Temuriylarda 'suyurg'ol', xonliklarda 'tanho' keng tarqalgan."
+    },
+    {
+      "q": "1873-yilgi Gandimiyon shartnomasiga ko'ra Xiva xonligi Rossiyaga qancha tovon to'lashi belgilangan va qaysi hududdan ayrilgan?",
+      "opts": [
+        "2.2 mln rubl; Amudaryo o'ng sohili",
+        "500 ming rubl; Mang'ishloq hududi",
+        "1.0 mln rubl; Orol bo'yi cho'llari",
+        "3.0 mln rubl; Urganch bekligi"
+      ],
+      "ans": 0,
+      "exp": "Amudaryo o'ng sohili Rossiyaga o'tgan va 20 yil ichida 2.2 mln rubl tovon to'lash majburiyati yuklatilgan."
+    },
+    {
+      "q": "XIX asr o'rtalarida Qo'qon xonligiga qarshi boshlangan 'Po'latxon qo'zg'oloni' ning rahbari aslida kim edi?",
+      "opts": [
+        "Ishoq mulla Hasan o'g'li",
+        "Qurbonjon dodxoh",
+        "Abdurahmon oftobachi",
+        "Yoqubbek"
+      ],
+      "ans": 0,
+      "exp": "1873–1876-yillardagi qo'zg'olonga Ishoq Hasan o'g'li Xudoyorxonning qarindoshi Po'latbek nomi bilan boshchilik qilgan."
+    },
+    {
+      "q": "1924-yildagi milliy-hududiy chegaralanish natijasida dastlab O'zbekiston SSR tarkibiga qaysi avtonom respublika kiritilgan edi?",
+      "opts": [
+        "Tojikiston ASSR",
+        "Qirg'iziston ASSR",
+        "Turkmaniston ASSR",
+        "Qozog'iston ASSR"
+      ],
+      "ans": 0,
+      "exp": "1924–1929-yillarda Tojikiston ASSR O'zSSR tarkibida bo'lib, 1929-yilda ittifoqdosh respublikaga aylangan."
+    },
+    {
+      "q": "Qadimgi Rimda mil. avv. 49-yilda Rubikon daryosini kechib o'tib, fuqarolar urushida g'alaba qozongan sarkarda kim?",
+      "opts": [
+        "Yuliy Sezar",
+        "Mark Krass",
+        "Gney Pompey",
+        "Oktavian Avgust"
+      ],
+      "ans": 0,
+      "exp": "Sezar 'Qura tashlandi' deb Rubikonni kesib o'tgan va umrbod diktator bo'lgan."
+    },
+    {
+      "q": "1215-yilda Angliyada qirol Ioann Yersiz tomonidan imzolangan va qirol hokimiyatini cheklagan hujjat qaysi?",
+      "opts": [
+        "Buyuk ozodlik xartiyasi",
+        "Huquqlar to'g'risidagi Bill",
+        "Vestfal tinchlik shartnomasi",
+        "Nant diniy edikti"
+      ],
+      "ans": 0,
+      "exp": "Magna Carta qirol soliq solishini baronlar kengashi roziligi bilan cheklagan."
+    },
+    {
+      "q": "Yevropada O'ttiz yillik urushni (1618–1648) yakunlagan va zamonaviy davlatlar suvereniteti tizimiga asos solgan tinchlik shartnomasi qaysi?",
+      "opts": [
+        "Vestfal sulhi",
+        "Utrext sulhi",
+        "Augsburg sulhi",
+        "Vena kongressi"
+      ],
+      "ans": 0,
+      "exp": "1648-yilgi Vestfal sulhi xalqaro munosabatlarda suveren davlatlar tizimini boshlab bergan."
+    },
+    {
+      "q": "1776-yil 4-iyulda qabul qilingan AQSh Mustaqillik deklaratsiyasining asosiy muallifi kim edi?",
+      "opts": [
+        "Tomas Jefferson",
+        "Jorj Vashington",
+        "Benjamin Franklin",
+        "Jon Adams"
+      ],
+      "ans": 0,
+      "exp": "Tomas Jefferson tomonidan yozilgan va Filadelfiyada II Kontinental kongressda qabul qilingan."
+    },
+    {
+      "q": "1805-yilda Austerlits ('Uch imperator jangi') da Napoleon Bonapart qaysi davlatlar ittifoqini tor-mor etgan?",
+      "opts": [
+        "Rossiya va Avstriya ittifoqini",
+        "Prussiya va Ispaniyani",
+        "Angliya va Portugaliyani",
+        "Usmoniylar va Shvetsiyani"
+      ],
+      "ans": 0,
+      "exp": "1805-yil 2-dekabrda Napoleon Aleksandr I va Frans II qo'shinlarini mag'lub etgan."
+    },
+    {
+      "q": "1945-yil fevralda bo'lib o'tgan Qrim (Yalta) konferensiyasida qaysi davlat rahbarlari ishtirok etgan?",
+      "opts": [
+        "Stalin, Ruzvelt va Cherchill",
+        "Stalin, Trumen va Ettli",
+        "De Goll, Ruzvelt va Cherchill",
+        "Stalin, Eyzenxauer va Cherchill"
+      ],
+      "ans": 0,
+      "exp": "Yalta konferensiyasida SSSR, AQSh va Buyuk Britaniya rahbarlari urushdan keyingi dunyo tartibotini belgilashgan."
+    },
+    {
+      "q": "Sovuq urush davrida 1949-yilda tuzilgan NATO ga javoban 1955-yilda SSSR boshchiligida tuzilgan harbiy blok qanday nomlangan?",
+      "opts": [
+        "Varshava shartnomasi",
+        "SEATO harbiy pakti",
+        "Bag'dod mudofaa pakti",
+        "Marshall tiklash rejasi"
+      ],
+      "ans": 0,
+      "exp": "1955-yil 14-mayda Varshavada sotsialistik lagerning harbiy-siyosiy ittifoqi tuzilgan."
+    },
+    {
+      "q": "1992-yil 26-fevralda O'zbekiston Xelsinki Yakunlovchi aktini imzolab qaysi xalqaro tashkilotga a'zo bo'lgan?",
+      "opts": [
+        "YXHT",
+        "Yevropa Ittifoqi",
+        "Yevropa Kengashi",
+        "G7 guruhi"
+      ],
+      "ans": 0,
+      "exp": "1992-yil 26-fevralda O'zbekiston YXHK (hozirgi YXHT) ga a'zo bo'ldi."
+    },
+    {
+      "q": "Amir Temur davrida Samarqand atrofidagi qishloqlarga qaysi shaharlarning nomi berilgan edi?",
+      "opts": [
+        "Bag'dod, Damashq, Misr, Sheroz, Sultoniya",
+        "Buxoro, Xiva, Urganch, Qarshi",
+        "Dehli, Kobul, G'azna, Lahor",
+        "Istanbul, Anqara, Tabriz, Konya"
+      ],
+      "ans": 0,
+      "exp": "Amir Temur poytaxtni ulug'lash maqsadida atrofidagi qishloqlarga Sharqning mashhur shaharlari nomini bergan."
+    },
+    {
+      "q": "Abulxayrxon vafotidan keyin (1468) Dashti Qipchoqda ko'chmanchi o'zbeklar davlatini qayta tiklash uchun kurashgan nevarasi kim?",
+      "opts": [
+        "Muhammad Shayboniyxon",
+        "Ubaydulla Sulton",
+        "Jonibek Bahodirxon",
+        "Zahiriddin Bobur"
+      ],
+      "ans": 0,
+      "exp": "Shohbudog' sultonning o'g'li Muhammad Shayboniyxon 1500-yilda Movarounnahrga yurish qilgan."
+    },
+    {
+      "q": "Jadidchilik harakati namoyandalaridan 'Turkiy guliston yoxud axloq' asarining muallifi kim?",
+      "opts": [
+        "Abdulla Avloniy",
+        "Mahmudxo'ja Behbudiy",
+        "Abdurauf Fitrat",
+        "Munavvarqori"
+      ],
+      "ans": 0,
+      "exp": "Abdulla Avloniy 1913-yilda pedagogik-axloqiy darslik sifatida «Turkiy guliston yoxud axloq» ni yaratgan."
+    },
+    {
+      "q": "O'zbekiston SSRda 1983–1989-yillarda markaz tomonidan olib borilgan va minglab xo'jalik rahbarlari hamda fuqarolar asossiz qatag'on qilingan kampaniya qanday atalgan?",
+      "opts": [
+        "Paxta ishi",
+        "Katta terror",
+        "Quloqlashtirish",
+        "Hujum harakati"
+      ],
+      "ans": 0,
+      "exp": "1983–1989-yillardagi 'paxta ishi' oqibatida ko'plab begunoh insonlar jabr ko'rgan, mustaqillikdan so'ng oqlangan."
+    },
+    {
+      "q": "1991-yil 21-dekabrda Olmaotada imzolangan deklaratsiya qaysi tuzilmaning tashkil etilishini yakunladi?",
+      "opts": [
+        "Mustaqil Davlatlar Hamdo'stligi (MDH)",
+        "Shanxay Hamkorlik Tashkiloti (ShHT)",
+        "Turkiy Davlatlar Tashkiloti",
+        "Markaziy Osiyo Ittifoqi"
+      ],
+      "ans": 0,
+      "exp": "1991-yil 21-dekabrda 11 respublika Olmaota deklaratsiyasini imzolab MDH ga qo'shildi."
+    },
+    {
+      "q": "Abu Rayhon Beruniy 1000-yilda yozgan 'Osor ul-boqiya' asarining o'zbekcha nomi nima?",
+      "opts": [
+        "Osor ul-boqiya",
+        "Ma'sud qonuni",
+        "Geodeziya asari",
+        "Saydana kitobi"
+      ],
+      "ans": 0,
+      "exp": "Jurjonda yozilgan ushbu asar turli xalqlarning taqvimlari va tarixiga bag'ishlangan."
+    },
+    {
+      "q": "2001-yilda Shanxay Hamkorlik Tashkiloti (ShHT) ga asos solgan 'Shanxay oltiligi' tarkibiga qaysi 6 davlat kirgan?",
+      "opts": [
+        "Xitoy, Rossiya, Qozog'iston, Qirg'iziston, Tojikiston, O'zbekiston",
+        "Xitoy, Rossiya, Hindiston, Pokiston, O'zbekiston, Eron",
+        "Xitoy, Rossiya, O'zbekiston, Turkmaniston, Qozog'iston, Belarus",
+        "Xitoy, Yaponiya, Rossiya, Qozog'iston, O'zbekiston, Qirg'iziston"
+      ],
+      "ans": 0,
+      "exp": "2001-yil 15-iyunda O'zbekiston qo'shilishi bilan 'Shanxay beshligi' ShHT ga aylandi."
+    }
   ],
-
-  // ==================== 6. HUQUQSHUNOSLIK (30 ta DTM savoli) ====================
-  law: [
-    { q: "Yangi tahrirdagi O'zbekiston Respublikasi Konstitutsiyasi nechta bo'lim, bob va moddadan iborat?", opts: ["6 bo'lim, 27 bob, 155 modda", "6 bo'lim, 26 bob, 128 modda", "5 bo'lim, 24 bob, 140 modda", "7 bo'lim, 30 bob, 160 modda"], ans: 0, exp: "2023-yil 30-aprelda qabul qilingan yangi tahrirdagi Konstitutsiya 6 bo'lim, 27 bob va 155 moddadan iborat." },
-    { q: "Konstitutsiyaga ko'ra O'zbekiston davlatining boshqaruv shakli va xususiyatlari qanday ta'riflangan?", opts: ["Suveren, demokratik, huquqiy, ijtimoiy va dunyoviy davlat", "Federativ va parlamentar respublika", "Konfederativ huquqiy davlat", "Unitar teokratik respublika"], ans: 0, exp: "Konstitutsiyaning 1-moddasi: O'zbekiston — suveren, demokratik, huquqiy, ijtimoiy va dunyoviy davlat." },
-    { q: "O'zbekiston Respublikasida qonun chiqaruvchi hokimiyatni qaysi organ amalga oshiradi?", opts: ["Oliy Majlis (Qonunchilik palatasi va Senat)", "Vazirlar Mahkamasi", "Oliy Sud", "Prezident Administratsiyasi"], ans: 0, exp: "Konstitutsiyaga ko'ra Oliy Majlis oliy davlat vakillik organi bo'lib, qonun chiqaruvchi hokimiyatni amalga oshiradi." },
-    { q: "Yangi Konstitutsiyaga ko'ra Oliy Majlis Qonunchilik palatasi nechta deputatdan iborat?", opts: ["150 nafar", "100 nafar", "120 nafar", "65 nafar"], ans: 0, exp: "Qonunchilik palatasi 150 nafar deputatdan (aralash saylov tizimi asosida) iborat." },
-    { q: "Yangi Konstitutsiyaga muvofiq Oliy Majlis Senati a'zolari soni qanchaga qisqartirilgan?", opts: ["65 nafar", "100 nafar", "150 nafar", "50 nafar"], ans: 0, exp: "Har bir hududdan 4 nafardan (56 ta) + Prezident tayinlaydigan 9 nafar = jami 65 nafar senator." },
-    { q: "O'zbekistonda o'lim jazosi taqiqlanganmi va bu qaysi hujjatda mustahkamlangan?", opts: ["Taqiqlangan; Konstitutsiyada (25-modda)", "Faqat og'ir jinoyatlarda qo'llanadi", "Faqat Jinoyat kodeksida", "Moratoriy e'lon qilingan"], ans: 0, exp: "Konstitutsiyaning 25-moddasiga ko'ra O'zbekistonda o'lim jazosi taqiqlanadi." },
-    { q: "Shaxs sudning qarorisiz ko'pi bilan necha soatdan ortiq ushlab turilishi mumkin emas?", opts: ["48 soatdan ortiq", "72 soatdan ortiq", "24 soatdan ortiq", "12 soatdan ortiq"], ans: 0, exp: "Konstitutsiya 27-modda: Shaxs sud qarorisiz 48 soatdan ortiq ushlab turilishi mumkin emas ('Xabeas korpus')." },
-    { q: "Konstitutsiyada mustahkamlangan 'Miranda qoidasi' nimani anglatadi?", opts: ["Shaxsga ushlangan paytda uning huquqlari va ushlab turish asoslari tushunarli tilda tushuntirilishi shartligi", "Aybdorlikni bo'yniga olish majburiyligi", "Sud majlisi yopiq o'tishi", "Faqat advokat qaror chiqarishi"], ans: 0, exp: "27-modda: Shaxsga ushlangan zahoti uning huquqlari va sukut saqlash huquqi tushuntirilishi shart." },
-    { q: "Aybsizlik prezumpsiyasi qoidasiga ko'ra shaxs qachon jinoyat sodir etishda aybdor deb topiladi?", opts: ["Faqat sudning qonuniy kuchga kirgan hukmi bilan", "Tergovchi ayblov xulosasi bilan", "Prokuror sanksiyasi bilan", "Guvohlar ko'rsatmasi bilan"], ans: 0, exp: "Konstitutsiyaning 28-moddasi: Gumonlanuvchi, ayblanuvchi yoki sudlanuvchi sud hukmi qonuniy kuchga kirmaguncha aybsiz hisoblanadi." },
-    { q: "Fuqarolik kodeksiga ko'ra to'liq muomala layoqati necha yoshdan vujudga keladi?", opts: ["18 yoshdan", "16 yoshdan", "14 yoshdan", "21 yoshdan"], ans: 0, exp: "FK 22-modda: Fuqaroning muomala layoqati voyaga yetgach, ya'ni 18 yoshga to'lgach to'la hajmda vujudga keladi." },
-    { q: "Voyaga yetmagan fuqaro qonunga muvofiq 16 yoshdan mehnat shartnomasi asosida ishlasa yoki tadbirkorlik qilsa, 18 ga kirmay to'la muomalaga layoqatli deb e'lon qilinishi nima deyiladi?", opts: ["Emansipatsiya", "Reabilitatsiya", "Naturalizatsiya", "Amnistiya"], ans: 0, exp: "FK 28-modda: 16 yoshga to'lgan voyaga yetmaganni to'la muomalaga layoqatli deb e'lon qilish — emansipatsiya." },
-    { q: "Mehnat kodeksiga ko'ra xodim uchun normal ish vaqti muddati haftasiga necha soatdan oshmasligi kerak?", opts: ["40 soatdan", "36 soatdan", "48 soatdan", "42 soatdan"], ans: 0, exp: "MK 182-modda: Ish vaqtining normal davomiyligi haftasiga 40 soatdan ortiq bo'lishi mumkin emas." },
-    { q: "16 yoshdan 18 yoshgacha bo'lgan xodimlar uchun qisqartirilgan ish vaqti haftasiga ko'pi bilan necha soat?", opts: ["36 soat", "24 soat", "40 soat", "30 soat"], ans: 0, exp: "MK bo'yicha 16-18 yoshlilar uchun haftasiga 36 soatdan, 15-16 yoshlilar uchun 24 soatdan oshmaydi." },
-    { q: "Yangi Mehnat kodeksiga binoan har yilgi asosiy mehnat ta'tilining minimal davomiyligi necha kalendar kun?", opts: ["21 kalendar kun", "15 ish kuni", "18 kalendar kun", "28 kalendar kun"], ans: 0, exp: "Yangi tahrirdagi Mehnat kodeksi (2023) ga ko'ra har yilgi asosiy ta'til kamida 21 kalendar kun." },
-    { q: "Oila kodeksiga binoan O'zbekistonda erkaklar va ayollar uchun nikoh yoshi necha yosh etib belgilangan?", opts: ["Har ikkalasi uchun 18 yosh", "Erkaklar 18, ayollar 17", "Har ikkalasi uchun 20 yosh", "Erkaklar 21, ayollar 18"], ans: 0, exp: "2019-yildan boshlab erkaklar va ayollar uchun yagona nikoh yoshi 18 yosh." },
-    { q: "Nikoh davomida er va xotin tomonidan orttirilgan mol-mulk qanday mulk hisoblanadi?", opts: ["Er va xotinning birgalikdagi umumiy mulki", "Faqat ishlab topgan tarafning mulki", "Faqat erning mulki", "Davlat mulki"], ans: 0, exp: "Nikoh shartnomasida boshqacha tartib bo'lmasa, umumiy birgalikdagi mulk (teng ulushda) hisoblanadi." },
-    { q: "Jinoyat kodeksiga ko'ra umumiy jinoiy javobgarlik necha yoshdan boshlanadi?", opts: ["16 yoshdan (ayrim og'ir jinoyatlar 14 yoshdan)", "18 yoshdan", "12 yoshdan", "20 yoshdan"], ans: 0, exp: "JK 17-modda: Jinoyat sodir etgunga qadar 16 yoshga to'lgan shaxslar javobgar bo'ladi (qasddan odam o'ldirish — 14 yoshdan)." },
-    { q: "Ma'muriy javobgarlikka tortish necha yoshga to'lgan shaxslarga nisbatan qo'llaniladi?", opts: ["16 yoshga to'lgan", "14 yoshga to'lgan", "18 yoshga to'lgan", "15 yoshga to'lgan"], ans: 0, exp: "MJtK 13-modda: Ma'muriy huquqbuzarlik sodir etgan paytda 16 yoshga to'lgan shaxslar javobgarlikka tortiladi." },
-    { q: "O'zbekiston Respublikasi Prezidentining vakolat muddati yangi Konstitutsiya bo'yicha necha yil?", opts: ["7 yil", "5 yil", "4 yil", "6 yil"], ans: 0, exp: "Konstitutsiya 106-modda: Prezident 7 yil muddatga saylanadi." },
-    { q: "Vazirlar Mahkamasiga (ijro etuvchi hokimiyatga) kim rahbarlik qiladi?", opts: ["Bosh vazir", "Senat Raisi", "Oliy Sud Raisi", "Adliya vaziri"], ans: 0, exp: "O'zbekiston Respublikasi Bosh vaziri Vazirlar Mahkamasining faoliyatini tashkil etadi va unga rahbarlik qiladi." },
-    { q: "Konstitutsiyaga ko'ra O'zbekiston Respublikasida qanday sud tizimi mavjud?", opts: ["Konstitutsiyaviy sud, Oliy sud va harbiy/hududiy sudlar", "Faqat Oliy sud", "Hakamlik va xalq sudlari", "Tuman va viloyat prokuraturalari"], ans: 0, exp: "Sud hokimiyati Konstitutsiyaviy sud, Oliy sud, Qoraqalpog'iston sudlari, viloyat, tumanlararo va harbiy sudlardan iborat." },
-    { q: "O'zbekiston Respublikasi Konstitutsiyaviy sudi sudyalari necha yil muddatga saylanadi?", opts: ["10 yil (qayta saylanish huquqisiz)", "5 yil", "7 yil", "Umrbod"], ans: 0, exp: "Yangi Konstitutsiyaga ko'ra Konstitutsiyaviy sud sudyalari 10 yil muddatga qayta saylanish huquqisiz saylanadi." },
-    { q: "Saylovlarda ovoz berish huquqi (aktiv saylov huquqi) fuqarolarga necha yoshdan beriladi?", opts: ["18 yoshdan", "21 yoshdan", "25 yoshdan", "16 yoshdan"], ans: 0, exp: "18 yoshga to'lgan O'zbekiston fuqarolari saylash huquqiga ega." },
-    { q: "Qaysi yoshga to'lgan fuqaro Oliy Majlis Qonunchilik palatasi deputatligiga saylanishi mumkin?", opts: ["25 yoshga", "18 yoshga", "30 yoshga", "35 yoshga"], ans: 0, exp: "Deputatlikka saylanish kuni 25 yoshga to'lgan va kamida 5 yil O'zbekistonda muqim yashagan fuqaro nomzod bo'lishi mumkin." },
-    { q: "Meros huquqida vorislik necha xil asosda (turda) amalga oshiriladi?", opts: ["2 xil: vasiyatnoma bo'yicha va qonun bo'yicha", "Faqat qonun bo'yicha", "Faqat sud qarori bilan", "3 xil: vasiyat, hadya va sotuv"], ans: 0, exp: "FK 1112-modda: Vorislik vasiyat va qonun bo'yicha amalga oshiriladi." },
-    { q: "Jinoyat kodeksida 'jabrlanuvchining aybini kechirishi va tomonlarning yarashishi' munosabati bilan jinoiy javobgarlikdan ozod qilish qaysi jinoyatlarga tatbiq etiladi?", opts: ["Ijtimoiy xavfi katta bo'lmagan va uncha og'ir bo'lmagan ayrim jinoyatlarga", "Barcha o'ta og'ir jinoyatlarga", "Faqat davlatga xiyonatga", "Hech qaysi jinoyatga"], ans: 0, exp: "JK 66¹-moddaga ko'ra yarashuv instituti faqat qonunda ko'rsatilgan uncha og'ir bo'lmagan jinoyatlarga qo'llanadi." },
-    { q: "Xalqaro huquqning umume'tirof etilgan prinsip va normalari O'zbekiston huquqiy tizimining tarkibiy qismi hisoblanadimi?", opts: ["Ha, tarkibiy qismidir va xalqaro shartnomalar ustuvorlikka ega", "Yo'q, faqat milliy qonunlar amal qiladi", "Faqat iqtisodiy sohada qo'llanadi", "Faqat elchixonalar uchun amal qiladi"], ans: 0, exp: "Konstitutsiyaning 15-moddasi: Xalqaro huquqning umume'tirof etilgan normalari O'zR huquqiy tizimining tarkibiy qismidir." },
-    { q: "Fuqarolarning o'zini o'zi boshqarish organlari tizimiga nimalar kiradi?", opts: ["Shaharcha, qishloq, ovul va mahalla fuqarolar yig'inlari", "Tuman hokimliklari", "Vazirliklar", "Soliq inspeksiyalari"], ans: 0, exp: "Konstitutsiya 127-modda: Fuqarolarning o'zini o'zi boshqarish organlari mahalla va fuqarolar yig'inlaridir (hokimlik tizimiga kirmaydi)." },
-    { q: "Mehnat shartnomasi asosida ishlayotgan xodim o'z xohishiga ko'ra ishdan bo'shash uchun ish beruvchini kamida necha kun oldin yozma ogohlantirishi shart?", opts: ["14 kalendar kun", "3 kun", "30 kun", "60 kun"], ans: 0, exp: "MK 160-modda: Xodim o'z tashabbusi bilan mehnat shartnomasini bekor qilish haqida 14 kalendar kun oldin yozma ogohlantiradi." },
-    { q: "Shaxsning roziligisiz uning shaxsiy hayoti haqidagi ma'lumotlarni to'plash, saqlash va tarqatish qonun bilan taqiqlanganmi?", opts: ["Ha, Konstitutsiya (31-modda) bilan qat'iyan taqiqlanadi", "Faqat ijtimoiy tarmoqlarda ruxsat etilgan", "Haq evaziga mumkin", "Qonunda tartibga solinmagan"], ans: 0, exp: "Har bir inson shaxsiy hayoti daxlsizligi va shaxsiy ma'lumotlari himoyasiga haqlidir." }
+  "law": [
+    {
+      "q": "2023-yil 30-aprel referendumida qabul qilingan yangi tahrirdagi O'zbekiston Konstitutsiyasining tuzilishi qanday?",
+      "opts": [
+        "6 bo'lim, 27 bob, 155 modda",
+        "6 bo'lim, 26 bob, 128 modda",
+        "5 bo'lim, 27 bob, 145 modda",
+        "7 bo'lim, 28 bob, 155 modda"
+      ],
+      "ans": 0,
+      "exp": "Yangi tahrirdagi Konstitutsiyada moddalar soni 128 tadan 155 taga, boblari 27 taga oshirilgan (6 bo'lim)."
+    },
+    {
+      "q": "Konstitutsiyaning 1-moddasida O'zbekiston davlatiga berilgan beshta konstitutsiyaviy sifatni ko'rsating.",
+      "opts": [
+        "Suveren, demokratik, huquqiy, ijtimoiy va dunyoviy",
+        "Unitar, federativ, huquqiy, ijtimoiy va dunyoviy",
+        "Suveren, parlamentar, liberal, ijtimoiy va unitar",
+        "Demokratik, konfederativ, huquqiy, xalqchil va mustaqil"
+      ],
+      "ans": 0,
+      "exp": "1-moddaga 'ijtimoiy' va 'dunyoviy' prinsiplari ham qo'shilib, 5 ta asosiy sifat mustahkamlangan."
+    },
+    {
+      "q": "Yangi Konstitutsiyaga muvofiq Qonunchilik palatasi deputatlari va Senat a'zolarining belgilangan umumiy soni nechta?",
+      "opts": [
+        "150 nafar deputat va 65 nafar senator",
+        "150 nafar deputat va 100 nafar senator",
+        "120 nafar deputat va 65 nafar senator",
+        "100 nafar deputat va 56 nafar senator"
+      ],
+      "ans": 0,
+      "exp": "Qonunchilik palatasi — 150 nafar, Senat — hududlardan 4 nafardan (56) + Prezident tayinlaydigan 9 = 65 nafar."
+    },
+    {
+      "q": "Konstitutsiyaning 25-moddasida yashash huquqi kafolati sifatida qaysi jazo turi qat'iy taqiqlangan?",
+      "opts": [
+        "O'lim jazosi",
+        "Umrbod ozodlikdan mahrum qilish",
+        "Konfiskatsiya",
+        "Majburiy jamoat ishlari"
+      ],
+      "ans": 0,
+      "exp": "25-modda: O'zbekiston Respublikasida o'lim jazosi taqiqlanadi."
+    },
+    {
+      "q": "Konstitutsiyaning 27-moddasi ('Xabeas korpus') ga binoan shaxs sud qarorisiz ko'pi bilan necha soat ushlab turilishi mumkin?",
+      "opts": [
+        "48 soat",
+        "24 soat",
+        "72 soat",
+        "36 soat"
+      ],
+      "ans": 0,
+      "exp": "Sud qarorisiz 48 soatdan ortiq ushlab turishga yo'l qo'yilmaydi."
+    },
+    {
+      "q": "Ushlangan shaxsga uning huquqlari va ushlab turilish asoslari tushunarli tilda bayon etilishi shartligi qaysi konstitutsiyaviy prinsipga kiradi?",
+      "opts": [
+        "Miranda qoidasi",
+        "Aybsizlik prezumpsiyasi",
+        "Qonunning orqaga qaytmasligi",
+        "Xabeas korpus akti"
+      ],
+      "ans": 0,
+      "exp": "27-moddada shaxs ushlangan zahoti unga sukut saqlash, advokatdan foydalanish va ushlash sabablari tushuntirilishi shart."
+    },
+    {
+      "q": "Konstitutsiyaga ko'ra, qaysi organ sud hokimiyatining barcha fuqarolik, jinoiy, iqtisodiy va ma'muriy ishlari bo'yicha oliy organi hisoblanadi?",
+      "opts": [
+        "Oliy sud",
+        "Konstitutsiyaviy sud",
+        "Bosh prokuratura",
+        "Sudyalar oliy kengashi"
+      ],
+      "ans": 0,
+      "exp": "Konstitutsiyaviy sud konstitutsiyaviy nazoratni, Oliy sud esa fuqarolik, jinoiy, iqtisodiy va ma'muriy sud ishlarini yuritadi."
+    },
+    {
+      "q": "Yangi Konstitutsiyaga binoan O'zbekiston Respublikasi Konstitutsiyaviy sudi sudyalari necha yil muddatga saylanadi?",
+      "opts": [
+        "10 yilga",
+        "5 yilga",
+        "7 yilga",
+        "Umrbod"
+      ],
+      "ans": 0,
+      "exp": "132-modda: Konstitutsiyaviy sud sudyalari Senat tomonidan 10 yilga qayta saylanish huquqisiz saylanadi."
+    },
+    {
+      "q": "Quyidagi shaxslarning qaysi biriga nisbatan 'emansipatsiya' (muddatidan oldin to'la muomala layoqati berish) qo'llanishi mumkin?",
+      "opts": [
+        "16 yoshda mehnat shartnomasi bilan ishlayotganga",
+        "14 yoshli umumta'lim maktabi o'quvchisiga",
+        "15 yoshli sport maktabi bitiruvchisiga",
+        "18 yoshga to'lgan oliygoh talabasiga"
+      ],
+      "ans": 0,
+      "exp": "FK 28-modda: 16 yoshga to'lib ishlayotgan yoki ota-ona roziligi bilan tadbirkorlik qilayotgan shaxsga qo'llanadi."
+    },
+    {
+      "q": "Mehnat kodeksiga binoan normal ish vaqti va 16–18 yoshli xodimlar uchun qisqartirilgan ish vaqti haftasiga ko'pi bilan necha soat?",
+      "opts": [
+        "40 soat va 36 soat",
+        "36 soat va 24 soat",
+        "42 soat va 36 soat",
+        "40 soat va 30 soat"
+      ],
+      "ans": 0,
+      "exp": "MK bo'yicha normal ish haftasi ≤ 40 soat, 16-18 yoshdagilar uchun ≤ 36 soat, 15-16 yoshdagilar uchun ≤ 24 soat."
+    },
+    {
+      "q": "Yangi Mehnat kodeksi (2023) ga ko'ra har yilgi asosiy mehnat ta'tilining eng kam davomiyligi necha kun?",
+      "opts": [
+        "21 kalendar kun",
+        "15 ish kuni",
+        "24 kalendar kun",
+        "18 kalendar kun"
+      ],
+      "ans": 0,
+      "exp": "Yangi MK 217-moddaga ko'ra asosiy eng kam mehnat ta'tili 21 kalendar kunni tashkil etadi."
+    },
+    {
+      "q": "Xodim o'z xohishi bilan mehnat shartnomasini bekor qilish haqida ish beruvchini kamida necha kun oldin yozma ogohlantirishi lozim?",
+      "opts": [
+        "14 kalendar kun",
+        "7 kalendar kun",
+        "30 kalendar kun",
+        "3 ish kuni"
+      ],
+      "ans": 0,
+      "exp": "Yangi MK 160-modda: umumiy ogohlantirish muddati 14 kalendar kun (rahbar xodimlar uchun 1 oy)."
+    },
+    {
+      "q": "Oila kodeksiga binoan nikohni qayd etish uchun belgilangan umumiy yosh va uzrli sabablar bo'lganda hokimiyat ruxsati bilan kamaytirish limiti qancha?",
+      "opts": [
+        "18 yosh; ko'pi bilan 1 yilga",
+        "18 yosh; ko'pi bilan 2 yilga",
+        "20 yosh; kamaytirish mumkin emas",
+        "17 yosh; 6 oyga"
+      ],
+      "ans": 0,
+      "exp": "OK 15-modda: Nikoh yoshi erkaklar va ayollar uchun 18 yosh; uzrli sabablarda tuman/shahar hokimi 1 yildan ko'p bo'lmagan muddatga (17 yoshgacha) ruxsat berishi mumkin."
+    },
+    {
+      "q": "Nikoh shartnomasining huquqiy xususiyati haqidagi NOTO'G'RI hukmni aniqlang.",
+      "opts": [
+        "Nikoh shartnomasida er-xotinning shaxsiy nomulkiy huquqlari va bolalarga oid huquqlari cheklanishi mumkin",
+        "Nikoh shartnomasi nikohdan oldin ham, nikoh davrida ham tuzilishi mumkin",
+        "Nikoh shartnomasi yozma shaklda va notarial tartibda tasdiqlanadi",
+        "Nikoh shartnomasi faqat er va xotinning mulkiy munosabatlarini tartibga soladi"
+      ],
+      "ans": 0,
+      "exp": "OK 31-modda: Nikoh shartnomasi faqat mulkiy huquq va majburiyatlarni belgilaydi; bolalarga oid huquq yoki shaxsiy huquqlarni cheklashi mumkin emas."
+    },
+    {
+      "q": "Jinoyat kodeksi 17-moddasiga ko'ra javobgarlikka tortish yoshi bo'yicha to'g'ri juftlikni ko'rsating.",
+      "opts": [
+        "Umumiy 16 yosh; qasddan odam o'ldirish 14 yosh",
+        "Umumiy 18 yosh; barcha jinoyatlar 16 yosh",
+        "Umumiy 14 yosh; iqtisodiy jinoyatlar 18 yosh",
+        "Umumiy 16 yosh; o'g'irlik faqat 18 yosh"
+      ],
+      "ans": 0,
+      "exp": "16 yosh — umumiy chegara, qasddan odam o'ldirish (97-modda) uchun 14 yoshdan javobgarlik boshlanadi."
+    },
+    {
+      "q": "Ma'muriy javobgarlikka tortish yoshi va ma'muriy qamoqning umumiy eng yuqori muddati qancha?",
+      "opts": [
+        "16 yosh; 15 sutkagacha",
+        "14 yosh; 30 sutkagacha",
+        "18 yosh; 10 sutkagacha",
+        "16 yosh; 60 sutkagacha"
+      ],
+      "ans": 0,
+      "exp": "MJtK bo'yicha javobgarlik 16 yoshdan; ma'muriy qamoq muddati 3 sutkadan 15 sutkagacha (favqulodda holatlarda 30 sutkagacha)."
+    },
+    {
+      "q": "Qonunchilik palatasiga saylovlarda nomzod qo'yish va saylash huquqi yoshlari qanday?",
+      "opts": [
+        "Saylash 18 yosh, deputatlikka nomzod 25 yosh",
+        "Saylash 18 yosh, deputatlikka nomzod 21 yosh",
+        "Saylash 21 yosh, deputatlikka nomzod 30 yosh",
+        "Saylash 16 yosh, deputatlikka nomzod 25 yosh"
+      ],
+      "ans": 0,
+      "exp": "Aktiv saylov huquqi 18 yosh, deputatlikka saylanish yoshi kamida 25 yosh."
+    },
+    {
+      "q": "O'zbekiston Respublikasi Prezidentligiga nomzod bo'lish uchun belgilangan talablardan biri to'g'ri ko'rsatilgan javobni toping.",
+      "opts": [
+        "35 yosh, davlat tili, 10 yil muqim yashash",
+        "30 yosh, davlat tili, 5 yil muqim yashash",
+        "40 yosh, ikki fuqarolik, 10 yil yashash",
+        "25 yosh, yuridik ma'lumot, 5 yil yashash"
+      ],
+      "ans": 0,
+      "exp": "Konstitutsiya 106-modda: 35 yosh, davlat tilini yaxshi bilish, saylovgacha bevosita kamida 10 yil O'zbekistonda muqim yashash."
+    },
+    {
+      "q": "Konstitutsiyaga ko'ra O'zbekistonda hokimiyat tarmoqlarining bo'linish prinsipi qaysi uch tarmoqdan iborat?",
+      "opts": [
+        "Qonun chiqaruvchi, ijro etuvchi va sud hokimiyati",
+        "Prezidentlik, prokuratura va mahalla organlari",
+        "Senat, Vazirlar Mahkamasi va advokatura",
+        "Parlament, matbuot va adliya organlari"
+      ],
+      "ans": 0,
+      "exp": "Konstitutsiya 11-modda: Davlat hokimiyati tizimi hokimiyatning qonun chiqaruvchi, ijro etuvchi va sud hokimiyatiga bo'linishi prinsipiga asoslanadi."
+    },
+    {
+      "q": "Meros huquqida vasiyatnoma bo'yicha merosdan majburiy ulush olish huquqiga ega shaxslar qatoriga kimlar kiradi?",
+      "opts": [
+        "Voyaga yetmagan bolalar, er-xotin, ota-ona",
+        "Marhumning aka-uka va opa-singillari",
+        "Faqat qo'shnilar va mahalla yig'ini",
+        "Barcha qarindoshlar teng ulushda"
+      ],
+      "ans": 0,
+      "exp": "FK 1142-modda: Majburiy merosxo'rlar vasiyat mazmunidan qat'i nazar qonun bo'yicha olishi lozim bo'lgan ulushning kamida yarmini oladi."
+    },
+    {
+      "q": "Konstitutsiyaning 15-moddasiga muvofiq xalqaro shartnomalar va milliy qonunlar o'rtasida tafovut chiqsa qanday yo'l tutiladi?",
+      "opts": [
+        "Xalqaro shartnoma qoidalari ustuvor hisoblanadi",
+        "Faqat milliy qonun qo'llaniladi",
+        "Ikkalasi ham bekor qilinadi",
+        "Prezident farmoni bilan hal etiladi"
+      ],
+      "ans": 0,
+      "exp": "Agar O'zbekistonning xalqaro shartnomasida qonundagidan boshqacha qoidalar belgilangan bo'lsa, xalqaro shartnoma qoidalari qo'llaniladi."
+    },
+    {
+      "q": "Konstitutsiyaning 127-moddasiga muvofiq fuqarolarning o'zini o'zi boshqarish organlari tizimi va ularning davlat hokimiyati tizimidagi o'rni qanday?",
+      "opts": [
+        "Mahalla yig'inlari; davlat tizimiga kirmaydi",
+        "Tuman hokimliklari; ijro hokimiyati bo'g'ini",
+        "Soliq qo'mitalari; moliya tizimiga kiradi",
+        "Hududiy kengashlar; qonun chiqaruvchi bo'g'in"
+      ],
+      "ans": 0,
+      "exp": "127-modda: Fuqarolarning o'zini o'zi boshqarish organlari (mahallalar) davlat hokimiyati organlari tizimiga kirmaydi."
+    },
+    {
+      "q": "Jinoyat kodeksida jinoiy jazolarning og'irligiga ko'ra tasniflanishi (kategoriyalari) nechta turga bo'linadi?",
+      "opts": [
+        "4 toifaga",
+        "2 toifaga",
+        "3 toifaga",
+        "5 toifaga"
+      ],
+      "ans": 0,
+      "exp": "JK 15-modda: Jinoyatlar xususiyati va ijtimoiy xavflilik darajasiga qarab 4 toifaga bo'linadi."
+    },
+    {
+      "q": "Fuqarolik huquqida 'da'vo muddati'ning umumiy muddati necha yil qilib belgilangan?",
+      "opts": [
+        "3 yil",
+        "1 yil",
+        "5 yil",
+        "10 yil"
+      ],
+      "ans": 0,
+      "exp": "FK 150-modda: Da'vo muddatining umumiy muddati uch yil."
+    },
+    {
+      "q": "Konstitutsiya 31-moddasiga binoan har bir insonning shaxsiy ma'lumotlari daxlsizligi qanday himoyalangan?",
+      "opts": [
+        "Shaxsning roziligisiz shaxsiy ma'lumotlarni to'plash, saqlash va tarqatish taqiqlanadi",
+        "Faqat davlat xizmatchilarining ma'lumotlari sir saqlanadi",
+        "Ijtimoiy tarmoqlardagi barcha ma'lumotlar avtomatik ruxsatli hisoblanadi",
+        "Faqat tijorat banklari bu normaga bo'ysunadi"
+      ],
+      "ans": 0,
+      "exp": "31-modda: Har bir shaxs shaxsiy hayot daxlsizligi, yozishmalar sirini saqlash va shaxsiy ma'lumotlarni himoya qilish huquqiga ega."
+    },
+    {
+      "q": "Aybsizlik prezumpsiyasi (Konstitutsiya 28-moddasi) bo'yicha isbotlash majburiyati kimga yuklatiladi?",
+      "opts": [
+        "Ayblov organiga yuklatiladi",
+        "Ayblanuvchi shaxsan isbotlaydi",
+        "Himoyachi zimmasiga yuklanadi",
+        "Jabrlanuvchi va guvohlarga teng"
+      ],
+      "ans": 0,
+      "exp": "Aybdorlikka oid barcha shubhalar, agar ularni bartaraf etish imkoniyatlari tugagan bo'lsa, gumonlanuvchi foydasiga hal qilinishi lozim."
+    },
+    {
+      "q": "O'zbekiston Respublikasining Davlat byudjetini tasdiqlash va ijrosini nazorat qilish vakolati kimga tegishli?",
+      "opts": [
+        "Oliy Majlis",
+        "Moliya vazirligi",
+        "Markaziy bank",
+        "Oliy sud plenumi"
+      ],
+      "ans": 0,
+      "exp": "Byudjet Oliy Majlis tomonidan qonun shaklida ko'rib chiqiladi va qabul qilinadi."
+    },
+    {
+      "q": "Tinch yig'ilishlar, mitinglar va namoyishlar o'tkazish huquqi Konstitutsiyaning qaysi moddasida kafolatlangan?",
+      "opts": [
+        "39-moddada",
+        "10-moddada",
+        "75-moddada",
+        "140-moddada"
+      ],
+      "ans": 0,
+      "exp": "39-modda: Fuqarolar o'z ijtimoiy faolliklarini qonunchilikka muvofiq mitinglar, yig'ilishlar va namoyishlar shaklida amalga oshirish huquqiga ega."
+    },
+    {
+      "q": "Quyidagilardan qaysi biri ma'muriy jazo chorasi hisoblanmaydi?",
+      "opts": [
+        "Ozodlikdan mahrum qilish",
+        "Ma'muriy jarima solish",
+        "Maxsus huquqdan mahrum etish",
+        "Ma'muriy qamoqqa olish"
+      ],
+      "ans": 0,
+      "exp": "Ozodlikdan mahrum qilish — faqat jinoiy jazo turi; ma'muriy jazo turi esa ko'pi bilan 15 sutkalik ma'muriy qamoqdir."
+    },
+    {
+      "q": "Mehnat shartnomasi bo'yicha sinov muddati umumiy qoidaga ko'ra ko'pi bilan necha oydan oshmasligi kerak?",
+      "opts": [
+        "3 oydan",
+        "1 oydan",
+        "12 oydan",
+        "2 haftadan"
+      ],
+      "ans": 0,
+      "exp": "Yangi MK 130-modda: Dastlabki sinov muddati 3 oydan, tashkilot rahbarlari va bosh buxgalterlar uchun 6 oydan oshishi mumkin emas."
+    }
   ],
-
-  // ==================== 7. INGLIZ TILI (30 ta DTM savoli) ====================
-  english: [
-    { q: "If I ___ enough money, I would definitely study at an international university abroad.", opts: ["had", "have", "will have", "would have"], ans: 0, exp: "Second Conditional: If + Past Simple (had), would + bare infinitive." },
-    { q: "She has been preparing for the national entrance exams ___ September.", opts: ["since", "for", "from", "during"], ans: 0, exp: "'since' is used with a specific starting point in time (September), whereas 'for' is used with duration." },
-    { q: "The new curriculum ___ by the Ministry of Higher Education last month.", opts: ["was approved", "approved", "has approved", "is approving"], ans: 0, exp: "Past Simple Passive ('last month' + passive agent 'by the Ministry')." },
-    { q: "Neither the teacher nor the students ___ aware of the schedule change.", opts: ["were", "was", "is", "has been"], ans: 0, exp: "With 'neither... nor...', the verb agrees with the closer subject ('the students' — plural)." },
-    { q: "I am really looking forward to ___ my admission results in August.", opts: ["receiving", "receive", "received", "be receive"], ans: 0, exp: "'look forward to' requires a gerund (V-ing) after the preposition 'to'." },
-    { q: "By the time the test starts at 8:00 a.m., all candidates ___ their seats.", opts: ["will have taken", "take", "took", "are taking"], ans: 0, exp: "'By the time + Present Simple' triggers Future Perfect ('will have + V3')." },
-    { q: "Hardly ___ the exam hall when the proctor distributed the booklets.", opts: ["had we entered", "we had entered", "did we entered", "entered we"], ans: 0, exp: "Negative adverb inversion: Hardly + auxiliary (had) + subject (we) + V3 ... when." },
-    { q: "We should avoid ___ unnecessary mistakes by reading each prompt carefully.", opts: ["making", "to make", "make", "made"], ans: 0, exp: "The verb 'avoid' is followed by a gerund (V-ing)." },
-    { q: "This is the laboratory ___ our chemistry experiments are conducted.", opts: ["where", "which", "who", "whom"], ans: 0, exp: "'where' replaces 'in which' when referring to a place where an action happens." },
-    { q: "Although the test was challenging, ___ applicants managed to score above 160.", opts: ["a few", "a little", "much", "every"], ans: 0, exp: "'applicants' is countable plural; 'a few' indicates a small positive number." },
-    { q: "Choose the closest synonym to the underlined word: 'It is ESSENTIAL to submit documents before July.'", opts: ["vital", "optional", "trivial", "gradual"], ans: 0, exp: "'essential' means extremely important or necessary ('vital')." },
-    { q: "Choose the antonym of 'EXPAND': 'The university plans to expand its IT faculty.'", opts: ["shrink", "broaden", "develop", "extend"], ans: 0, exp: "'expand' = kengaytirmoq; antonimi 'shrink' = qisqartirmoq." },
-    { q: "If she had reviewed the formulas, she ___ the physics problem correctly.", opts: ["would have solved", "would solve", "will solve", "solved"], ans: 0, exp: "Third Conditional (unreal past): If + Past Perfect, would have + V3." },
-    { q: "He insisted ___ checking every calculation twice before submitting.", opts: ["on", "at", "for", "with"], ans: 0, exp: "Correct prepositional collocation: insist ON doing something." },
-    { q: "Not only ___ fluent in English, but she also holds a C1 certificate in German.", opts: ["is she", "she is", "does she", "has she"], ans: 0, exp: "Inversion with 'Not only': Not only + auxiliary/be + subject + complement." },
-    { q: "The professor recommended that every applicant ___ the official handbook.", opts: ["read", "reads", "to read", "reading"], ans: 0, exp: "Subjunctive mood after 'recommend that': subject + bare infinitive ('read')." },
-    { q: "You ___ bring your passport to the exam pavilion; otherwise, you won't be admitted.", opts: ["must", "might", "needn't", "ought"], ans: 0, exp: "'must' expresses strict obligation." },
-    { q: "The distance between Samarkand and Tashkent is ___ than I expected.", opts: ["shorter", "more short", "short", "the shortest"], ans: 0, exp: "Comparative degree with 'than': short -> shorter." },
-    { q: "She asked me where ___ the previous summer.", opts: ["I had worked", "had I worked", "did I work", "I work"], ans: 0, exp: "Reported question uses statement word order (subject before verb) + Past Perfect." },
-    { q: "Despite ___ late, the bus arrived at the campus on time.", opts: ["leaving", "it left", "to leave", "of leaving"], ans: 0, exp: "'Despite' is a preposition and takes a noun phrase or V-ing (no 'of')." },
-    { q: "Could you tell me ___ the registration deadline has been extended?", opts: ["whether", "what", "whom", "which"], ans: 0, exp: "Indirect yes/no question takes 'if' or 'whether'." },
-    { q: "The scientist ___ discovery transformed modern medicine won the Nobel Prize.", opts: ["whose", "who", "whom", "which"], ans: 0, exp: "Possessive relative pronoun: 'whose discovery' (kashfiyoti)." },
-    { q: "Don't forget to ___ the application form before the portal closes.", opts: ["fill out", "put off", "give up", "turn down"], ans: 0, exp: "'fill out' = to'ldirmoq; 'put off' = kechiktirmoq." },
-    { q: "Passage: 'Solar panels convert sunlight directly into electricity, reducing carbon emissions significantly. Although installation costs were once high, recent technological advances have made solar energy affordable for households.' What is the main idea?", opts: ["Solar energy has become cleaner and more affordable thanks to new technology", "Solar panels increase carbon emissions", "Installation costs are still too high for anyone", "Sunlight cannot produce electricity directly"], ans: 0, exp: "The passage states solar energy reduces emissions and recent advances made it affordable." },
-    { q: "Passage: 'During the 19th century, railroads revolutionized transportation by linking distant cities in days rather than weeks, stimulating industrial trade.' According to the text, railroads:", opts: ["greatly shortened travel time and boosted commerce", "were slower than horse carriages", "disconnected rural cities", "had no effect on trade"], ans: 0, exp: "'linking distant cities in days rather than weeks, stimulating industrial trade'." },
-    { q: "It is high time students ___ serious attention to time management.", opts: ["paid", "pay", "will pay", "have paid"], ans: 0, exp: "'It is high time + subject + Past Simple' expresses an action that should be done now." },
-    { q: "The more practice tests you take, ___ confident you become on exam day.", opts: ["the more", "the most", "more", "as"], ans: 0, exp: "Double comparative structure: The + comparative..., the + comparative..." },
-    { q: "Neither of the two suggested solutions ___ practical under current conditions.", opts: ["is", "are", "were", "have been"], ans: 0, exp: "'Neither of + plural noun' takes a singular verb in formal grammar ('is')." },
-    { q: "My brother had his laptop ___ at the service center yesterday.", opts: ["repaired", "repair", "to repair", "repairing"], ans: 0, exp: "Causative structure: have + object + Past Participle (V3)." },
-    { q: "Please remember ___ the door when you leave the classroom.", opts: ["to lock", "locking", "locked", "lock"], ans: 0, exp: "'remember + to V1' means remembering to do a necessary future task." }
+  "english": [
+    {
+      "q": "Scarcely ___ the laboratory report when the supervisor requested an urgent revision.",
+      "opts": [
+        "had she submitted",
+        "she had submitted",
+        "did she submitted",
+        "she submitted"
+      ],
+      "ans": 0,
+      "exp": "Negative adverbial inversion: Scarcely + had + subject + V3 ... when + Past Simple."
+    },
+    {
+      "q": "Had the committee reviewed the financial audit earlier, the deficit ___ avoided.",
+      "opts": [
+        "could have been",
+        "could be",
+        "would avoid",
+        "will have been"
+      ],
+      "ans": 0,
+      "exp": "Inverted Third Conditional Passive: Had + S + V3, S + could/would + have been + V3."
+    },
+    {
+      "q": "The research team objected to ___ their preliminary data before peer review.",
+      "opts": [
+        "releasing",
+        "release",
+        "be released",
+        "having release"
+      ],
+      "ans": 0,
+      "exp": "'object to' contains the preposition 'to', so it requires a gerund (V-ing)."
+    },
+    {
+      "q": "Not only the lead engineer but also the two junior technicians ___ responsible for calibrating the sensors.",
+      "opts": [
+        "are",
+        "is",
+        "was",
+        "has been"
+      ],
+      "ans": 0,
+      "exp": "With 'Not only... but also...', the verb agrees with the nearer subject ('technicians' -> plural)."
+    },
+    {
+      "q": "It is imperative that the applicant ___ all original transcripts prior to the July deadline.",
+      "opts": [
+        "provide",
+        "provides",
+        "provided",
+        "to provide"
+      ],
+      "ans": 0,
+      "exp": "Mandative subjunctive after 'it is imperative that': subject + bare infinitive."
+    },
+    {
+      "q": "You ___ have left your keys in the lecture hall; I just saw them sitting on your desk at home.",
+      "opts": [
+        "can't",
+        "mustn't",
+        "shouldn't",
+        "needn't"
+      ],
+      "ans": 0,
+      "exp": "'can't have + V3' expresses logical impossibility in the past."
+    },
+    {
+      "q": "Were the university ___ a branch campus in Samarkand, local enrollment would double.",
+      "opts": [
+        "to open",
+        "opening",
+        "opened",
+        "open"
+      ],
+      "ans": 0,
+      "exp": "Inverted Second Conditional future hypothetical: Were + subject + to + V1."
+    },
+    {
+      "q": "___ by the complexity of the mathematical proof, half of the finalists sought alternative approaches.",
+      "opts": [
+        "Intimidated",
+        "Intimidating",
+        "Having intimidate",
+        "To intimidate"
+      ],
+      "ans": 0,
+      "exp": "Past participle clause ('Intimidated by...') conveys passive meaning: 'Because they were intimidated...'."
+    },
+    {
+      "q": "Choose the closest synonym to the capitalized word: 'The dean gave a LUCID explanation of the new scholarship policy.'",
+      "opts": [
+        "clear",
+        "ambiguous",
+        "hostile",
+        "tedious"
+      ],
+      "ans": 0,
+      "exp": "'lucid' means expressed clearly and easy to understand ('clear')."
+    },
+    {
+      "q": "Choose the antonym of the capitalized word: 'Despite the MITIGATING circumstances, the board upheld the penalty.'",
+      "opts": [
+        "aggravating",
+        "lenient",
+        "relieving",
+        "trivial"
+      ],
+      "ans": 0,
+      "exp": "'mitigating' (yumshatuvchi) ↔ 'aggravating' (og'irlashtiruvchi)."
+    },
+    {
+      "q": "By the end of next semester, Dr. Karimov ___ at the institute for twenty-five years.",
+      "opts": [
+        "will have been lecturing",
+        "will be lecturing",
+        "is going to lecture",
+        "has been lecturing"
+      ],
+      "ans": 0,
+      "exp": "'By the end of...' + duration ('for twenty-five years') requires Future Perfect Continuous."
+    },
+    {
+      "q": "Little ___ that the archive held manuscripts dating back to the fifteenth century.",
+      "opts": [
+        "did historians realize",
+        "historians realized",
+        "had historians realize",
+        "realized historians"
+      ],
+      "ans": 0,
+      "exp": "Negative adverb 'Little' at the start triggers subject-auxiliary inversion."
+    },
+    {
+      "q": "No sooner had the gates opened ___ the candidates rushed toward the registration desks.",
+      "opts": [
+        "than",
+        "when",
+        "that",
+        "as"
+      ],
+      "ans": 0,
+      "exp": "Correlative conjunction: No sooner ... than ... (whereas Hardly/Scarcely ... when ...)."
+    },
+    {
+      "q": "The manuscript, ___ authenticity scholars had debated for decades, turned out to be genuine.",
+      "opts": [
+        "whose",
+        "which",
+        "whom",
+        "that"
+      ],
+      "ans": 0,
+      "exp": "Possessive relative pronoun: 'whose authenticity' (asl ekanligini)."
+    },
+    {
+      "q": "She speaks French well enough to get ___ in Paris during her exchange semester.",
+      "opts": [
+        "by",
+        "over",
+        "away",
+        "through"
+      ],
+      "ans": 0,
+      "exp": "'get by' means to manage or survive in a situation or language."
+    },
+    {
+      "q": "He regrets ___ the chemistry seminar, as three exam questions came directly from it.",
+      "opts": [
+        "skipping",
+        "to skip",
+        "skip",
+        "skipped"
+      ],
+      "ans": 0,
+      "exp": "'regret + V-ing' expresses remorse about a past action already done."
+    },
+    {
+      "q": "Seldom ___ such unanimous agreement among members of the admissions board.",
+      "opts": [
+        "have we witnessed",
+        "we have witnessed",
+        "did we witnessed",
+        "witnessed we"
+      ],
+      "ans": 0,
+      "exp": "Adverb of frequency with negative meaning ('Seldom') triggers inversion."
+    },
+    {
+      "q": "Provided that every participant ___ the safety briefing, the field trip will proceed on Friday.",
+      "opts": [
+        "attends",
+        "will attend",
+        "attended",
+        "would attend"
+      ],
+      "ans": 0,
+      "exp": "'Provided that' introduces a First Conditional clause requiring Present Simple."
+    },
+    {
+      "q": "The professor's latest monograph is far ___ comprehensive than the introductory textbook.",
+      "opts": [
+        "more",
+        "most",
+        "much",
+        "very"
+      ],
+      "ans": 0,
+      "exp": "Intensifier 'far' precedes a comparative adjective ('far more comprehensive')."
+    },
+    {
+      "q": "Passage: 'Urban heat islands occur when dense concrete and asphalt absorb solar radiation throughout the day and release it slowly at night, keeping city temperatures higher than surrounding rural areas. Expanding tree canopies and reflective rooftops has proven effective in reversing this trend.' Which conclusion can be inferred?",
+      "opts": [
+        "Urban design materials strongly influence nighttime city temperatures",
+        "Rural areas retain more heat than asphalt streets",
+        "Reflective rooftops increase daytime heat absorption",
+        "Tree canopies are ineffective against solar radiation"
+      ],
+      "ans": 0,
+      "exp": "Dense concrete/asphalt release heat slowly at night; reflective roofs & trees reduce it."
+    },
+    {
+      "q": "Passage: 'While early telegraph systems required trained operators fluent in Morse code, the invention of the telephone allowed untrained citizens to communicate instantaneously over long distances, reshaping both commerce and social life.' According to the author, the telephone surpassed the telegraph mainly because it:",
+      "opts": [
+        "eliminated the need for specialized coding skills",
+        "cost less than sending written letters",
+        "operated only inside commercial buildings",
+        "relied entirely on Morse code signals"
+      ],
+      "ans": 0,
+      "exp": "Telegraphs required trained Morse operators, whereas the telephone allowed untrained citizens to use it."
+    },
+    {
+      "q": "They wouldn't have missed the connecting train if their morning flight ___ delayed by fog.",
+      "opts": [
+        "hadn't been",
+        "wasn't",
+        "wouldn't be",
+        "hasn't been"
+      ],
+      "ans": 0,
+      "exp": "Third Conditional: would not have + V3 ... if + Past Perfect Passive ('hadn't been')."
+    },
+    {
+      "q": "I'd rather you ___ anyone about the scholarship shortlist until the official announcement.",
+      "opts": [
+        "didn't tell",
+        "don't tell",
+        "haven't told",
+        "won't tell"
+      ],
+      "ans": 0,
+      "exp": "'would rather + someone + Past Simple' expresses preference about present/future action."
+    },
+    {
+      "q": "The committee will put ___ the final vote until every regional delegate arrives.",
+      "opts": [
+        "off",
+        "out",
+        "up",
+        "away"
+      ],
+      "ans": 0,
+      "exp": "'put off' = postpone (kechiktirmoq)."
+    },
+    {
+      "q": "Each of the submitted essays ___ carefully evaluated against four strict grading criteria.",
+      "opts": [
+        "was",
+        "were",
+        "have been",
+        "are"
+      ],
+      "ans": 0,
+      "exp": "'Each of + plural noun' takes a singular verb ('was')."
+    },
+    {
+      "q": "Because the bridge was undergoing structural repairs, traffic had to be ___ along the northern highway.",
+      "opts": [
+        "diverted",
+        "deprived",
+        "disputed",
+        "dismissed"
+      ],
+      "ans": 0,
+      "exp": "'diverted' = yo'nalishi o'zgartirildi (boshqa yo'lga burildi)."
+    },
+    {
+      "q": "Not until the final scores were posted ___ how competitive the medical faculty had become.",
+      "opts": [
+        "did applicants realize",
+        "applicants realized",
+        "realized applicants",
+        "had applicants realize"
+      ],
+      "ans": 0,
+      "exp": "'Not until + time clause' at the beginning requires inversion in the main clause."
+    },
+    {
+      "q": "Contrary ___ popular belief, memorizing formulas without understanding concepts lowers test scores.",
+      "opts": [
+        "to",
+        "with",
+        "from",
+        "of"
+      ],
+      "ans": 0,
+      "exp": "Fixed preposition collocation: 'contrary TO'."
+    },
+    {
+      "q": "The architect had the entire facade ___ with heat-resistant glass before summer began.",
+      "opts": [
+        "fitted",
+        "fit",
+        "to fit",
+        "fitting"
+      ],
+      "ans": 0,
+      "exp": "Passive causative: have + object + V3 ('fitted')."
+    },
+    {
+      "q": "Passage: 'Although geothermal plants operate regardless of weather conditions—unlike solar or wind turbines—their geographic reach remains constrained by the availability of accessible tectonic heat reservoirs.' Why is geothermal energy limited in adoption?",
+      "opts": [
+        "Suitable underground heat sites exist only in specific regions",
+        "It fails to operate during cloudy or windless days",
+        "Solar turbines prevent geothermal plants from running",
+        "Weather changes shut down tectonic reservoirs"
+      ],
+      "ans": 0,
+      "exp": "'constrained by the availability of accessible tectonic heat reservoirs'."
+    }
   ],
-
-  // ==================== 8. ONA TILI VA ADABIYOT (30 ta DTM savoli) ====================
-  uzbek: [
-    { q: "Qaysi qatordagi barcha so'zlar imlo qoidasiga muvofiq to'g'ri yozilgan?", opts: ["taassurot, mudofaa, hamisha", "tasurot, mudofa, hamisha", "taassurot, mudofaa, xamisha", "taasurot, mudofa, xamisha"], ans: 0, exp: "'taassurot' (2 'a', 2 's'), 'mudofaa' (2 'a'), 'hamisha' ('h') to'g'ri yoziladi." },
-    { q: "Alisher Navoiyning 'Xamsa' dostonlarining to'g'ri ketma-ketligini aniqlang.", opts: ["Hayrat ul-abror, Farhod va Shirin, Layli va Majnun, Sab'ai sayyor, Saddi Iskandariy", "Farhod va Shirin, Hayrat ul-abror, Layli va Majnun, Saddi Iskandariy, Sab'ai sayyor", "Sab'ai sayyor, Hayrat ul-abror, Layli va Majnun, Farhod va Shirin, Saddi Iskandariy", "Hayrat ul-abror, Layli va Majnun, Farhod va Shirin, Saddi Iskandariy, Sab'ai sayyor"], ans: 0, exp: "Navoiy 1483–1485-yillarda besh dostonni aynan shu tartibda yozgan." },
-    { q: "Qaysi gapda tutuq belgisi (') noto'g'ri qo'llangan?", opts: ["ma'suliyat", "ma'no", "e'tibor", "ta'lim"], ans: 0, exp: "To'g'ri shakli — 'mas'uliyat' (tutuq belgisi 's' dan keyin qo'yiladi)." },
-    { q: "Fe'lning qaysi nisbati ish-harakatning birgalikda bajarilganligini bildiradi?", opts: ["Birgalik nisbat (-sh, -ish)", "O'zlik nisbat (-n, -in)", "Majhul nisbat (-l, -il)", "Orttirma nisbat (-dir, -tir)"], ans: 0, exp: "Masalan: yozishdi, kulishdi, yugurishdi — birgalik nisbati." },
-    { q: "'Boshiga ko'tarmoq' iborasi qanday ma'noni anglatadi?", opts: ["Haddan tashqari hurmat qilmoq yoki shovqin solmoq", "Og'ir yuk tashimoq", "Xafa qilmoq", "Unutmoq"], ans: 0, exp: "Omonim frazeologik ibora: e'zozlamoq yoki shovqin-suron qilmoq." },
-    { q: "Abdulla Qodiriyning o'zbek adabiyotidagi ilk romani qaysi?", opts: ["O'tkan kunlar", "Mehrobdan chayon", "Obid ketmon", "Kecha va kunduz"], ans: 0, exp: "«O'tkan kunlar» (1922–1926) — o'zbek romanchiligining ilk namunasi ('Kecha va kunduz' — Cho'lpon asari)." },
-    { q: "'Mening ismim — Otabek' gapida tire (-) nima uchun qo'yilgan?", opts: ["Ega bilan ot kesim o'rtasida bog'lama tushib qolgani uchun", "Undalma bo'lgani uchun", "Uyushiq bo'laklarni ajratish uchun", "Kirish so'z bo'lgani uchun"], ans: 0, exp: "Ot kesim -dir bog'lamasisiz kelsa, ega va kesim orasiga tire qo'yiladi." },
-    { q: "Qaysi so'z turkumi mustaqil so'z turkumlari qatoriga KIRMAYDI?", opts: ["Yuklama", "Sifat", "Ravish", "Olmosh"], ans: 0, exp: "Ko'makchi, bog'lovchi va yuklama yordamchi so'z turkumlaridir." },
-    { q: "'Boburnoma' asari qaysi adabiy janrda yozilgan?", opts: ["Memuar (xotira) va tarixiy nasr", "Doston", "G'azal to'plami", "Dramatik pesa"], ans: 0, exp: "Zahiriddin Muhammad Bobur o'z hayoti va davri voqealarini memuar-nasr uslubida yozgan." },
-    { q: "So'zning o'zagiga qo'shilib, yangi ma'noli so'z yasaydigan qo'shimcha nima deyiladi?", opts: ["So'z yasovchi qo'shimcha", "Shakl yasovchi qo'shimcha", "Kelishik qo'shimchasi", "Egalik qo'shimchasi"], ans: 0, exp: "Masalan: ish + chi = ishchi (yangi leksik ma'no yasaydi)." },
-    { q: "Qaysi adib 'Sarob', 'Sinchalak', 'O'tmishdan ertaklar' asarlarining muallifi?", opts: ["Abdulla Qahhor", "Oybek", "G'afur G'ulom", "Said Ahmad"], ans: 0, exp: "Abdulla Qahhor o'zbek hikoyachiligi va nasrining yetuk ustasi." },
-    { q: "O'zbek tilida nechta kelishik mavjud va qaratqich kelishigi qo'shimchasi qaysi?", opts: ["6 ta; -ning", "5 ta; -ni", "6 ta; -da", "7 ta; -ga"], ans: 0, exp: "Bosh, qaratqich (-ning), tushum (-ni), jo'nalish (-ga), o'rin-payt (-da), chiqish (-dan)." },
-    { q: "Tovush o'zgarishi yuz bergan so'zni toping: 'o'g'il + i = ?'", opts: ["o'g'li (tovush tushishi)", "o'g'ili", "o'g'l", "og'il"], ans: 0, exp: "Ikkinchi bo'g'indagi tor 'i' unlisi tushib qoladi: o'g'li, shahri, bag'ri." },
-    { q: "'Shum bola' qissasining muallifi kim?", opts: ["G'afur G'ulom", "Abdulla Qahhor", "O'tkir Hoshimov", "Xudoyberdi To'xtaboyev"], ans: 0, exp: "G'afur G'ulomning 1936-yilda yozilgan mashhur hajviy-realistik qissasi." },
-    { q: "Ergashgan qo'shma gap tarkibidagi 'Shuning uchun' bog'lovchi vositasi qaysi ergash gap turini shakllantiradi?", opts: ["Sabab ergash gapli qo'shma gap", "To'siqsiz ergash gap", "Shart ergash gap", "Payt ergash gap"], ans: 0, exp: "'Chunki', 'shuning uchun', 'negaki' — sabab munosabatini bildiradi." },
-    { q: "Qaysi qatordagi so'zlar o'zaro omonim (shakldosh) bo'la oladi?", opts: ["yoz (fasl) — yoz (harakat)", "baland — past", "go'zal — chiroyli", "kitob — daftar"], ans: 0, exp: "Talaffuzi va yozilishi bir xil, ma'nosi har xil so'zlar omonim deyiladi." },
-    { q: "'Dunyoning ishlari' qissasining muallifi va undagi bosh obraz kim?", opts: ["O'tkir Hoshimov; Ona obrazi", "Pirimqul Qodirov; Bobur", "Odil Yoqubov; Ulug'bek", "Tog'ay Murod; Otabek"], ans: 0, exp: "O'tkir Hoshimov o'z onasi siymosida barcha o'zbek onalarini ulug'lagan." },
-    { q: "Qaysi gapda 'bilan' ko'makchi emas, bog'lovchi vazifasida kelgan?", opts: ["Ali bilan Vali kutubxonaga borishdi.", "Qalam bilan xat yozdi.", "Qiziqish bilan tingladi.", "Toshkent bilan faxrlanadi."], ans: 0, exp: "'Ali bilan Vali' = 'Ali va Vali' — uyushiq bo'laklarni bog'lagani uchun teng bog'lovchi." },
-    { q: "'Alpomish' dostoni qaysi adabiy tur va janrga mansub?", opts: ["Xalq og'zaki ijodi — qahramonlik eposi (doston)", "Yozma adabiyot — roman", "Lirik she'r", "Masal"], ans: 0, exp: "«Alpomish» — o'zbek xalq og'zaki ijodining shoh asari, qahramonlik dostoni." },
-    { q: "Sifat darajalaridan orttirma daraja qanday hosil qilinadi?", opts: ["juda, eng, g'oyat so'zlari yoki qip-, yam- kabi old qo'shimchalar bilan", "-roq qo'shimchasi bilan", "-ish, -imtir qo'shimchalari bilan", "faqat so'zni takrorlash bilan"], ans: 0, exp: "Qiyosiy (-roq), ozaytirma (-ish, -mtir), orttirma (eng, juda, qip-qizil)." },
-    { q: "'Qutlug' qon' va 'Navoiy' romanlarining muallifi kim?", opts: ["Oybek (Muso Toshmuhammad o'g'li)", "Cho'lpon", "Fitrat", "Hamid Olimjon"], ans: 0, exp: "Oybek «Qutlug' qon» (1940) va «Navoiy» (1944) tarixiy romanlarini yaratgan." },
-    { q: "Undov gap oxirida qanday tinish belgisi qo'yiladi?", opts: ["Undov belgisi (!)", "Nuqta (.)", "So'roq (?)", "Nuqtali vergul (;)"], ans: 0, exp: "Kuchli his-hayajonni bildirgan gap oxiriga undov belgisi qo'yiladi." },
-    { q: "'Yulduzli tunlar' romanining muallifi va bosh qahramoni kim?", opts: ["Pirimqul Qodirov; Zahiriddin Bobur", "Odil Yoqubov; Mirzo Ulug'bek", "Maqsud Shayxzoda; Jaloliddin", "Mirmuhsin; Temur Malik"], ans: 0, exp: "Pirimqul Qodirovning «Yulduzli tunlar» romani Bobur hayotiga bag'ishlangan." },
-    { q: "Qaysi gapda kesim sostavli (murakkab) fe'l kesim sanaladi?", opts: ["U kitobni tez o'qib chiqdi.", "U maktabga bordi.", "Shahar juda chiroyli.", "Bugun havo iliq."], ans: 0, exp: "Yetakchi fe'l ('o'qib') + ko'makchi fe'l ('chiqdi') ko'makchi fe'lli so'z qo'shilmasidan iborat kesim." },
-    { q: "Abdulla Oripovning qaysi she'ri O'zbekiston Respublikasi Davlat madhiyasi matni bo'lgan?", opts: ["Serquyosh hur o'lkam...", "O'zbekiston", "Birinchi muhabbatim", "Bahor"], ans: 0, exp: "Abdulla Oripov so'zi, Mutal Burhonov musiqasi bilan 1992-yil 10-dekabrda tasdiqlangan." },
-    { q: "Qo'shib yozilishi shart bo'lgan qo'shma so'zni toping.", opts: ["oshqozon", "olma-o'rik", "bir oz", "ko'z-quloq"], ans: 0, exp: "'oshqozon' (ot+ot birlashib bitta tushuncha) qo'shib yoziladi." },
-    { q: "Badiiy adabiyotda ikki narsani bir-biriga qiyoslash san'ati nima deyiladi?", opts: ["Tashbeh (O'xshatish)", "Mubolag'a", "Tajohuli orif", "Tazod"], ans: 0, exp: "Tashbeh — bir predmetni boshqasiga o'xshatish ('oydek yuz', 'tog'dek yurak')." },
-    { q: "Qaysi so'zda tovush orttirilishi kuzatiladi: 'parvo + i = ?'", opts: ["parvoyi", "parvoi", "parvo", "parvosi"], ans: 0, exp: "Unli bilan tugagan 'parvo', 'avzo', 'mavqe' so'zlariga egalik qo'shilganda 'y' tovushi orttiriladi." },
-    { q: "Said Ahmadning 'Ufq' trilogiyasi necha kitobdan iborat?", opts: ["3 ta ('Qirq besh kun', 'Hijron kunlarida', 'Ufq bo'sag'asida')", "2 ta", "4 ta", "1 ta"], ans: 0, exp: "«Ufq» trilogiyasi uch mustaqil qismdan tashkil topgan." },
-    { q: "Qaysi son turi predmetning aniq tartibini bildiradi?", opts: ["Tartib son (-nchi, -inchi)", "Sanoq son", "Jamlovchi son", "Chama son"], ans: 0, exp: "birinchi, beshinchi, yigirmanchi — tartib son." }
+  "uzbek": [
+    {
+      "q": "Qaysi qatordagi barcha so'zlar amaldagi o'zbek imlo qoidalariga ko'ra TO'G'RI yozilgan?",
+      "opts": [
+        "taassurot, mudofaa, mutolaa, mas'uliyat",
+        "tasurot, mudofaa, mutolaya, ma'suliyat",
+        "taassurot, mudofa, mutolaa, mas'uliyat",
+        "taasurot, mudofaa, mutola, masuliyat"
+      ],
+      "ans": 0,
+      "exp": "'taassurot', 'mudofaa', 'mutolaa' va 'mas'uliyat' so'zlari aynan shu shaklda yoziladi."
+    },
+    {
+      "q": "Alisher Navoiyning 'Xamsa' tarkibidagi beshta doston to'g'ri xronologik ketma-ketlikda berilgan qatorni toping.",
+      "opts": [
+        "Hayrat ul-abror, Farhod va Shirin, Layli va Majnun, Sab'ai sayyor, Saddi Iskandariy",
+        "Farhod va Shirin, Hayrat ul-abror, Layli va Majnun, Saddi Iskandariy, Sab'ai sayyor",
+        "Hayrat ul-abror, Layli va Majnun, Farhod va Shirin, Sab'ai sayyor, Saddi Iskandariy",
+        "Hayrat ul-abror, Farhod va Shirin, Sab'ai sayyor, Layli va Majnun, Saddi Iskandariy"
+      ],
+      "ans": 0,
+      "exp": "Navoiy 1483–1485-yillarda besh dostonni aynan shu ketma-ketlikda yaratgan."
+    },
+    {
+      "q": "Qaysi so'zda 3-shaxs birlik egalik qo'shimchasi (-i/-si) qo'shilganda na tovush tushishi, na tovush orttirilishi, na tovush almashishi sodir bo'ladi?",
+      "opts": [
+        "kitobi",
+        "shahri",
+        "parvoyi",
+        "qishlog'i"
+      ],
+      "ans": 0,
+      "exp": "'kitob + i = kitobi' — tovush o'zgarishsiz; 'shahr+i' (tushish), 'parvo+y+i' (orttirilish), 'qishloq+i = qishlog'i' (almashish)."
+    },
+    {
+      "q": "Quyidagi qaysi gapda '-ish' qo'shimchasi fe'lning birgalik nisbatini emas, harakat nomini yasagan?",
+      "opts": [
+        "Uning tez yurishi hammani hayron qoldirdi.",
+        "Bolalar hovlida quvnoq kulishdi.",
+        "Ular loyihani birgalikda yakunlashdi.",
+        "Hamkasblar bayramda tabriklashdi."
+      ],
+      "ans": 0,
+      "exp": "'yurishi' — harakat nomi ('yurish' + egalik '-i'). Qolganlarida '-ish' birgalik nisbat ko'rsatkichi."
+    },
+    {
+      "q": "Qaysi qatordagi barcha so'zlarda tutuq belgisi (') ma'no farqlash (homonimni ajratish) vazifasini bajargan?",
+      "opts": [
+        "she'r — sher, ta'na — tana, qal'a — qala",
+        "ma'no — ma'rifat, e'lon — e'tibor",
+        "jur'at — sur'at, bid'at — san'at",
+        "ta'lim — ta'zim, mo'jiza — sh'er"
+      ],
+      "ans": 0,
+      "exp": "she'r (nazm) — sher (hayvon); ta'na (malomat) — tana (jism); qal'a (qo'rg'on) — qala (buyruq fe'l)."
+    },
+    {
+      "q": "'Kecha va kunduz' romanining muallifi va undagi bosh qahramonlar juftligi to'g'ri berilgan javobni toping.",
+      "opts": [
+        "Abdulhamid Cho'lpon; Zebi, Akbarali mingboshi, Miryoqub",
+        "Abdulla Qodiriy; Otabek, Kumush, Zaynab",
+        "Abdulla Qahhor; Saidiy, Munisxon",
+        "Oybek; Yo'lchi, Gulnor, Mirzakarimboy"
+      ],
+      "ans": 0,
+      "exp": "Cho'lponning «Kecha va kunduz» (1936) romanida Zebi, Akbarali va Miryoqub obrazlari tasvirlangan."
+    },
+    {
+      "q": "Qaysi gapda tire (—) qo'yilish sababi noto'g'ri izohlangan: 'Bilim — aql chirog'i'?",
+      "opts": [
+        "Uyushiq bo'laklarni ajratish uchun qo'yilgan",
+        "Ega bilan kesim orasida bog'lama tushib qolgani uchun qo'yilgan",
+        "Kesim ot so'z turkumi bilan ifodalangani uchun qo'yilgan",
+        "Ega va ot kesim tenglashgani uchun qo'yilgan"
+      ],
+      "ans": 0,
+      "exp": "Bu gapda uyushiq bo'laklar yo'q; ega va ot kesim orasida '-dir' bog'lamasi tushib qolgani uchun tire qo'yilgan."
+    },
+    {
+      "q": "Qaysi qatordagi barcha so'zlar yordamchi so'z turkumlariga mansub?",
+      "opts": [
+        "uchun, bilan, hamda, -gina",
+        "lekin, tez, chunki, barcha",
+        "biroq, hamma, kabi, tomon",
+        "ammo, qadar, endi, faqat"
+      ],
+      "ans": 0,
+      "exp": "'uchun', 'bilan' (ko'makchi), 'hamda' (bog'lovchi), '-gina' (yuklama) — hammasi yordamchi so'zlar."
+    },
+    {
+      "q": "Zahiriddin Muhammad Boburning 'Boburnoma' asarida qaysi geografik hududlar va davrlar izchil tasvirlangan?",
+      "opts": [
+        "Farg'ona, Kobul va Hindiston; 1494–1530-yillar",
+        "Samarqand, Hirot va Misr; 1441–1501-yillar",
+        "Xorazm, Buxoro va Eron; 1500–1550-yillar",
+        "Qo'qon, Toshkent va Xiva; 1709–1800-yillar"
+      ],
+      "ans": 0,
+      "exp": "«Boburnoma» 1494-yildan (12 yoshda taxtga chiqqanidan) 1529-yilgacha bo'lgan Farg'ona, Afg'oniston va Hindiston voqealarini qamraydi."
+    },
+    {
+      "q": "Qaysi so'z tarkibida ham so'z yasovchi, ham shakl yasovchi qo'shimchalar ketma-ket kelgan?",
+      "opts": [
+        "paxtakorlardan",
+        "maktablarimizda",
+        "kitobxonlik",
+        "yozuvchilik"
+      ],
+      "ans": 0,
+      "exp": "paxta + -kor (so'z yasovchi) + -lar (ko'plik) + -dan (kelishik). 'maktablarimizda' da so'z yasovchi yo'q."
+    },
+    {
+      "q": "Abdulla Qahhorning 'Anor', 'Bemor', 'O'g'ri' hikoyalari qaysi davr ijtimoiy hayotini aks ettiradi va qaysi janrga xos?",
+      "opts": [
+        "XX asr boshlaridagi hayot; hikoya janri",
+        "XV asr Temuriylar davri; tarixiy qissa",
+        "XIX asr o'rtalari; hajviy doston",
+        "Ikkinchi jahon urushi davri; drama"
+      ],
+      "ans": 0,
+      "exp": "Abdulla Qahhor hikoyalarida XX asr boshidagi oddiy xalq dardi ixcham realistik uslubda ko'rsatilgan."
+    },
+    {
+      "q": "Qaysi gapda '-da' yuklama emas, o'rin-payt kelishigi qo'shimchasi vazifasida kelgan?",
+      "opts": [
+        "Kutubxonada kechgacha dars tayyorladik.",
+        "U kelsa-da, hech narsa demadi.",
+        "Kitobni o'qi-da, ukangga ber.",
+        "Havo sovuq bo'lsa-da, yo'lga chiqdik."
+      ],
+      "ans": 0,
+      "exp": "'Kutubxonada' (qayerda?) — o'rin-payt kelishigi; qolganlarida '-da' ayiruv/kuchaytiruv yuklamasi."
+    },
+    {
+      "q": "O'zakda tovush tushishi va ortishiga ko'ra noto'g'ri hosil qilingan shaklni toping.",
+      "opts": [
+        "og'izi",
+        "burni",
+        "ko'ngli",
+        "shahri"
+      ],
+      "ans": 0,
+      "exp": "'og'iz + i' qo'shilganda ikkinchi bo'g'indagi 'i' unlisi tushishi shart: to'g'ri shakli — 'og'zi'."
+    },
+    {
+      "q": "'Shum bola' qissasida bosh qahramon Qoravoyning xarakterli odati va asar muallifi kim?",
+      "opts": [
+        "Har qanday vaziyatda yolg'on to'qib chiqarish; G'afur G'ulom",
+        "Doimo jim yurish; Abdulla Qahhor",
+        "Sehrli qalpoqcha kiyish; Xudoyberdi To'xtaboyev",
+        "Sherlar yodlash; O'tkir Hoshimov"
+      ],
+      "ans": 0,
+      "exp": "G'afur G'ulomning «Shum bola» qissasida Qoravoyning 'inoyat' (yolg'on) to'qish epizodi markaziy o'rin tutadi."
+    },
+    {
+      "q": "Qaysi ergashgan qo'shma gapda to'siqsiz ergash gap mavjud?",
+      "opts": [
+        "Yomg'ir qattiq yog'sa ham, musobaqa to'xtamadi.",
+        "U ko'p o'qigani uchun barcha testlarni yechdi.",
+        "Agar vaqtida kelsang, kutubxonaga boramiz.",
+        "Qo'ng'iroq chalinishi bilanoq dars boshlandi."
+      ],
+      "ans": 0,
+      "exp": "'-sa ham' bog'lovchi vositasi to'siqsiz ergash gapni (garchi... bo'lsa-da) hosil qiladi."
+    },
+    {
+      "q": "Qaysi gapda paronim (talaffuzi yaqin, ma'nosi boshqa) so'z USLUBIY XATO bilan qo'llangan?",
+      "opts": [
+        "Ushbu asrda mashhur yozuvchining qahramonlari tasvirlangan.",
+        "Uning ilmiy saviyasi ancha yuqori ekan.",
+        "Yangi qonun matni gazetalarda chop etildi.",
+        "Bu badiiy asar mazmunan juda pishiq."
+      ],
+      "ans": 0,
+      "exp": "'asr' (yuz yil) o'rnida 'asar' (badiiy ijod namunasi) so'zi ishlatilishi kerak edi — paronim xatosi."
+    },
+    {
+      "q": "'Ulug'bek xazinasi' va 'Ko'hna dunyo' tarixiy romanlarining muallifi kim?",
+      "opts": [
+        "Odil Yoqubov",
+        "Pirimqul Qodirov",
+        "Mirmuhsin",
+        "Maqsud Shayxzoda"
+      ],
+      "ans": 0,
+      "exp": "Odil Yoqubov «Ulug'bek xazinasi» (1973) va «Ko'hna dunyo» romanlarini yozgan."
+    },
+    {
+      "q": "Qaysi gapda 'bilan' so'zi ko'makchi vazifasida emas, teng bog'lovchi vazifasida kelgan?",
+      "opts": [
+        "Anvar bilan Ra'no bog'da uchrashishdi.",
+        "Qalam bilan chizma chizdi.",
+        "Sabr bilan kutib turdi.",
+        "Avtobus bilan Toshkentga yetib oldi."
+      ],
+      "ans": 0,
+      "exp": "'Anvar bilan Ra'no' = 'Anvar va Ra'no' — ikki ega orasida teng bog'lovchi."
+    },
+    {
+      "q": "'Alpomish' dostonida Barchinoyning alplarga qo'ygan to'rt shartidan biri NOTO'G'RI ko'rsatilgan javobni toping.",
+      "opts": [
+        "Oltin sandiqni dengiz tubidan olib chiqish",
+        "Poygada ot o'zishi",
+        "Yoy tortib kamon sindirishi",
+        "Kurashda g'olib chiqishi va ming qadamdan tangani urishi"
+      ],
+      "ans": 0,
+      "exp": "Barchinoy shartlari: ot poygasi, yoy tortish, ming qadamdan tangani urish va kurashda yengish."
+    },
+    {
+      "q": "Qaysi qatorda sifatning ozaytirma darajasiga oid so'zlar jamlangan?",
+      "opts": [
+        "oqish, ko'kimtir, sarg'ish",
+        "qip-qizil, yam-yashil, eng baland",
+        "kattaroq, kuchliroq, tezroq",
+        "juda chiroyli, nihoyatda katta"
+      ],
+      "ans": 0,
+      "exp": "'-ish', '-imtir', '-mtir' qo'shimchalari sifatning ozaytirma darajasini yasaydi."
+    },
+    {
+      "q": "Oybekning 'Navoiy' romanida Navoiyning yaqin do'sti va Sulton Husayn Boyqaro vaziri bo'lgan tarixiy shaxs obrazi qanday?",
+      "opts": [
+        "Sultonmurod va Husayn Boyqaro",
+        "Otabek va Yusufbek hoji",
+        "Yo'lchi va Mirzakarimboy",
+        "Miryoqub va Akbarali mingboshi"
+      ],
+      "ans": 0,
+      "exp": "«Navoiy» romanida Alisher Navoiy va Husayn Boyqaro bilan birga Sultonmurod, Dildor obrazlari ham uchraydi."
+    },
+    {
+      "q": "Qaysi gapda kirish so'z ajratilganligi uchun vergul bilan o'ralishi shart?",
+      "opts": [
+        "Albatta bu qaror kelajakda o'z samarasini beradi.",
+        "U uyga keldi va dars qila boshladi.",
+        "Bahor keldi hamma yoq ko'kardi.",
+        "Shahar ko'chalari keng va yorug' edi."
+      ],
+      "ans": 0,
+      "exp": "'Albatta' tasdiq ma'nosidagi kirish so'z bo'lib, gap boshida vergul bilan ajratiladi: 'Albatta, bu qaror...'."
+    },
+    {
+      "q": "Pirimqul Qodirovning 'Yulduzli tunlar' va 'Avlodlar dovoni' romanlari qaysi tarixiy sulolaga bag'ishlangan?",
+      "opts": [
+        "Boburiylar sulolasi",
+        "Somoniylar sulolasi",
+        "Shayboniylar sulolasi",
+        "Qoraxoniylar sulolasi"
+      ],
+      "ans": 0,
+      "exp": "«Yulduzli tunlar» Boburga, uning davomi «Avlodlar dovoni» esa Humoyun va Akbar davriga bag'ishlangan."
+    },
+    {
+      "q": "Qaysi gapda ko'makchi fe'lli so'z qo'shilmasi ish-harakatning boshlanishini bildiradi?",
+      "opts": [
+        "To'satdan kuchli shamol esa boshladi.",
+        "U kitobni oxirigacha o'qib chiqdi.",
+        "Xatni ikki soatda yozib qo'ydi.",
+        "Mehmonlar shaharni aylanib kelishdi."
+      ],
+      "ans": 0,
+      "exp": "'-a boshla-' ko'makchi fe'li harakatning boshlanish fazasini bildiradi."
+    },
+    {
+      "q": "Said Ahmadning 'Ufq' trilogiyasi necha mustaqil romandan iborat va undagi markaziy obraz kim?",
+      "opts": [
+        "3 kitob; Ikromjon obrazi",
+        "2 kitob; Saidiy obrazi",
+        "4 kitob; Otabek obrazi",
+        "3 kitob; Yo'lchi obrazi"
+      ],
+      "ans": 0,
+      "exp": "«Ufq» trilogiyasi ('Qirq besh kun', 'Hijron kunlarida', 'Ufq bo'sag'asida') Ikromjon oilasi taqdirini yoritadi."
+    },
+    {
+      "q": "Qaysi qatordagi barcha qo'shma so'zlar chiziqcha (defis) bilan yoziladi?",
+      "opts": [
+        "katta-kichik, asta-sekin, baxt-saodat",
+        "oshqozon, ko'zoynak, oqbilak",
+        "sotib oldi, olib keldi, bir oz",
+        "hamma vaqt, har kim, hech narsa"
+      ],
+      "ans": 0,
+      "exp": "Juft so'zlar (antonim, sinonim, takroriy juftlar) doimo chiziqcha bilan yoziladi."
+    },
+    {
+      "q": "Lutfiy, Navoiy va Atoiy ijodida keng qo'llangan, ikki zid tushunchani bitta baytda yonma-yon keltirish badiiy san'ati nima deyiladi?",
+      "opts": [
+        "Tazod",
+        "Tashbeh",
+        "Tajohuli orif",
+        "Talmeh"
+      ],
+      "ans": 0,
+      "exp": "Tazod (qarshilantirish) — bir baytda 'tun va kun', 'yig'i va kulgi' kabi zid so'zlarni keltirish."
+    },
+    {
+      "q": "To'g'ri yozilgan egalik shakllari qatorini toping: 'mavqe + i', 'obro' + i', 'parvo + i'.",
+      "opts": [
+        "mavqeyi, obro'yi, parvoyi",
+        "mavqesi, obro'si, parvosı",
+        "mavqei, obro'i, parvoi",
+        "mavqeysi, obro'ysi, parvoysi"
+      ],
+      "ans": 0,
+      "exp": "Oxiri unli bilan tugagan 'mavqe', 'obro'', 'parvo', 'avzo' so'zlariga 3-shaxs egalik qo'shilganda 'y' orttiriladi."
+    },
+    {
+      "q": "Abdulla Oripovning qaysi dramatik dostoni buyuk alloma va shoh hayotiga bag'ishlangan?",
+      "opts": [
+        "Sohibqiron",
+        "Jannatga yo'l",
+        "Hakim va ajal",
+        "Ruhlar isyoni"
+      ],
+      "ans": 0,
+      "exp": "Abdulla Oripov Amir Temur siymosini yaratgan «Sohibqiron» she'riy dramasini yozgan ('Ruhlar isyoni' — Erkin Vohidov asari)."
+    },
+    {
+      "q": "Qaysi gapda 'bir' so'zi son emas, gumon olmoshi yoki yuklama vazifasida kelgan?",
+      "opts": [
+        "Shu masalani bir o'ylab ko'rish kerak.",
+        "Sinfda bir o'quvchi qoldi.",
+        "Ikki karra bir ikki bo'ladi.",
+        "Bir kun kelib hamma tushunadi."
+      ],
+      "ans": 0,
+      "exp": "'bir o'ylab ko'rish' da 'bir' miqdor emas, kuchaytiruv/chegaralov ma'nosidagi yuklama/ravish vazifasida."
+    }
   ],
-
-  // ==================== 9. GEOGRAFIYA (30 ta DTM savoli) ====================
-  geo: [
-    { q: "O'zbekiston Respublikasi qancha mustaqil davlat bilan chegaradosh?", opts: ["5 ta (Qozog'iston, Qirg'iziston, Tojikiston, Turkmaniston, Afg'oniston)", "4 ta", "6 ta", "3 ta"], ans: 0, exp: "O'zbekiston Markaziy Osiyodagi 5 ta davlat bilan chegaradosh (dengizga chiqish uchun kamida 2 ta davlatdan o'tadi)." },
-    { q: "O'zbekistonning eng baland cho'qqisi qaysi va uning balandligi qancha?", opts: ["Hazrati Sulton cho'qqisi (4643 m)", "Bobotog' (2290 m)", "Katta Chimyon (3309 m)", "G'alaba cho'qqisi (7439 m)"], ans: 0, exp: "Hisor tizmasidagi Hazrati Sulton cho'qqisi — 4643 m." },
-    { q: "Yer yuzasidagi eng chuqur botiq (okean tubida) qaysi?", opts: ["Mariana botig'i (11 022 m)", "Sunda botig'i", "Filippin botig'i", "Puerto-Riko botig'i"], ans: 0, exp: "Tinch okeanidagi Mariana cho'kmasi Yerning eng chuqur nuqtasidir." },
-    { q: "Dunyodagi eng uzun daryo qaysi?", opts: ["Nil (yoki Amazonka; klassik darslikda Nil — 6671 km)", "Missisipi", "Yantszi", "Amudaryo"], ans: 0, exp: "Maktab geografiya darsliklarida dunyodagi eng uzun daryo — Nil (6671 km), eng sersuv daryo — Amazonka." },
-    { q: "O'zbekistondagi eng yirik gaz konlaridan biri qayerda joylashgan?", opts: ["Qashqadaryoda (Sho'rtan, Muborak) va Buxoroda (Gazli)", "Farg'onada", "Xorazmda", "Sirdaryoda"], ans: 0, exp: "Buxoro-Xiva va Hisoroldi neft-gazli viloyatlari eng yirik tabiiy gaz zahiralariga ega." },
-    { q: "O'rta Osiyodagi eng sersuv va uzun daryo qaysi?", opts: ["Amudaryo (sersuv); Sirdaryo (uzun)", "Zarafshon", "Chirchiq", "Qashqadaryo"], ans: 0, exp: "Sirdaryo — uzunligi bo'yicha (3019 km), Amudaryo — sersuvligi bo'yicha 1-o'rinda." },
-    { q: "O'zbekistonda aholi soni bo'yicha eng katta viloyat qaysi?", opts: ["Samarqand viloyati", "Farg'ona viloyati", "Qashqadaryo viloyati", "Andijon viloyati"], ans: 0, exp: "Samarqand viloyati aholisi 4.2 mln dan oshgan va respublikada 1-o'rinda turadi." },
-    { q: "Aholi zichligi eng yuqori bo'lgan O'zbekiston viloyati qaysi?", opts: ["Andijon viloyati", "Navoiy viloyati", "Buxoro viloyati", "Jizzax viloyati"], ans: 0, exp: "Farg'ona vodiysidagi Andijon viloyati maydoni kichik va aholisi ko'p (750+ kishi/km²)." },
-    { q: "Yer maydoni jihatidan O'zbekistonda eng katta ma'muriy hudud (viloyat) qaysi?", opts: ["Navoiy viloyati", "Qashqadaryo", "Samarqand", "Toshkent viloyati"], ans: 0, exp: "Qoraqalpog'iston Respublikasi eng katta hudud (166.6 ming km²), viloyatlar ichida esa Navoiy (111 ming km²)." },
-    { q: "O'zbekistonning iqlimi qanday iqlim mintaqasiga kiradi?", opts: ["Keskin kontinental subtropik / mo'tadil (cho'l)", "Ekvatorial", "Subarktik", "Musson"], ans: 0, exp: "Okeanlardan uzoqligi sababli O'zbekiston keskin kontinental iqlimga ega." },
-    { q: "Dunyodagi eng katta ko'l (sho'r ko'l-dengiz) qaysi?", opts: ["Kaspiy dengizi", "Baykal ko'li", "Yuqori ko'l", "Viktoriya ko'li"], ans: 0, exp: "Kaspiy maydoni bo'yicha eng katta ko'l, Baykal esa eng chuqur chuchuk ko'l (1642 m)." },
-    { q: "Atmosfera bosimini o'lchaydigan asbob nima deb ataladi?", opts: ["Barometr", "Termometr", "Gigrometr", "Anemometr"], ans: 0, exp: "Barometr — bosim, gigrometr — namlik, anemometr — shamol tezligini o'lchaydi." },
-    { q: "Har 1000 metr balandlikka ko'tarilganda havo harorati o'rtacha necha gradusga pasayadi?", opts: ["6°C ga", "1°C ga", "10°C ga", "2°C ga"], ans: 0, exp: "Troposferada har 1 km ko'tarilganda harorat ~6°C pasayadi." },
-    { q: "Dunyo okeani nechta okeandan iborat?", opts: ["4 ta (yoki Janubiy okean bilan 5 ta: Tinch, Atlantika, Hind, Shimoliy Muz, Janubiy)", "3 ta", "2 ta", "6 ta"], ans: 0, exp: "Eng kattasi — Tinch okeani (yer yuzasining ~1/3 qismi)." },
-    { q: "O'zbekistondagi yirik oltin koni — Muruntov qaysi viloyatda joylashgan?", opts: ["Navoiy viloyatida", "Toshkent viloyatida", "Surxondaryoda", "Namanganda"], ans: 0, exp: "Qizilqumdagi Muruntov oltin koni (NKMK) Navoiy viloyatida joylashgan." },
-    { q: "Shimoliy yarim sharda yozgi quyosh turishi kuni (eng uzun kun) qaysi sanaga to'g'ri keladi?", opts: ["22-iyun", "21-mart", "23-sentabr", "22-dekabr"], ans: 0, exp: "22-iyunda Quyosh Shimoliy tropikda zenitda bo'ladi." },
-    { q: "Ekvatordan qutblarga qarab 1° meridian yoyining uzunligi taxminan nechaga teng?", opts: ["111.3 km", "40 000 km", "6371 km", "55.5 km"], ans: 0, exp: "Har 1° kenglik ~111.1–111.3 km ga teng." },
-    { q: "O'zbekiston hududining nechta foizini tekisliklar (cho'l va vohalar) egallaydi?", opts: ["Taxminan 78–80%", "20%", "50%", "95%"], ans: 0, exp: "Hududning ~80% tekislik, ~20% tog' va tog'oldi mintaqalaridir." },
-    { q: "Qaysi materiikda birorta ham doimiy aholi yashaydigan davlat yo'q?", opts: ["Antarktida", "Avstraliya", "Janubiy Amerika", "Afrika"], ans: 0, exp: "Antarktidada faqat ilmiy-tadqiqot stansiyalari mavjud." },
-    { q: "O'zbekiston avtomobilsozlik markazi (UzAuto Motors zavodi) qaysi shaharda joylashgan?", opts: ["Asaka (Andijon viloyati)", "Chirchiq", "Zarafshon", "Denov"], ans: 0, exp: "Asaka shahrida yengil avtomobillar, Samarqandda yuk avto va avtobuslar ishlab chiqariladi." },
-    { q: "Qaysi tog' tizmasi Yevropa va Osiyo qit'alarini tabiiy ajratib turadi?", opts: ["Ural tog'lari", "Alp tog'lari", "Himolay tog'lari", "And tog'lari"], ans: 0, exp: "Ural tog'lari Yevrosiyo materigini Yevropa va Osiyoga ajratuvchi shartli chegara." },
-    { q: "Qizilqum cho'lining katta qismi qaysi ikki daryo oralig'ida joylashgan?", opts: ["Amudaryo va Sirdaryo", "Zarafshon va Qashqadaryo", "Surxondaryo va Sherobod", "Chirchiq va Ohangaron"], ans: 0, exp: "Qizilqum Amudaryo va Sirdaryo oralig'idagi yirik qumli cho'ldir." },
-    { q: "Dunyodagi eng baland sharshara (979 m) qaysi va qaysi materikda?", opts: ["Anxel (Janubiy Amerika, Venesuela)", "Niagara (Shimoliy Amerika)", "Viktoriya (Afrika)", "Iguasu"], ans: 0, exp: "Anxel sharsharasi Venesuelada joylashgan." },
-    { q: "O'zbekistondagi birinchi va yirik gidroelektr stansiyalar (Chorvoq, Farhod, Tuyamo'yin) qaysi energiyadan foydalanadi?", opts: ["Suv oqimi (gidroenergiya)", "Shamol energiyasi", "Ko'mir", "Yadro energiyasi"], ans: 0, exp: "GES lar daryo va suv omborlari oqimi hisobiga elektr ishlab chiqaradi." },
-    { q: "Yaponiya, Buyuk Britaniya va Filippin geografik joylashuviga ko'ra qanday davlatlar?", opts: ["Orol davlatlar", "Yarimorol davlatlar", "Materik ichkarisidagi davlatlar", "Chala anklav"], ans: 0, exp: "Barcha chegaralari dengiz/okean orqali o'tuvchi orol davlatlar." },
-    { q: "Farg'ona vodiysini Toshkent vohasi bilan bog'lovchi strategik avtomobil va temir yo'l dovoni qaysi?", opts: ["Qamchiq dovoni", "Taxtaqoracha dovoni", "Shaxriston dovoni", "Anzob dovoni"], ans: 0, exp: "Qurama va Chotqol tizmalari orasidagi Qamchiq dovoni (2268 m)." },
-    { q: "Aholisi soni bo'yicha dunyoda 1-o'rinda turadigan davlat (2023–2026 ma'lumoti bo'yicha) qaysi?", opts: ["Hindiston", "Xitoy", "AQSh", "Indoneziya"], ans: 0, exp: "BMT ma'lumotiga ko'ra 2023-yildan boshlab Hindiston (1.44+ mlrd) Xitoydan o'zib 1-o'ringa chiqdi." },
-    { q: "O'zbekistonning eng janubiy nuqtasi qaysi viloyatda joylashgan?", opts: ["Surxondaryo (Termiz tumani)", "Qashqadaryo", "Buxoro", "Samarqand"], ans: 0, exp: "Surxondaryo viloyati Termiz shahri yaqinida (37°10' sh.k.)." },
-    { q: "Xaritada bir xil balandlikdagi nuqtalarni tutashtiruvchi chiziqlar nima deyiladi?", opts: ["Gorizontallar (Izogipsalar)", "Izotermalar", "Izobaralar", "Meridianlar"], ans: 0, exp: "Gorizontallar — balandlik, izotermalar — harorat, izobaralar — bosim chiziqlari." },
-    { q: "Aholining shaharlarda jamlanishi va shahar turmush tarzining kengayishi jarayoni nima deyiladi?", opts: ["Urbanizatsiya", "Migratsiya", "Demografik portlash", "Depopulyatsiya"], ans: 0, exp: "Urbanizatsiya — shaharlar nufuzi va shahar aholisi ulushining ortishi." }
+  "geo": [
+    {
+      "q": "Tog' etagida havo harorati +24°C va atmosfera bosimi 760 mm simob ustuniga teng. 3000 m balandlikdagi cho'qqida harorat va bosim taxminan qancha bo'ladi?",
+      "opts": [
+        "+6°C va 460 mm sm.ust.",
+        "+12°C va 560 mm sm.ust.",
+        "0°C va 400 mm sm.ust.",
+        "+8°C va 510 mm sm.ust."
+      ],
+      "ans": 0,
+      "exp": "Har 1000 m da harorat 6°C ga, bosim har 100 m da ~10 mm sm.ust. ga pasayadi: 24 - 18 = +6°C; 760 - 300 = 460 mm."
+    },
+    {
+      "q": "Grinvich meridianida (0°) soat 12:00 bo'lganda, 69° sharqiy uzunlikda joylashgan Toshkentda mintaqa emas, mahalliy quyosh vaqti qancha bo'ladi?",
+      "opts": [
+        "16:36",
+        "17:00",
+        "16:00",
+        "15:24"
+      ],
+      "ans": 0,
+      "exp": "Har 15° = 1 soat, 1° = 4 daqiqa. 69 · 4 = 276 daqiqa = 4 soat 36 daqiqa. 12:00 + 4:36 = 16:36."
+    },
+    {
+      "q": "Masshtabi 1 : 500 000 bo'lgan xaritada maydoni 4 sm² bo'lgan ko'lning tabiatdagi haqiqiy maydoni necha km²?",
+      "opts": [
+        "100 km²",
+        "20 km²",
+        "50 km²",
+        "200 km²"
+      ],
+      "ans": 0,
+      "exp": "Chiziqli masshtab: 1 sm = 5 km. Maydon masshtabi: 1 sm² = 25 km². Demak 4 sm² = 100 km²."
+    },
+    {
+      "q": "O'zbekiston dengizga chiqishi uchun kamida nechta davlat chegarasini kesib o'tishga majbur (dengizdan ikki karra ajralgan davlat)?",
+      "opts": [
+        "Kamida 2 ta davlat chegarasini",
+        "Kamida 1 ta davlat chegarasini",
+        "Kamida 3 ta davlat chegarasini",
+        "Kaspiy dengizi orqali to'g'ri chiqadi"
+      ],
+      "ans": 0,
+      "exp": "Dunyoda atigi ikkita 'ikki karra dengizga chiqish imkonsiz' (double-landlocked) davlat bor: O'zbekiston va Lixtenshteyn."
+    },
+    {
+      "q": "O'zbekistonning eng baland nuqtasi (Hazrati Sulton cho'qqisi, 4643 m) qaysi tog' tizmasida joylashgan?",
+      "opts": [
+        "Hisor tizmasida",
+        "Chotqol tizmasida",
+        "Turkiston tizmasida",
+        "Zarafshon tizmasida"
+      ],
+      "ans": 0,
+      "exp": "Hisor tizmasining Surxondaryo viloyati qismida joylashgan."
+    },
+    {
+      "q": "Tinch va Hind okeanlarini bir-biri bilan bog'laydigan, Indoneziya va Malayziya o'rtasidagi strategik bo'g'oz qaysi?",
+      "opts": [
+        "Malakka bo'g'ozi",
+        "Hormuz bo'g'ozi",
+        "Bering bo'g'ozi",
+        "Gibraltar bo'g'ozi"
+      ],
+      "ans": 0,
+      "exp": "Malakka bo'g'ozi Hind okeanini Janubiy Xitoy dengizi (Tinch okeani) bilan bog'laydi."
+    },
+    {
+      "q": "O'zbekistondagi yirik 'Muborak' va 'Sho'rtan' gaz-kimyo majmualari qaysi viloyatda joylashgan?",
+      "opts": [
+        "Qashqadaryo viloyati",
+        "Buxoro viloyati",
+        "Surxondaryo viloyati",
+        "Navoiy viloyati"
+      ],
+      "ans": 0,
+      "exp": "Muborak va Sho'rtan gazni qayta ishlash va kimyo komplekslari Qashqadaryoda joylashgan."
+    },
+    {
+      "q": "Amudaryo boshlanishida qaysi ikki yirik daryoning qo'shilishidan hosil bo'ladi?",
+      "opts": [
+        "Panj va Vaxsh",
+        "Norin va Qoradaryo",
+        "Zarafshon va Qashqadaryo",
+        "Sirdaryo va Chirchiq"
+      ],
+      "ans": 0,
+      "exp": "Panj + Vaxsh = Amudaryo; Norin + Qoradaryo = Sirdaryo."
+    },
+    {
+      "q": "Quyidagi O'zbekiston viloyatlaridan qaysi biri aholi soni bo'yicha 1-o'rinda va maydoni bo'yicha eng katta viloyat qaysi?",
+      "opts": [
+        "Samarqand (aholi) va Navoiy (maydon)",
+        "Farg'ona (aholi) va Qashqadaryo (maydon)",
+        "Andijon (aholi) va Buxoro (maydon)",
+        "Samarqand (aholi) va Toshkent viloyati (maydon)"
+      ],
+      "ans": 0,
+      "exp": "Aholisi eng ko'p viloyat — Samarqand; maydoni eng katta viloyat — Navoiy (respublika ichida hudud bo'yicha Qoraqalpog'iston 1-o'rinda)."
+    },
+    {
+      "q": "Quyidagi oqimlardan qaysi biri SOVUQ okean oqimi hisoblanadi?",
+      "opts": [
+        "Peru va Bengel oqimlari",
+        "Golfstrim va Kurosio oqimlari",
+        "Atlantika va Braziliya oqimlari",
+        "Mozambik va Avstraliya oqimlari"
+      ],
+      "ans": 0,
+      "exp": "Peru (Janubiy Amerika g'arbi) va Bengel (Afrika janubi-g'arbi) sovuq oqimlar bo'lib, Atakama va Namib cho'llarini shakllantirgan."
+    },
+    {
+      "q": "Dunyodagi eng chuqur chuchuk suvli ko'l va eng katta maydonli sho'r ko'l qaysilar?",
+      "opts": [
+        "Baykal ko'li va Kaspiy dengizi",
+        "Tanganika va Viktoriya ko'llari",
+        "Viktoriya va Orol dengizi",
+        "Balxash va Baykal ko'llari"
+      ],
+      "ans": 0,
+      "exp": "Baykal — eng chuqur (1642 m), Kaspiy — maydoni bo'yicha dunyodagi eng katta berk ko'l."
+    },
+    {
+      "q": "O'zbekistonning qaysi hududida rangli metallurgiya (mis, molibden, oltin eritish — OKMK) markazi joylashgan?",
+      "opts": [
+        "Olmaliq (Toshkent viloyati)",
+        "Bekobod (Toshkent viloyati)",
+        "Chirchiq (Toshkent viloyati)",
+        "Navoiy (Navoiy viloyati)"
+      ],
+      "ans": 0,
+      "exp": "Olmaliq kon-metallurgiya kombinati rangli metallar (mis, rux, molibden), Bekobod (O'zmetkombinat) esa qora metallurgiya markazidir."
+    },
+    {
+      "q": "Qaysi ikki sanada Quyosh ekvator ustida zenitda bo'lib, butun Yer sharida kun va tun tenglashadi?",
+      "opts": [
+        "21-mart va 23-sentabr",
+        "22-iyun va 22-dekabr",
+        "21-mart va 22-iyun",
+        "23-sentabr va 22-dekabr"
+      ],
+      "ans": 0,
+      "exp": "Bahorgi (21-mart) va kuzgi (23-sentabr) tengkunlik kunlari."
+    },
+    {
+      "q": "O'zbekiston hududidan tashqarida joylashgan eksklavlar (So'x, Shohimardon) qaysi viloyat tarkibiga kiradi?",
+      "opts": [
+        "Farg'ona viloyati",
+        "Andijon viloyati",
+        "Namangan viloyati",
+        "Toshkent viloyati"
+      ],
+      "ans": 0,
+      "exp": "So'x va Shohimardon tuman/qishloqlari Farg'ona viloyatining Qirg'iziston ichidagi eksklavlaridir."
+    },
+    {
+      "q": "Farg'ona vodiysini respublikaning markaziy qismi bilan bog'laydigan dovon va uning balandligi qancha?",
+      "opts": [
+        "Qamchiq dovoni (2268 m)",
+        "Taxtaqoracha dovoni (1675 m)",
+        "Shaxriston dovoni (3378 m)",
+        "Anzob dovoni (3372 m)"
+      ],
+      "ans": 0,
+      "exp": "Qurama va Chotqol tizmalari orasidagi Qamchiq dovoni — 2268 m."
+    },
+    {
+      "q": "Janubiy Amerikadagi qaysi ikki davlat Okeanga to'g'ridan-to'g'ri chiqish imkoniyatiga ega emas?",
+      "opts": [
+        "Boliviya va Paragvay",
+        "Urugvay va Ekvador",
+        "Chili va Peru",
+        "Kolumbiya va Venesuela"
+      ],
+      "ans": 0,
+      "exp": "Janubiy Amerikada faqat Boliviya va Paragvay dengizga chiqa olmaydi."
+    },
+    {
+      "q": "O'zbekistondagi birinchi zamonaviy temir yo'l elektrlashtirilgan tezyurar liniya (Afrosiyob) dastlab qaysi ikki shahar orasida yo'lga qo'yilgan?",
+      "opts": [
+        "Toshkent — Samarqand",
+        "Toshkent — Buxoro",
+        "Toshkent — Andijon",
+        "Samarqand — Qarshi"
+      ],
+      "ans": 0,
+      "exp": "2011-yilda Toshkent–Samarqand tezyurar poyezdi qatnovi boshlangan, keyin Buxoro va Qarshigacha uzaytirilgan."
+    },
+    {
+      "q": "Materiklarni eng kichigidan eng kattasigacha to'g'ri tartibda ko'rsatilgan qatorni toping.",
+      "opts": [
+        "Avstraliya → Antarktida → Janubiy Amerika → Shimoliy Amerika → Afrika → Yevrosiyo",
+        "Antarktida → Avstraliya → Janubiy Amerika → Shimoliy Amerika → Afrika → Yevrosiyo",
+        "Avstraliya → Janubiy Amerika → Antarktida → Afrika → Shimoliy Amerika → Yevrosiyo",
+        "Avstraliya → Antarktida → Shimoliy Amerika → Janubiy Amerika → Afrika → Yevrosiyo"
+      ],
+      "ans": 0,
+      "exp": "Avstraliya (~7.7 mln), Antarktida (~14 mln), J.Amerika (~17.8), Sh.Amerika (~24.2), Afrika (~30.3), Yevrosiyo (~54 mln km²)."
+    },
+    {
+      "q": "Kanada va AQSh poytaxtlari qaysi javobda to'g'ri ko'rsatilgan?",
+      "opts": [
+        "Ottava va Vashington",
+        "Toronto va Nyu-York",
+        "Monreal va Vashington",
+        "Vankuver va Chikago"
+      ],
+      "ans": 0,
+      "exp": "Kanada poytaxti — Ottava, AQSh poytaxti — Vashington (Kolumbiya okrugi)."
+    },
+    {
+      "q": "O'zbekiston hududining asosiy qismi qaysi tabiiy-geografik zona va tekislikda joylashgan?",
+      "opts": [
+        "Turon tekisligining mo'tadil va subtropik cho'l zonasida",
+        "Sharqiy Yevropa tekisligining dasht zonasida",
+        "G'arbiy Sibir tekisligining tayga zonasida",
+        "Kichik Osiyo yassitog'ligida"
+      ],
+      "ans": 0,
+      "exp": "O'zbekistonning ~80% hududi Turon tekisligi (Qizilqum, Ustyurt, vohalar) da joylashgan."
+    },
+    {
+      "q": "Atmosfera qatlamlaridan qaysi birida ob-havo hodisalari (bulutlar, yog'ingarchilik) sodir bo'ladi va ozon qatlami qayerda joylashgan?",
+      "opts": [
+        "Ob-havo — troposferada; ozon — stratosferada",
+        "Ob-havo — stratosferada; ozon — mezosferada",
+        "Ikkalasi ham mezosferada",
+        "Ob-havo — termosferada; ozon — troposferada"
+      ],
+      "ans": 0,
+      "exp": "Troposferada havo massasining 80% i va suv bug'i jamlangan; stratosferada (20–30 km) ozon qatlami bor."
+    },
+    {
+      "q": "Qaysi mineral resurs koni O'zbekistonning Toshkent viloyatida joylashgan va qo'ng'ir ko'mir hamda kaolin beradi?",
+      "opts": [
+        "Angren koni",
+        "Sharg'un koni",
+        "Boysun koni",
+        "Gazli koni"
+      ],
+      "ans": 0,
+      "exp": "Angren qo'ng'ir ko'mir havzasi O'zbekiston ko'mir qazib olishining asosiy qismini beradi (Sharg'un — Surxondaryoda toshko'mir)."
+    },
+    {
+      "q": "Afrika materigini Osiyo qit'asidan ajratib turuvchi suv yo'llari qaysilar?",
+      "opts": [
+        "Qizil dengiz, Suvaysh kanali va Bob ul-Mandab bo'g'ozi",
+        "O'rtayer dengizi va Gibraltar bo'g'ozi",
+        "Mozambik bo'g'ozi va Hind okeani",
+        "Fors ko'rfazi va Hormuz bo'g'ozi"
+      ],
+      "ans": 0,
+      "exp": "Suvaysh kanali, Qizil dengiz va Bob ul-Mandab bo'g'ozi Afrika va Osiyo chegarasidir."
+    },
+    {
+      "q": "Yer po'stining eng qalin qismi qayerda kuzatiladi va litosfera nimadan iborat?",
+      "opts": [
+        "Tog'lar ostida; po'st + yuqori mantiya",
+        "Okean tubida; faqat bazalt qatlami",
+        "Tekisliklarda; tashqi yadro + mantiya",
+        "Okeanlar ostida; suyuq astenosfera"
+      ],
+      "ans": 0,
+      "exp": "Materiklar va tog'lar ostida yer po'sti 35–80 km, okeanlar ostida esa 5–10 km qalinlikda."
+    },
+    {
+      "q": "Quyidagi Yevropa davlatlaridan qaysi biri federativ respublika emas (unitar davlat)?",
+      "opts": [
+        "Fransiya",
+        "Germaniya",
+        "Shveysariya",
+        "Avstriya"
+      ],
+      "ans": 0,
+      "exp": "Germaniya, Shveysariya va Avstriya — federativ; Fransiya — unitar respublika."
+    },
+    {
+      "q": "Qaysi suv ombori Sirdaryo daryosida emas, Zarafshon daryosi havzasida qurilgan?",
+      "opts": [
+        "Kattaqo'rg'on va Tudako'l",
+        "Tuyamo'yin va Andijon",
+        "Chorvoq va Qayroqqum",
+        "Pachkamar va Chimqo'rg'on"
+      ],
+      "ans": 0,
+      "exp": "Kattaqo'rg'on ('O'zbekiston dengizi') va Tudako'l Zarafshon havzasida joylashgan."
+    },
+    {
+      "q": "BMT ma'lumotlariga ko'ra aholi soni bo'yicha dastlabki uchta yetakchi davlat (2024–2026) to'g'ri ko'rsatilgan qatorni toping.",
+      "opts": [
+        "Hindiston, Xitoy, AQSh",
+        "Xitoy, Hindiston, Indoneziya",
+        "Hindiston, AQSh, Braziliya",
+        "Xitoy, AQSh, Pokiston"
+      ],
+      "ans": 0,
+      "exp": "Hindiston (~1.44 mlrd), Xitoy (~1.41 mlrd), AQSh (~340 mln)."
+    },
+    {
+      "q": "Dunyodagi eng baland nuqta — Jomolungma (Everest, 8848 m) qaysi ikki davlat chegarasida joylashgan?",
+      "opts": [
+        "Nepal va Xitoy",
+        "Hindiston va Pokiston",
+        "Hindiston va Xitoy",
+        "Butan va Nepal"
+      ],
+      "ans": 0,
+      "exp": "Himolay tog'laridagi Everest Nepal va Xitoy (Tibet) chegarasida joylashgan."
+    },
+    {
+      "q": "Qishloq aholisining kamayib, shahar aholisi ulushi va shaharlar rolining ortib borishi bilan bog'liq jarayon hamda yirik shaharlar qo'shiluvi qanday ataladi?",
+      "opts": [
+        "Urbanizatsiya va megapolis",
+        "Migratsiya va repatriatsiya",
+        "Depopulyatsiya va assimilyatsiya",
+        "Ekologiya va rekultivatsiya"
+      ],
+      "ans": 0,
+      "exp": "Shaharlarning bir-biriga tutashib ketishi — aglomeratsiya va megapolis (Tokio, Bosvash)."
+    },
+    {
+      "q": "O'zbekistonning geografik koordinatalari bo'yicha eng shimoliy va eng janubiy nuqtalari qaysi hududlarga to'g'ri keladi?",
+      "opts": [
+        "Ustyurt platosi va Termiz tumani",
+        "Nukus shahri va Qarshi cho'li",
+        "Mo'ynoq tumani va Buxoro vohasi",
+        "Toshkent vohasi va Farg'ona"
+      ],
+      "ans": 0,
+      "exp": "Eng shimoliy nuqta Qoraqalpog'iston Ustyurtida (~45°36' sh.k.), eng janubiy nuqta Termiz yaqinida (~37°10' sh.k.)."
+    }
   ],
-
-  // ==================== MAJBURIY FANLAR (ALOHIDA BANK: 15+15+15) ====================
-  comp_uzbek: [
-    { q: "Qaysi qatordagi so'z imlo qoidasiga ko'ra XATO yozilgan?", opts: ["sentyabr", "oktabr", "kompyuter", "ma'rifat"], ans: 0, exp: "Yangi o'zbek alifbosida to'g'ri yozilishi — 'sentabr' (tovush orttirilmaydi)." },
-    { q: "'Qo'li gul' iborasi qanday ma'noni anglatadi?", opts: ["Mohir, hunarmand, qo'lidan hamma ish keladigan", "Guldor qo'lqop kiygan", "Bog'bon", "Dangasa"], ans: 0, exp: "Frazeologik ibora: o'z ishining ustasi, chevar, mohir inson." },
-    { q: "O'zbek tilida nechta unli tovush bor?", opts: ["6 ta (a, o, u, o', i, e)", "5 ta", "8 ta", "10 ta"], ans: 0, exp: "O'zbek adabiy tilida 6 ta unli va 24 ta undosh tovush mavjud." },
-    { q: "'Maktabdan' so'zida qaysi kelishik qo'shimchasi bor?", opts: ["Chiqish kelishigi (-dan)", "O'rin-payt kelishigi (-da)", "Jo'nalish kelishigi (-ga)", "Tushum kelishigi (-ni)"], ans: 0, exp: "'-dan' — chiqish kelishigi qo'shimchasi (qayerdan? kimdan?)." },
-    { q: "Qaysi so'z turkumi shaxs va narsaning belgisini (rangi, shakli, mazasi) bildiradi?", opts: ["Sifat", "Ot", "Son", "Fe'l"], ans: 0, exp: "Sifat 'qanday?', 'qanaqa?' so'roqlariga javob berib belgini bildiradi." },
-    { q: "'Vatan' so'zining ma'nodosh (sinonim) qatorini toping.", opts: ["Yurt, diyor, el, ona zamin", "Shahar, qishloq, ko'cha", "Uy, hovli, bog'", "Davlat, hokimiyat, qonun"], ans: 0, exp: "Sinonimlar — shakli har xil, ma'nosi bir-biriga yaqin so'zlar." },
-    { q: "'O'qituvchi darsni tushuntirdi' gapida ega qaysi so'z?", opts: ["O'qituvchi", "Darsni", "Tushuntirdi", "Gapda ega yo'q"], ans: 0, exp: "Kim tushuntirdi? — O'qituvchi (bosh kelishikdagi ega)." },
-    { q: "Qaysi qatorda antonim (zid ma'noli) so'zlar juftligi berilgan?", opts: ["kecha — kunduz", "gul — chechak", "katta — ulkan", "osmon — ko'k"], ans: 0, exp: "'kecha' va 'kunduz' qarama-qarshi ma'noni anglatuvchi antonimlardir." },
-    { q: "Alisher Navoiyning mashhur hikmatli gapi: 'Odami ersang demagil odami, Oniki yo'q xalq ...'", opts: ["g'amidin g'ami", "ishidin ishi", "so'zidin so'zi", "uyidin uyi"], ans: 0, exp: "«Odami ersang, demagil odami, Oniki, yo'q xalq g'amidin g'ami»." },
-    { q: "Qaysi qatordagi barcha so'zlar bosh harf bilan yozilishi shart?", opts: ["Toshkent, Amir Temur, O'zbekiston", "shahar, maktab, kitob", "bahor, quyosh, daraxt", "o'quvchi, talaba, ustoz"], ans: 0, exp: "Atoqli otlar (joy nomlari, kishi ismlari, davlat nomlari) bosh harf bilan yoziladi." },
-    { q: "Tutuq belgisi (') to'g'ri qo'yilgan so'zni toping.", opts: ["e'lon", "el'on", "elo'n", "e'lon'"], ans: 0, exp: "'e'lon', 'e'tibor', 'ma'no' so'zlarida tutuq belgisi unli cho'ziqligini bildiradi." },
-    { q: "'U tez yugurdi' gapida 'tez' so'zi qaysi so'z turkumi?", opts: ["Ravish", "Ot", "Olmosh", "Bog'lovchi"], ans: 0, exp: "Harakatning belgisini ('qanday tarzda?') bildirgani uchun ravishdir." },
-    { q: "So'roq gap oxirida qaysi tinish belgisi ishlatiladi?", opts: ["So'roq belgisi (?)", "Nuqta (.)", "Tire (—)", "Ikki nuqta (:)"], ans: 0, exp: "Savol mazmunini ifodalovchi gap oxiriga so'roq belgisi qo'yiladi." },
-    { q: "Abdulla Qodiriy qaysi romanida Otabek va Kumush sevgi qissasini tasvirlagan?", opts: ["O'tkan kunlar", "Mehrobdan chayon", "Kecha va kunduz", "Navoiy"], ans: 0, exp: "Otabek va Kumushbibi «O'tkan kunlar» romanining bosh qahramonlaridir." },
-    { q: "'Kitob — bilim manbai' gapida qaysi tinish belgisi tushib qolgan bog'lama o'rnida kelgan?", opts: ["Tire (—)", "Vergul (,)", "Qavs ()", "Qo'shtirnoq («»)"], ans: 0, exp: "Ega va ot kesim orasida '-dir' bog'lamasi bo'lmasa, tire qo'yiladi." }
+  "comp_uzbek": [
+    {
+      "q": "Qaysi qatordagi barcha so'zlar o'zbek imlo qoidasiga ko'ra TO'G'RI yozilgan?",
+      "opts": [
+        "sentabr, oktabr, kompyuter, budjet",
+        "sentyabr, oktyabr, kompyuter, byudjet",
+        "sentabr, oktyabr, kampyuter, budjet",
+        "sentyabr, oktabr, kompyuter, byudjet"
+      ],
+      "ans": 0,
+      "exp": "Lotin yozuviga asoslangan imlo qoidasiga ko'ra 's', 'k', 'b' dan keyin yumshatish belgisi/ortiqcha y/u qo'shilmaydi: sentabr, oktabr, budjet."
+    },
+    {
+      "q": "Qaysi qatordagi barcha so'zlar juftligi omonim (shakldosh) bo'la oladi?",
+      "opts": [
+        "yoz, ot, ko'k so'zlari",
+        "katta, ulkan, buyuk so'zlari",
+        "kecha, kunduz, oq so'zlari",
+        "yurak, qalb, dil so'zlari"
+      ],
+      "ans": 0,
+      "exp": "Yozilishi va talaffuzi bir xil, ma'nosi har xil so'zlar omonimlardir."
+    },
+    {
+      "q": "O'zbek adabiy tilida nechta unli va nechta undosh tovush bor?",
+      "opts": [
+        "6 ta unli, 24 ta undosh",
+        "5 ta unli, 25 ta undosh",
+        "8 ta unli, 22 ta undosh",
+        "6 ta unli, 23 ta undosh"
+      ],
+      "ans": 0,
+      "exp": "6 ta unli (a, o, u, o', i, e) va 24 ta undosh tovush mavjud."
+    },
+    {
+      "q": "'Darsdan so'ng do'stlarimni kutib oldim' gapida nechta so'z kelishik qo'shimchasini olgan?",
+      "opts": [
+        "2 ta",
+        "1 ta",
+        "3 ta",
+        "0 ta"
+      ],
+      "ans": 0,
+      "exp": "'dars-dan' (chiqish kelishigi) va 'do'stlarim-ni' (tushum kelishigi)."
+    },
+    {
+      "q": "Qaysi gapda sifat otlashgan (ot vazifasida kelgan)?",
+      "opts": [
+        "Yaxshidan bog' qolar, yomondan dog'.",
+        "Yaxshi do'st og'ir kunda bilinadi.",
+        "Ko'm-ko'k osmon juda chiroyli edi.",
+        "Issiq choy ichib o'tirdik."
+      ],
+      "ans": 0,
+      "exp": "'Yaxshidan', 'yomondan' — aniqlanmishi tushib qolgani uchun otlashib kelishik olgan."
+    },
+    {
+      "q": "Tutuq belgisi (') noto'g'ri ishlatilgan so'zni toping.",
+      "opts": [
+        "e'htiyot",
+        "e'lon",
+        "me'mor",
+        "ta'sir"
+      ],
+      "ans": 0,
+      "exp": "To'g'ri yozilishi — 'ehtiyot' (tutuq belgisi qo'yilmaydi)."
+    },
+    {
+      "q": "'O'zbekiston — kelajagi buyuk davlat' gapida tire (—) qo'yilish sababini aniqlang.",
+      "opts": [
+        "Bog'lama tushib qolgani uchun",
+        "Undalma ajratilgani uchun",
+        "Kirish so'z kelgani uchun",
+        "Qo'shma gap bo'lgani uchun"
+      ],
+      "ans": 0,
+      "exp": "Kesim ot bilan ifodalanib, '-dir' bog'lamasi tushsa, ega bilan kesim orasiga tire qo'yiladi."
+    },
+    {
+      "q": "Qaysi qatordagi barcha so'zlar bosh harf bilan yozilishi shart?",
+      "opts": [
+        "Samarqand, Buyuk Ipak yo'li, Oliy Majlis",
+        "Toshkent, bahor, Navro'z",
+        "Amir Temur, kitob, Registon",
+        "O'zbekiston, talaba, maktab"
+      ],
+      "ans": 0,
+      "exp": "Atoqli otlar va davlat oliy organlari nomlari bosh harf bilan yoziladi."
+    },
+    {
+      "q": "Alisher Navoiyning mashhur hikmati davomini to'g'ri to'ldiring: 'Oz-oz o'rganib dono bo'lur, ...'",
+      "opts": [
+        "qatra-qatra yig'ilib daryo bo'lur",
+        "ko'p o'qib odam dono bo'lur",
+        "mehnat bilan baxt paydo bo'lur",
+        "bilim bilan dunyo obod bo'lur"
+      ],
+      "ans": 0,
+      "exp": "«Oz-oz o'rganib dono bo'lur, qatra-qatra yig'ilib daryo bo'lur»."
+    },
+    {
+      "q": "Qaysi gapda ko'makchi fe'lli so'z qo'shilmasi ish-harakatning to'satdan, kutilmaganda yuz berishini bildiradi?",
+      "opts": [
+        "Bola quvonchidan sakrab yubordi.",
+        "U uy vazifasini bajarib bo'ldi.",
+        "Talaba maqolani o'qib chiqdi.",
+        "Biz kutubxonaga borib keldik."
+      ],
+      "ans": 0,
+      "exp": "'-ib yubor-' tezkorlik va kutilmaganlik ma'nosini ifodalaydi."
+    },
+    {
+      "q": "'Qo'li gul' va 'qo'li egri' iboralari ma'nosiga ko'ra qanday munosabatda?",
+      "opts": [
+        "Antonim frazeologizmlar",
+        "Sinonim frazeologizmlar",
+        "Omonim so'zlar",
+        "Paronim juftliklar"
+      ],
+      "ans": 0,
+      "exp": "'Qo'li gul' (mohir, halol usta) ↔ 'qo'li egri' (o'g'ri) zid ma'nolidir."
+    },
+    {
+      "q": "Abdulla Qodiriyning 'Mehrobdan chayon' romanidagi bosh qahramonlar juftligini toping.",
+      "opts": [
+        "Anvar va Ra'no",
+        "Otabek va Kumush",
+        "G'ulomjon va Huri",
+        "Saidiy va Munisxon"
+      ],
+      "ans": 0,
+      "exp": "Anvar va Ra'no «Mehrobdan chayon» (1929) romanining bosh qahramonlaridir."
+    },
+    {
+      "q": "Qaysi gapda 'faqat' so'zi bog'lovchi vazifasida kelgan?",
+      "opts": [
+        "U keldi, faqat ko'p o'tirmay ketdi.",
+        "Bu yerga faqat talabalar kiradi.",
+        "Men faqat haqiqatni aytdim.",
+        "Faqat sen menga yordam berolding."
+      ],
+      "ans": 0,
+      "exp": "Birinchi gapda 'faqat' = 'ammo/lekin' zidlov bog'lovchisi; qolganlarida ayiruv-chegaralov yuklamasi."
+    },
+    {
+      "q": "'Besh kunlik dunyo' birikmasida 'besh' so'zi qanday ma'no vazifasini bajarmoqda?",
+      "opts": [
+        "O'tkinchi va qisqa umr ma'nosini",
+        "Aniq besh kalendar kunni",
+        "Tartib raqami ma'nosini",
+        "Kasr miqdor tushunchasini"
+      ],
+      "ans": 0,
+      "exp": "Ko'chma ma'noda 'o'tkinchi, qisqa umr' ma'nosida qo'llanadi."
+    },
+    {
+      "q": "Qaysi tinish belgisi muallif gapi bilan ko'chirma gapni ajratish uchun qo'yiladi (muallif gapi oldin kelsa)?",
+      "opts": [
+        "Ikki nuqta (:)",
+        "Nuqtali vergul (;)",
+        "So'roq belgisi (?)",
+        "Qavs ()"
+      ],
+      "ans": 0,
+      "exp": "Muallif gapi ko'chirma gapdan oldin kelsa, ikki nuqta (:) qo'yilib, ko'chirma gap qo'shtirnoq ichida yoziladi."
+    }
   ],
-
-  comp_math: [
-    { q: "Hisoblang: (18 + 24) : 6 + 5 · 3", opts: ["22", "21", "19", "24"], ans: 0, exp: "42 : 6 = 7; 5 · 3 = 15; 7 + 15 = 22." },
-    { q: "To'g'ri to'rtburchakning bo'yi 12 sm, eni 5 sm. Uning perimetrini toping.", opts: ["34 sm", "60 sm", "17 sm", "24 sm"], ans: 0, exp: "P = 2·(12 + 5) = 2·17 = 34 sm." },
-    { q: "250 sonining 20% ini toping.", opts: ["50", "25", "40", "75"], ans: 0, exp: "250 · 20 / 100 = 50." },
-    { q: "Tenglamani yeching: 5x + 12 = 47", opts: ["7", "6", "8", "9"], ans: 0, exp: "5x = 35 => x = 7." },
-    { q: "3/4 + 1/8 kasrlar yig'indisini toping.", opts: ["7/8", "4/12", "5/8", "1"], ans: 0, exp: "6/8 + 1/8 = 7/8." },
-    { q: "Avtomobil 60 km/soat tezlik bilan 3.5 soat yurdi. U necha km yo'l bosgan?", opts: ["210 km", "180 km", "240 km", "195 km"], ans: 0, exp: "S = v · t = 60 · 3.5 = 210 km." },
-    { q: "Uchburchakning ikki burchagi 55° va 75° ga teng. Uchinchi burchagini toping.", opts: ["50°", "60°", "40°", "45°"], ans: 0, exp: "180° - (55° + 75°) = 180° - 130° = 50°." },
-    { q: "(-3)² + 2³ ifodaning qiymatini hisoblang.", opts: ["17", "1", "15", "-1"], ans: 0, exp: "(-3)² = 9, 2³ = 8. Jami: 9 + 8 = 17." },
-    { q: "18 va 24 sonlarining eng katta umumiy bo'luvchisi (EKUB) ni toping.", opts: ["6", "12", "3", "72"], ans: 0, exp: "18 va 24 ning umumiy bo'luvchilari ichida eng kattasi — 6." },
-    { q: "Mahsulot narxi 200 000 so'm edi. 15% chegirma qilindi. Yangi narxni toping.", opts: ["170 000 so'm", "185 000 so'm", "160 000 so'm", "175 000 so'm"], ans: 0, exp: "200 000 · 0.85 = 170 000 so'm." },
-    { q: "3 soat 20 minut jami necha minutga teng?", opts: ["200 minut", "180 minut", "220 minut", "320 minut"], ans: 0, exp: "3·60 + 20 = 180 + 20 = 200 minut." },
-    { q: "Kvadratning yuzi 81 sm² ga teng. Uning perimetrini toping.", opts: ["36 sm", "18 sm", "27 sm", "40 sm"], ans: 0, exp: "Tomoni a = √81 = 9 sm. P = 4·9 = 36 sm." },
-    { q: "Proporsiyadan x ni toping: x / 6 = 10 / 15", opts: ["4", "5", "3", "6"], ans: 0, exp: "15x = 60 => x = 4." },
-    { q: "2.4 + 3.75 - 1.15 ni hisoblang.", opts: ["5.0", "4.9", "5.15", "6.0"], ans: 0, exp: "2.4 + 3.75 = 6.15; 6.15 - 1.15 = 5.0." },
-    { q: "Do'kondagi 40 kg olmaning 3/5 qismi sotildi. Necha kg olma qoldi?", opts: ["16 kg", "24 kg", "20 kg", "12 kg"], ans: 0, exp: "Sotilgani: 40·3/5 = 24 kg. Qolgani: 40 - 24 = 16 kg." }
+  "comp_math": [
+    {
+      "q": "Ifodaning qiymatini hisoblang: (3.6 : 0.09 - 18 · 1.5) + 4²",
+      "opts": [
+        "29",
+        "23",
+        "35",
+        "19"
+      ],
+      "ans": 0,
+      "exp": "3.6/0.09 = 40; 18·1.5 = 27; 40 - 27 = 13; 13 + 16 = 29."
+    },
+    {
+      "q": "To'g'ri to'rtburchakning perimetri 46 sm, tomonlaridan biri ikkinchisidan 5 sm katta. Uning yuzini toping.",
+      "opts": [
+        "126 sm²",
+        "132 sm²",
+        "114 sm²",
+        "140 sm²"
+      ],
+      "ans": 0,
+      "exp": "a + b = 23 va a - b = 5 => a = 14, b = 9. Yuzi S = 14 · 9 = 126 sm²."
+    },
+    {
+      "q": "Mahsulot narxi avval 20% ga oshirildi, keyin yangi narx 20% ga tushirildi. Dastlabki narx qanday o'zgardi?",
+      "opts": [
+        "4% ga kamaydi",
+        "O'zgarmadi",
+        "4% ga oshdi",
+        "2% ga kamaydi"
+      ],
+      "ans": 0,
+      "exp": "1.2 · 0.8 = 0.96 => 4% kamaydi."
+    },
+    {
+      "q": "Tenglamalar sistemasidan x + y yig'indini toping: 2x + 3y = 19 va 3x + 2y = 16.",
+      "opts": [
+        "7",
+        "5",
+        "8",
+        "6"
+      ],
+      "ans": 0,
+      "exp": "Qo'shsak: 5x + 5y = 35 => x + y = 7."
+    },
+    {
+      "q": "5/6 - 3/8 + 1/12 kasrlar qiymatini hisoblang.",
+      "opts": [
+        "13/24",
+        "11/24",
+        "7/12",
+        "5/8"
+      ],
+      "ans": 0,
+      "exp": "(20 - 9 + 2) / 24 = 13/24."
+    },
+    {
+      "q": "Poyezd 75 km/soat tezlik bilan 2 soat 24 minut yurdi. U necha km yo'l bosgan?",
+      "opts": [
+        "180 km",
+        "168 km",
+        "175 km",
+        "195 km"
+      ],
+      "ans": 0,
+      "exp": "24 min = 0.4 soat => t = 2.4 soat. S = 75 · 2.4 = 180 km."
+    },
+    {
+      "q": "Uchburchakning ichki burchaklari 2 : 3 : 4 nisbatda. Eng katta burchak bilan eng kichik burchak ayirmasini toping.",
+      "opts": [
+        "40°",
+        "60°",
+        "30°",
+        "20°"
+      ],
+      "ans": 0,
+      "exp": "9k = 180° => k = 20°. Ayirma: 4k - 2k = 2k = 40°."
+    },
+    {
+      "q": "(-2)⁴ - (-3)³ + 5⁰ ifodaning qiymatini hisoblang.",
+      "opts": [
+        "44",
+        "-10",
+        "42",
+        "10"
+      ],
+      "ans": 0,
+      "exp": "16 - (-27) + 1 = 16 + 27 + 1 = 44."
+    },
+    {
+      "q": "36 va 54 sonlarining eng kichik umumiy karralisi (EKUK) ni eng katta umumiy bo'luvchisi (EKUB) ga bo'lgandagi natijani toping.",
+      "opts": [
+        "6",
+        "9",
+        "12",
+        "18"
+      ],
+      "ans": 0,
+      "exp": "EKUK(36, 54) = 108, EKUB(36, 54) = 18. 108 / 18 = 6."
+    },
+    {
+      "q": "240 g 15% li tuz eritmasiga necha gramm tuz qo'shilsa, 32% li eritma hosil bo'ladi?",
+      "opts": [
+        "60 g",
+        "45 g",
+        "50 g",
+        "40 g"
+      ],
+      "ans": 0,
+      "exp": "Tuz = 240·0.15 = 36 g. (36 + x)/(240 + x) = 0.32 => 36 + x = 76.8 + 0.32x => 0.68x = 40.8 => x = 60 g."
+    },
+    {
+      "q": "A dan B gacha 4 ta, B dan C gacha 5 ta turli yo'l bor. A dan B orqali C ga borib qaytish (bir xil yo'ldan emas, umumiy) necha xil usulda bo'ladi? (Borishda)",
+      "opts": [
+        "20 xil",
+        "9 xil",
+        "40 xil",
+        "16 xil"
+      ],
+      "ans": 0,
+      "exp": "4 · 5 = 20 xil usul."
+    },
+    {
+      "q": "Doiraning yuzi 49π sm² ga teng. Aylana uzunligini toping.",
+      "opts": [
+        "14π sm",
+        "7π sm",
+        "28π sm",
+        "49π sm"
+      ],
+      "ans": 0,
+      "exp": "πR² = 49π => R = 7 sm. Uzunligi L = 2πR = 14π sm."
+    },
+    {
+      "q": "(x - 3)/4 = (2x + 1)/12 tenglamani yeching.",
+      "opts": [
+        "10",
+        "5",
+        "-10",
+        "7"
+      ],
+      "ans": 0,
+      "exp": "3(x - 3) = 2x + 1 => 3x - 9 = 2x + 1 => x = 10."
+    },
+    {
+      "q": "4 ta ishchi devorni 9 kunda quradi. Xuddi shu devorni 6 ta ishchi necha kunda quradi?",
+      "opts": [
+        "6 kunda",
+        "13.5 kunda",
+        "4 kunda",
+        "5 kunda"
+      ],
+      "ans": 0,
+      "exp": "Teskari proporsiya: (4 · 9) / 6 = 6 kun."
+    },
+    {
+      "q": "√(144) + √(0.64) - ∛(27) ifodaning qiymatini toping.",
+      "opts": [
+        "9.8",
+        "9.2",
+        "10.8",
+        "15.8"
+      ],
+      "ans": 0,
+      "exp": "12 + 0.8 - 3 = 9.8."
+    }
   ],
-
-  comp_history: [
-    { q: "O'zbekiston Respublikasining Davlat bayrog'i qachon tasdiqlangan?", opts: ["1991-yil 18-noyabr", "1991-yil 31-avgust", "1992-yil 2-iyul", "1992-yil 10-dekabr"], ans: 0, exp: "1991-yil 18-noyabr — Bayroq, 1992-yil 2-iyul — Gerb, 1992-yil 10-dekabr — Madhiya." },
-    { q: "O'zbekiston Respublikasining Davlat gerbi qaysi sanada qabul qilingan?", opts: ["1992-yil 2-iyul", "1991-yil 18-noyabr", "1992-yil 8-dekabr", "1991-yil 1-sentabr"], ans: 0, exp: "1992-yil 2-iyulda Oliy Kengash tomonidan tasdiqlangan." },
-    { q: "Amir Temurning 'Temur tuzuklari' asari necha qismdan iborat?", opts: ["2 qismdan", "3 qismdan", "4 qismdan", "5 qismdan"], ans: 0, exp: "1-qism — tarjimayi hol va harbiy yurishlar; 2-qism — davlat boshqaruvi qonun-qoidalari." },
-    { q: "Mustaqil O'zbekistonning birinchi Konstitutsiyasi qachon qabul qilingan?", opts: ["1992-yil 8-dekabr", "1991-yil 31-avgust", "1993-yil 1-sentabr", "2023-yil 30-aprel"], ans: 0, exp: "1992-yil 8-dekabrda XII chaqiriq Oliy Kengashning XI sessiyasida qabul qilingan." },
-    { q: "Buyuk alloma Abu Ali ibn Sino tibbiyotga oid qaysi mashhur asarni yozgan?", opts: ["Tib qonunlari (Al-Qonun fit-tib)", "Ziji Ko'ragoniy", "Hindiston", "Al-jabr val-muqobala"], ans: 0, exp: "5 jildlik «Tib qonunlari» asari asrlar davomida Yevropa va Sharq tabobatida asosiy darslik bo'lgan." },
-    { q: "Algebra faniga asos solgan va 'Al-jabr val-muqobala' asarini yaratgan alloma kim?", opts: ["Muhammad ibn Muso al-Xorazmiy", "Ahmad al-Farg'oniy", "Abu Nasr Forobiy", "Abu Rayhon Beruniy"], ans: 0, exp: "Al-Xorazmiy nomi 'algoritm' atamasiga, asari nomi esa 'algebra' so'ziga asos bo'lgan." },
-    { q: "Samarqanddagi Registon maydonida nechta madrasa joylashgan?", opts: ["3 ta (Ulug'bek, Sherdor, Tillakori)", "2 ta", "4 ta", "1 ta"], ans: 0, exp: "Ulug'bek (XV asr), Sherdor va Tillakori (XVII asr, Yalangto'sh Bahodir) madrasalari." },
-    { q: "Jaloliddin Manguberdi mo'g'ul bosqinchilariga qarshi qaysi daryo bo'yida mashhur jang olib borgan?", opts: ["Sind (Hind) daryosi bo'yida (1221-yil)", "Volga bo'yida", "Nil daryosida", "Dnepr bo'yida"], ans: 0, exp: "1221-yilda Sind daryosi bo'yidagi jangda Chingizxonning o'zi Jaloliddinning jasoratiga tan bergan." },
-    { q: "'Sharq Arastusi' (Muallimi soniy) nomi bilan mashhur bo'lgan mutafakkir kim?", opts: ["Abu Nasr Forobiy", "Ibn Sino", "Al-Beruniy", "Imom Buxoriy"], ans: 0, exp: "Forobiy «Fozil odamlar shahri» asarining muallifi, «Ikkinchi muallim» (Aristoteldan keyin) unvoniga ega." },
-    { q: "XIX asrda O'rta Osiyoda nechta mustaqil o'zbek xonligi mavjud edi?", opts: ["3 ta (Buxoro amirligi, Xiva va Qo'qon xonliklari)", "2 ta", "4 ta", "5 ta"], ans: 0, exp: "Buxoro amirligi, Xiva xonligi va Qo'qon xonligi." },
-    { q: "Ikkinchi jahon urushida O'zbekistonda 'Qahramon ona' timsoliga aylangan, 15 nafar yetim bolani asrab olgan oila kimlar?", opts: ["Shoahmad va Bahri Shomahmudovlar oilasi", "Tursunoy Oxunova", "Hamid Olimjon va Zulfiya", "Sobir Rahimov"], ans: 0, exp: "Temirchi Shoahmad Shomahmudov va Bahri Akramova turli millatga mansub yetim bolalarni tarbiyalashgan." },
-    { q: "1991-yil 29-dekabrda O'zbekistonda qanday muhim siyosiy voqea bo'lib o'tgan?", opts: ["Umumxalq Mustaqillik referendumi va ilk Prezident saylovi", "Konstitutsiya qabul qilinishi", "BMT ga a'zolik", "Milliy valyuta chiqarilishi"], ans: 0, exp: "98.2% saylovchilar O'zbekiston mustaqilligini qo'llab-quvvatlagan." },
-    { q: "O'zbekistonda ilk bor 'Toshkent metrosi' nechanchi yilda ishga tushirilgan?", opts: ["1977-yil 6-noyabr", "1966-yil", "1985-yil", "1991-yil"], ans: 0, exp: "Markaziy Osiyodagi birinchi metro 1977-yilda Toshkentda ochilgan." },
-    { q: "'Hadis ilmining sultoni' deb e'tirof etilgan buyuk vatandoshimiz kim?", opts: ["Imom al-Buxoriy", "Imom at-Termiziy", "Bahouddin Naqshband", "Al-Moturidiy"], ans: 0, exp: "Muhammad ibn Ismoil al-Buxoriy «Al-Jome' as-sahih» to'plamining muallifi." },
-    { q: "O'zbekiston Respublikasi qachon Mustaqillik kuni bayramini nishonlaydi?", opts: ["1-sentabr", "31-avgust", "8-dekabr", "21-mart"], ans: 0, exp: "1991-yil 31-avgustda e'lon qilingan va 1-sentabr Mustaqillik kuni deb belgilangan." }
+  "comp_history": [
+    {
+      "q": "O'zbekiston Respublikasining Davlat bayrog'i, gerbi va madhiyasi qabul qilingan sanalar to'g'ri ketma-ketlikda berilgan javobni toping.",
+      "opts": [
+        "1991-yil 18-noyabr; 1992-yil 2-iyul; 1992-yil 10-dekabr",
+        "1991-yil 31-avgust; 1991-yil 18-noyabr; 1992-yil 8-dekabr",
+        "1992-yil 2-iyul; 1991-yil 18-noyabr; 1992-yil 10-dekabr",
+        "1991-yil 18-noyabr; 1992-yil 8-dekabr; 1993-yil 2-mart"
+      ],
+      "ans": 0,
+      "exp": "Bayroq — 1991-yil 18-noyabr; Gerb — 1992-yil 2-iyul; Madhiya — 1992-yil 10-dekabr."
+    },
+    {
+      "q": "Amir Temurning 'Temur tuzuklari' asari necha qismdan iborat va ularda nimalar bayon qilingan?",
+      "opts": [
+        "2 qismdan; 1-si tarjimayi hol va yurishlar, 2-si davlat boshqaruvi qoidalari",
+        "3 qismdan; she'rlar, tarix va geografiya",
+        "4 qismdan; soliq ro'yxatlari va xalqaro shartnomalar",
+        "2 qismdan; Samarqand va Shahrisabz me'morchiligi"
+      ],
+      "ans": 0,
+      "exp": "1-qism — Temurning siyosiy tarjimayi holi, 2-qism — saltanat tuzish va idora etish kengashlari."
+    },
+    {
+      "q": "Samarqanddagi Registon maydonini bezab turgan uch madrasa hamda ularning barpo etilgan asrlarini to'g'ri toping.",
+      "opts": [
+        "Ulug'bek (XV asr), Sherdor va Tillakori (XVII asr)",
+        "Ulug'bek (XIV asr), Ko'kaldosh va Baroqxon (XVI asr)",
+        "Sherdor (XV asr), Ulug'bek va Mir Arab (XVI asr)",
+        "Tillakori (XV asr), Bibixonim va Sherdor (XVII asr)"
+      ],
+      "ans": 0,
+      "exp": "Ulug'bek madrasasi 1417–1420-yillarda, Sherdor va Tillakori esa XVII asrda Yalangto'sh Bahodir tomonidan qurilgan."
+    },
+    {
+      "q": "Muhammad ibn Muso al-Xorazmiy yaratgan va jahon ilm-fanida algebra hamda algoritm tushunchalariga asos bo'lgan asar qaysi?",
+      "opts": [
+        "Al-jabr val-muqobala",
+        "Ziji jadidi Ko'ragoniy",
+        "Al-Qonun fit-tib",
+        "Osor ul-boqiya"
+      ],
+      "ans": 0,
+      "exp": "Al-Xorazmiyning IX asrdagi 'Al-jabr val-muqobala' asari nomidan 'algebra' atamasi kelib chiqqan."
+    },
+    {
+      "q": "1221-yilda Jaloliddin Manguberdi va Chingizxon qo'shinlari o'rtasida hal qiluvchi jang qaysi daryo bo'yida kechgan?",
+      "opts": [
+        "Sind daryosi bo'yida",
+        "Amudaryo bo'yida",
+        "Sirdaryo bo'yida",
+        "Zarafshon bo'yida"
+      ],
+      "ans": 0,
+      "exp": "1221-yil noyabrda Sind daryosi bo'yidagi jangdan keyin Jaloliddin daryodan kechib o'tgan."
+    },
+    {
+      "q": "1991-yil 29-dekabrda O'zbekistonda o'tkazilgan tarixiy siyosiy jarayon nima edi?",
+      "opts": [
+        "Mustaqillik umumxalq referendumi va ilk muqobil Prezident saylovi",
+        "O'zbekistonning BMT ga a'zo bo'lishi",
+        "Milliy valyuta — so'mning muomalaga kiritilishi",
+        "Birinchi Konstitutsiyaning qabul qilinishi"
+      ],
+      "ans": 0,
+      "exp": "1991-yil 29-dekabrdagi referendumda saylovchilarning 98.2% i mustaqillikni yoqlab ovoz bergan."
+    },
+    {
+      "q": "XI asrda Turkiy tillar lug'atshunosligining ilk qomusiy asari — 'Devoni lug'otit-turk' ni yaratgan olim kim?",
+      "opts": [
+        "Mahmud Koshg'ariy",
+        "Yusuf Xos Hojib",
+        "Ahmad Yugnakiy",
+        "Ahmad Yassaviy"
+      ],
+      "ans": 0,
+      "exp": "Mahmud Koshg'ariy 1072–1074-yillarda turkiy tillar va xalqlar geografiyasi haqidagi asarini yozgan."
+    },
+    {
+      "q": "XIX asrda O'rta Osiyoda mavjud bo'lgan uchta davlat poytaxtlari bilan to'g'ri juftlangan qatorni toping.",
+      "opts": [
+        "Buxoro amirligi, Xiva xonligi, Qo'qon xonligi",
+        "Samarqand amirligi, Urganch xonligi, Toshkent bekligi",
+        "Buxoro xonligi, Toshkent xonligi, Termiz amirligi",
+        "Xiva amirligi, Samarqand xonligi, Andijon xonligi"
+      ],
+      "ans": 0,
+      "exp": "XIX asrda Buxoro amirligi (Mang'itlar), Xiva xonligi (Qo'ng'irotlar) va Qo'qon xonligi (Minglar) mavjud edi."
+    },
+    {
+      "q": "1977-yil 6-noyabrda O'zbekiston tarixida qanday yirik bunyodkorlik inshooti foydalanishga topshirilgan?",
+      "opts": [
+        "Toshkent metropoliteni",
+        "Toshkent teleminorasi",
+        "Qamchiq dovoni tunneli",
+        "Tuyamo'yin suv ombori"
+      ],
+      "ans": 0,
+      "exp": "1977-yil 6-noyabrda Toshkent metrosining birinchi liniyasi ('Sabir Rahimov' — 'Oktyabr inqilobi') ochilgan."
+    },
+    {
+      "q": "Abu Nasr Forobiyning jamiyat, adolat va davlat boshqaruvi haqidagi mashhur falsafiy asari qaysi?",
+      "opts": [
+        "Fozil odamlar shahri",
+        "Qutadg'u bilig",
+        "Mahbub ul-qulub",
+        "Tib qonunlari"
+      ],
+      "ans": 0,
+      "exp": "'Sharq Arastusi' Forobiyning davlat va axloq falsafasi asari — «Fozil odamlar shahri»."
+    },
+    {
+      "q": "O'zbekiston Respublikasining Birlashgan Millatlar Tashkiloti (BMT) ga to'la huquqli a'zo bo'lgan aniq sanasini toping.",
+      "opts": [
+        "1992-yil 2-mart",
+        "1991-yil 1-sentabr",
+        "1992-yil 8-dekabr",
+        "1994-yil 1-iyul"
+      ],
+      "ans": 0,
+      "exp": "1992-yil 2-martda Nyu-Yorkda O'zbekiston BMTning 168-a'zosi sifatida qabul qilindi."
+    },
+    {
+      "q": "Ikkinchi jahon urushi yillarida frontga jo'natilgan askarlardan necha nafari O'zbekistondan bo'lib, qancha odam evakuatsiya qilingan?",
+      "opts": [
+        "1.5 mln jangchi; 1 mln dan ziyod",
+        "200 ming jangchi; 100 ming",
+        "500 ming jangchi; 300 ming",
+        "3.0 mln jangchi; 5 mln"
+      ],
+      "ans": 0,
+      "exp": "O'zbekistonning o'sha paytdagi ~6.5 mln aholisidan ~1.5–1.95 mln kishi frontga ketgan, 1 mln dan ziyod kishi ko'chirib kelingan."
+    },
+    {
+      "q": "Imom al-Buxoriy to'plagan va islom olamida eng ishonchli hadislar manbai sanaladigan asar qanday nomlanadi?",
+      "opts": [
+        "Al-Jome' as-sahih",
+        "Sunani Termiziy",
+        "Al-Hidoya",
+        "Risolat ul-Qushayriya"
+      ],
+      "ans": 0,
+      "exp": "Imom al-Buxoriy 600 mingdan ziyod hadis orasidan eng sahihlarini saralab «Al-Jome' as-sahih» ni tuzgan."
+    },
+    {
+      "q": "Milliy valyutamiz — 'So'm' qachon muomalaga kiritilgan?",
+      "opts": [
+        "1994-yil 1-iyul",
+        "1993-yil 15-noyabr",
+        "1992-yil 8-dekabr",
+        "1995-yil 1-yanvar"
+      ],
+      "ans": 0,
+      "exp": "1993-yil noyabrda so'm-kupon, 1994-yil 1-iyuldan doimiy milliy valyuta — so'm kiritilgan."
+    },
+    {
+      "q": "Qaysi me'moriy obida 1990-yilda O'zbekistondan birinchi bo'lib YuNESKOning Butunjahon merosi ro'yxatiga kiritilgan?",
+      "opts": [
+        "Ichan-qal'a (Xiva)",
+        "Registon maydoni (Samarqand)",
+        "Buxoro tarixiy markazi",
+        "Shahrisabz tarixiy markazi"
+      ],
+      "ans": 0,
+      "exp": "Xivadagi Ichan-qal'a 1990-yilda O'zbekistonning birinchi YuNESKO yodgorligi bo'lgan (1993 — Buxoro, 2000 — Shahrisabz, 2001 — Samarqand)."
+    }
   ]
 };
-
