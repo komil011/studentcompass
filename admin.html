@@ -608,16 +608,26 @@
                 class="w-full bg-brand-card text-white text-sm px-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400 font-mono">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Admin Telegram ID (vergul bilan)</label>
-              <input id="proAdminIdsInput" type="text" placeholder="8910938102, 8650751887"
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Admin Telegram ID (faqat sizning ID)</label>
+              <input id="proAdminIdsInput" type="text" placeholder="8910938102"
                 class="w-full bg-brand-card text-white text-sm px-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400 font-mono">
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p class="text-[11px] text-gray-400">Cheklar Telegram botga va admin panelga tushadi. Telegram ID ni bilish uchun botga <code class="text-amber-300 font-mono">/myid</code> yuboring.</p>
-            <button type="button" onclick="saveProCardSettings()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs cursor-pointer whitespace-nowrap">
-              PRO sozlamalarini saqlash
-            </button>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-2 border-t border-white/10">
+            <div class="lg:col-span-6">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold text-gray-300">Alohida Admin To'lov Bot Tokeni (@BotFather)</label>
+                <span id="adminBotStatusBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-gray-300">Tekshirilmoqda...</span>
+              </div>
+              <input id="proAdminBotTokenInput" type="text" placeholder="1234567890:AAF... (@BotFather dan olingan alohida bot tokeni)"
+                class="w-full bg-brand-card text-white text-xs sm:text-sm px-4 py-3 rounded-xl border border-white/10 focus:outline-none focus:border-amber-400 font-mono">
+            </div>
+            <div class="lg:col-span-6 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-[11px] text-gray-400 flex-1">Token kiritilsa, barcha cheklar <b>faqat sizning shaxsiy admin botingizga</b> tushadi. Telegram ID ni bilish uchun botga <code class="text-amber-300 font-mono">/myid</code> yuboring.</p>
+              <button type="button" onclick="saveProCardSettings()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs cursor-pointer whitespace-nowrap">
+                PRO sozlamalarini saqlash
+              </button>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

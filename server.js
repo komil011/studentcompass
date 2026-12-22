@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const bot = require('./bot.js');
+const adminBot = require('./admin-bot.js');
 
 const {
   startPolling,
@@ -112,7 +113,8 @@ const server = http.createServer(async (req, res) => {
       status: 'ok',
       service: 'studentcompass',
       uptime: process.uptime(),
-      telegramBot: getPollingStatus()
+      telegramBot: getPollingStatus(),
+      adminBot: adminBot.getAdminPollingStatus()
     });
     return;
   }
@@ -127,7 +129,11 @@ const server = http.createServer(async (req, res) => {
       cardNumber: settings.cardNumber,
       cardHolder: settings.cardHolder,
       price: settings.price,
-      ...(includeAdmin ? { adminTelegramIds: settings.adminTelegramIds } : {})
+      ...(includeAdmin ? {
+        adminTelegramIds: settings.adminTelegramIds,
+        adminBotToken: settings.adminBotToken,
+        adminBotStatus: adminBot.getAdminPollingStatus()
+      } : {})
     });
     return;
   }
@@ -147,14 +153,36 @@ const server = http.createServer(async (req, res) => {
           .filter(Boolean)
       : prev.adminTelegramIds;
 
+    const nextAdminBotToken = body.adminBotToken !== undefined
+      ? String(body.adminBotToken || '').trim()
+      : (prev.adminBotToken || '');
+
+    if (nextAdminBotToken && nextAdminBotToken !== (prev.adminBotToken || '')) {
+      const check = await adminBot.verifyToken(nextAdminBotToken);
+      if (!check.ok) {
+        sendJson(res, 400, { success: false, error: `Admin Bot tokeni noto'g'ri: ${check.error}` });
+        return;
+      }
+    }
+
     const settings = {
       cardNumber: (body.cardNumber !== undefined ? body.cardNumber : prev.cardNumber).replace(/\s/g, ''),
       cardHolder: (body.cardHolder !== undefined ? body.cardHolder : prev.cardHolder || 'StudentCompass').trim(),
       price: Math.max(1000, Number(body.price || prev.price || 29000) || 29000),
-      adminTelegramIds: Array.from(new Set(rawAdminIds))
+      adminTelegramIds: Array.from(new Set(rawAdminIds)),
+      adminBotToken: nextAdminBotToken
     };
     fs.writeFileSync(PRO_SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf-8');
-    sendJson(res, 200, { success: true, ...settings });
+
+    if (nextAdminBotToken !== (prev.adminBotToken || '')) {
+      await adminBot.restartAdminPolling();
+    }
+
+    sendJson(res, 200, {
+      success: true,
+      ...settings,
+      adminBotStatus: adminBot.getAdminPollingStatus()
+    });
     return;
   }
 
@@ -591,16 +619,19 @@ function serveFile(filePath, res) {
 
 process.on('SIGINT', () => {
   stopPolling();
+  adminBot.stopAdminPolling();
   server.close(() => process.exit(0));
 });
 
 process.on('SIGTERM', () => {
   stopPolling();
+  adminBot.stopAdminPolling();
   server.close(() => process.exit(0));
 });
 
-// Start Server and Telegram Bot Polling
+// Start Server, Customer Telegram Bot, and Dedicated Admin Approval Bot
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`StudentCompas server is running at http://0.0.0.0:${PORT}`);
   startPolling();
+  adminBot.startAdminPolling();
 });

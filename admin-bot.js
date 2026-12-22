@@ -1,0 +1,559 @@
+/**
+ * StudentCompass — Dedicated Owner/Admin Payment Approval Telegram Bot
+ * Receives PRO payment receipts (photos & PDFs) forwarded via multipart FormData,
+ * enforces strict owner-only access, and syncs approvals/rejections back to @studentcompass_bot.
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const PRO_SETTINGS_FILE = path.join(__dirname, 'pro-settings.json');
+const ORDERS_FILE = path.join(__dirname, 'pro-orders.json');
+const USERS_FILE = path.join(__dirname, 'users.json');
+const DEFAULT_ADMIN_IDS = [8910938102, 8650751887];
+
+let isPolling = false;
+let lastUpdateId = 0;
+let activeAbortController = null;
+let adminBotUsernameCache = null;
+
+const adminPollingStatus = {
+  configured: false,
+  running: false,
+  botUsername: null,
+  startedAt: null,
+  lastPollAt: null,
+  lastError: null,
+  updatesProcessed: 0
+};
+
+function readJsonSafe(filePath, fallback) {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) {
+    console.error(`AdminBot error loading ${path.basename(filePath)}:`, err.message);
+    return fallback;
+  }
+}
+
+function writeJsonSafe(filePath, data) {
+  try {
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (err) {
+    console.error(`AdminBot error saving ${path.basename(filePath)}:`, err.message);
+  }
+}
+
+function loadSettings() {
+  const s = readJsonSafe(PRO_SETTINGS_FILE, {});
+  const rawIds = Array.isArray(s.adminTelegramIds)
+    ? s.adminTelegramIds
+    : String(s.adminTelegramIds || '')
+        .split(',')
+        .map(v => Number(v.trim()))
+        .filter(Boolean);
+
+  return {
+    adminBotToken: (process.env.ADMIN_BOT_TOKEN || s.adminBotToken || '').trim(),
+    adminTelegramIds: rawIds,
+    price: Number(s.price || 29000) || 29000
+  };
+}
+
+function getAdminBotToken() {
+  return loadSettings().adminBotToken;
+}
+
+function hasAdminBotConfigured() {
+  return Boolean(getAdminBotToken());
+}
+
+function getAdminIds() {
+  const envIds = (process.env.ADMIN_TELEGRAM_IDS || '')
+    .split(',')
+    .map(id => Number(id.trim()))
+    .filter(Boolean);
+  const settingsIds = loadSettings().adminTelegramIds || [];
+  const combined = Array.from(new Set([...envIds, ...settingsIds]));
+  return combined.length ? combined : DEFAULT_ADMIN_IDS;
+}
+
+function isAuthorizedAdmin(userId) {
+  return getAdminIds().includes(Number(userId));
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return str.toString()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function formatMoney(amount) {
+  return Number(amount || 29000).toLocaleString('uz-UZ') + " so'm";
+}
+
+async function callAdminBot(method, payload = {}, isFormData = false, tokenOverride = null) {
+  const token = tokenOverride || getAdminBotToken();
+  if (!token) return { ok: false, error: 'ADMIN_BOT_TOKEN not configured' };
+
+  try {
+    const fetchOpts = isFormData
+      ? { method: 'POST', body: payload }
+      : {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        };
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, fetchOpts);
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      console.error(`AdminBot API rejected ${method}: HTTP ${res.status}; ${data.description || 'unknown error'}`);
+    }
+    return data;
+  } catch (err) {
+    console.error(`AdminBot API error (${method}):`, err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
+async function sendAdminMessage(chatId, text, extra = {}) {
+  return await callAdminBot('sendMessage', {
+    chat_id: chatId,
+    text,
+    parse_mode: 'HTML',
+    ...extra
+  });
+}
+
+function buildOrderCaption(order) {
+  return (
+    `💳 <b>Yangi PRO to'lov cheki!</b>\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `🆔 Buyurtma: <code>${escapeHtml(order.id)}</code>\n` +
+    `👤 Mijoz: <b>${escapeHtml(order.name || '-')}</b>\n` +
+    `📱 Telefon: <code>${escapeHtml(order.phone || '-')}</code>\n` +
+    `💰 Summa: <b>${formatMoney(order.amount)}</b>\n` +
+    `🎯 Ball: <b>${escapeHtml(order.score || '-')}</b>\n` +
+    `🔗 Telegram: ${order.telegramUsername ? '@' + escapeHtml(order.telegramUsername) : (order.telegramId ? `ID: <code>${order.telegramId}</code>` : 'Saytdan')}\n` +
+    `━━━━━━━━━━━━━━━━━━━━`
+  );
+}
+
+function buildOrderActionMarkup(orderId) {
+  return {
+    inline_keyboard: [
+      [
+        { text: '✅ Tasdiqlash (30 kun)', callback_data: `pro_confirm:${orderId}:30` },
+        { text: '🎁 90 kun', callback_data: `pro_confirm:${orderId}:90` }
+      ],
+      [
+        { text: '❌ Rad etish', callback_data: `pro_reject:${orderId}` }
+      ]
+    ]
+  };
+}
+
+/**
+ * Forward payment receipt from Customer Bot to Admin Bot using multipart FormData upload
+ * (Telegram file_ids cannot be shared across different bots, so we upload raw bytes directly).
+ */
+async function forwardOrderProofToAdmins(order, fileData = null) {
+  if (!hasAdminBotConfigured()) return false;
+  const adminIds = getAdminIds();
+  if (!adminIds.length) return false;
+
+  const caption = buildOrderCaption(order);
+  const replyMarkup = buildOrderActionMarkup(order.id);
+  let sentCount = 0;
+
+  for (const adminId of adminIds) {
+    if (fileData && fileData.buffer) {
+      const form = new FormData();
+      form.append('chat_id', String(adminId));
+      form.append('caption', caption);
+      form.append('parse_mode', 'HTML');
+      form.append('reply_markup', JSON.stringify(replyMarkup));
+
+      const filename = path.basename(fileData.filePath || (order.proofType === 'document' ? 'chek.pdf' : 'chek.jpg'));
+      const mime = fileData.contentType || (order.proofType === 'document' ? 'application/pdf' : 'image/jpeg');
+      const blob = new Blob([fileData.buffer], { type: mime });
+
+      if (order.proofType === 'document') {
+        form.append('document', blob, filename);
+        const res = await callAdminBot('sendDocument', form, true);
+        if (res.ok) sentCount++;
+      } else {
+        form.append('photo', blob, filename);
+        const res = await callAdminBot('sendPhoto', form, true);
+        if (res.ok) sentCount++;
+      }
+    } else {
+      const res = await sendAdminMessage(adminId, caption + `\n\n⚠️ <i>Chek faylini yuklab bo'lmadi, admin paneldan ko'ring.</i>`, {
+        reply_markup: replyMarkup
+      });
+      if (res.ok) sentCount++;
+    }
+  }
+
+  return sentCount > 0;
+}
+
+async function sendAdminDashboard(chatId) {
+  const orders = readJsonSafe(ORDERS_FILE, []);
+  const checking = orders.filter(o => o.status === 'checking').length;
+  const pending = orders.filter(o => o.status === 'pending').length;
+  const active = orders.filter(o => o.status === 'active').length;
+  const totalRevenue = orders
+    .filter(o => o.status === 'active')
+    .reduce((sum, o) => sum + (Number(o.amount) || 29000), 0);
+
+  const text =
+    `🛡️ <b>StudentCompass — Admin To'lov Boshqaruvi</b>\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `🔎 Tekshiruvdagi cheklar: <b>${checking} ta</b>\n` +
+    `⏳ Chek kutayotganlar: <b>${pending} ta</b>\n` +
+    `✅ Faol PRO obunalar: <b>${active} ta</b>\n` +
+    `💰 Tasdiqlangan tushum: <b>${formatMoney(totalRevenue)}</b>\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `Yangi chek yuborilishi bilan shu chatga avtomatik tushadi.`;
+
+  await sendAdminMessage(chatId, text, {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: `🔎 Tekshiruvdagi cheklar (${checking})`, callback_data: 'adm_pending' }],
+        [{ text: `⏳ Kutilayotgan buyurtmalar (${pending})`, callback_data: 'adm_waiting' }],
+        [{ text: '🔄 Yangilash', callback_data: 'adm_refresh' }]
+      ]
+    }
+  });
+}
+
+async function sendCheckingOrdersToAdmin(chatId) {
+  const orders = readJsonSafe(ORDERS_FILE, []);
+  const checkingOrders = orders.filter(o => o.status === 'checking');
+  if (!checkingOrders.length) {
+    await sendAdminMessage(chatId, `✅ Hozircha tekshiruvda turgan yangi chek yo'q.`);
+    return;
+  }
+
+  const customerBot = require('./bot.js');
+  for (const order of checkingOrders.slice(-10)) {
+    let fileData = null;
+    if (order.proofFileId && typeof customerBot.fetchTelegramFileBuffer === 'function') {
+      fileData = await customerBot.fetchTelegramFileBuffer(order.proofFileId);
+    }
+    const caption = buildOrderCaption(order);
+    const replyMarkup = buildOrderActionMarkup(order.id);
+    if (fileData && fileData.buffer) {
+      const form = new FormData();
+      form.append('chat_id', String(chatId));
+      form.append('caption', caption);
+      form.append('parse_mode', 'HTML');
+      form.append('reply_markup', JSON.stringify(replyMarkup));
+      const filename = path.basename(fileData.filePath || (order.proofType === 'document' ? 'chek.pdf' : 'chek.jpg'));
+      const mime = fileData.contentType || (order.proofType === 'document' ? 'application/pdf' : 'image/jpeg');
+      const blob = new Blob([fileData.buffer], { type: mime });
+      if (order.proofType === 'document') {
+        form.append('document', blob, filename);
+        await callAdminBot('sendDocument', form, true);
+      } else {
+        form.append('photo', blob, filename);
+        await callAdminBot('sendPhoto', form, true);
+      }
+    } else {
+      await sendAdminMessage(chatId, caption, { reply_markup: replyMarkup });
+    }
+  }
+}
+
+async function handleAdminUpdate(update) {
+  if (update.callback_query) {
+    const cb = update.callback_query;
+    const userId = cb.from.id;
+    const chatId = cb.message.chat.id;
+    const action = cb.data || '';
+
+    if (!isAuthorizedAdmin(userId)) {
+      await callAdminBot('answerCallbackQuery', {
+        callback_query_id: cb.id,
+        text: '⛔ Bu bot faqat egasi (administrator) uchun!',
+        show_alert: true
+      });
+      return;
+    }
+
+    if (action === 'adm_refresh') {
+      await callAdminBot('answerCallbackQuery', { callback_query_id: cb.id, text: 'Yangilandi' });
+      await sendAdminDashboard(chatId);
+      return;
+    }
+
+    if (action === 'adm_pending') {
+      await callAdminBot('answerCallbackQuery', { callback_query_id: cb.id });
+      await sendCheckingOrdersToAdmin(chatId);
+      return;
+    }
+
+    if (action === 'adm_waiting') {
+      await callAdminBot('answerCallbackQuery', { callback_query_id: cb.id });
+      const waiting = readJsonSafe(ORDERS_FILE, []).filter(o => o.status === 'pending').slice(-10);
+      if (!waiting.length) {
+        await sendAdminMessage(chatId, `⏳ Hozircha chek kutilayotgan buyurtma yo'q.`);
+        return;
+      }
+      const listText = waiting.map(o =>
+        `🆔 <code>${escapeHtml(o.id)}</code> — <b>${escapeHtml(o.name)}</b> (<code>${escapeHtml(o.phone)}</code>) • ${formatMoney(o.amount)}`
+      ).join('\n');
+      await sendAdminMessage(chatId, `⏳ <b>Chek yuborilishi kutilayotgan buyurtmalar:</b>\n\n${listText}`);
+      return;
+    }
+
+    if (action.startsWith('pro_confirm:') || action.startsWith('pro_reject:')) {
+      const parts = action.split(':');
+      const orderId = parts[1];
+      const orders = readJsonSafe(ORDERS_FILE, []);
+      const order = orders.find(item => item.id === orderId);
+      if (!order) {
+        await callAdminBot('answerCallbackQuery', { callback_query_id: cb.id, text: 'Buyurtma topilmadi', show_alert: true });
+        return;
+      }
+
+      const customerBot = require('./bot.js');
+
+      if (action.startsWith('pro_confirm:')) {
+        const days = Math.max(1, Number(parts[2] || 30));
+        const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+        order.status = 'active';
+        order.confirmedAt = new Date().toISOString();
+        order.expiresAt = expiresAt;
+        order.confirmedBy = userId;
+        writeJsonSafe(ORDERS_FILE, orders);
+
+        if (typeof customerBot.linkOrderProToUser === 'function') {
+          customerBot.linkOrderProToUser(order, days);
+        }
+
+        await callAdminBot('answerCallbackQuery', {
+          callback_query_id: cb.id,
+          text: `✅ ${order.id} tasdiqlandi (${days} kun)!`,
+          show_alert: true
+        });
+
+        const newText =
+          `✅ <b>Compass PRO TASDIQLANDI</b>\n\n` +
+          `🆔 Buyurtma: <code>${escapeHtml(order.id)}</code>\n` +
+          `👤 Mijoz: ${escapeHtml(order.name)} (${escapeHtml(order.phone)})\n` +
+          `📅 Muddat: ${days} kun (${new Date(expiresAt).toLocaleDateString('uz-UZ')} gacha)`;
+
+        if (cb.message.photo || cb.message.document) {
+          await callAdminBot('editMessageCaption', {
+            chat_id: chatId,
+            message_id: cb.message.message_id,
+            caption: newText,
+            parse_mode: 'HTML'
+          });
+        } else {
+          await callAdminBot('editMessageText', {
+            chat_id: chatId,
+            message_id: cb.message.message_id,
+            text: newText,
+            parse_mode: 'HTML'
+          });
+        }
+
+        if (typeof customerBot.notifyProApproved === 'function') {
+          await customerBot.notifyProApproved(order);
+        }
+      } else {
+        order.status = 'rejected';
+        order.rejectedAt = new Date().toISOString();
+        order.rejectedBy = userId;
+        order.rejectReason = order.rejectReason || 'Chek tasdiqlanmadi';
+        writeJsonSafe(ORDERS_FILE, orders);
+
+        await callAdminBot('answerCallbackQuery', {
+          callback_query_id: cb.id,
+          text: `❌ ${order.id} rad etildi`,
+          show_alert: true
+        });
+
+        const rejText =
+          `❌ <b>Chek RAD ETILDI</b>\n\n` +
+          `🆔 Buyurtma: <code>${escapeHtml(order.id)}</code>\n` +
+          `👤 Mijoz: ${escapeHtml(order.name)}`;
+
+        if (cb.message.photo || cb.message.document) {
+          await callAdminBot('editMessageCaption', {
+            chat_id: chatId,
+            message_id: cb.message.message_id,
+            caption: rejText,
+            parse_mode: 'HTML'
+          });
+        } else {
+          await callAdminBot('editMessageText', {
+            chat_id: chatId,
+            message_id: cb.message.message_id,
+            text: rejText,
+            parse_mode: 'HTML'
+          });
+        }
+
+        if (typeof customerBot.notifyProRejected === 'function') {
+          await customerBot.notifyProRejected(order, order.rejectReason);
+        }
+      }
+      return;
+    }
+    return;
+  }
+
+  const message = update.message;
+  if (!message || !message.from) return;
+
+  const userId = message.from.id;
+  const chatId = message.chat.id;
+  const text = (message.text || '').trim();
+
+  if (text === '/myid') {
+    await sendAdminMessage(chatId, `🆔 Sizning Telegram ID raqamingiz: <code>${userId}</code>`);
+    return;
+  }
+
+  if (!isAuthorizedAdmin(userId)) {
+    await sendAdminMessage(
+      chatId,
+      `⛔ <b>Ruxsat yo'q.</b>\n\nBu bot shaxsiy — faqat StudentCompass egasiga to'lov cheklarini tasdiqlash uchun mo'ljallangan.\n\n<i>Sizning ID:</i> <code>${userId}</code>`
+    );
+    return;
+  }
+
+  if (text === '/pending') {
+    await sendCheckingOrdersToAdmin(chatId);
+    return;
+  }
+
+  await sendAdminDashboard(chatId);
+}
+
+async function verifyToken(token) {
+  const me = await callAdminBot('getMe', {}, false, token);
+  if (!me.ok || !me.result) {
+    return { ok: false, error: me.description || me.error || 'Token yaroqsiz' };
+  }
+  return { ok: true, username: me.result.username, id: me.result.id };
+}
+
+async function startAdminPolling() {
+  const token = getAdminBotToken();
+  if (!token) {
+    adminPollingStatus.configured = false;
+    adminPollingStatus.running = false;
+    adminPollingStatus.botUsername = null;
+    adminPollingStatus.lastError = 'ADMIN_BOT_TOKEN kiritilmagan';
+    console.log('ℹ️ Admin approval bot token not configured yet (waiting for ADMIN_BOT_TOKEN or pro-settings.json).');
+    return;
+  }
+
+  if (isPolling) return;
+  isPolling = true;
+  adminPollingStatus.configured = true;
+  adminPollingStatus.running = true;
+  adminPollingStatus.startedAt = new Date().toISOString();
+  adminPollingStatus.lastError = null;
+
+  const me = await callAdminBot('getMe', {}, false, token);
+  if (me.ok && me.result && me.result.username) {
+    adminBotUsernameCache = me.result.username;
+    adminPollingStatus.botUsername = adminBotUsernameCache;
+    console.log(`🛡️ StudentCompass Admin Approval Bot (@${adminBotUsernameCache}) polling started...`);
+  } else {
+    adminPollingStatus.lastError = me.description || me.error || 'getMe failed';
+    console.error('AdminBot getMe failed:', adminPollingStatus.lastError);
+    isPolling = false;
+    adminPollingStatus.running = false;
+    return;
+  }
+
+  await callAdminBot('deleteWebhook', { drop_pending_updates: false }, false, token);
+  await callAdminBot('setMyCommands', {
+    commands: [
+      { command: 'start', description: 'Admin panel va statistika' },
+      { command: 'pending', description: 'Tekshiruvdagi cheklar' },
+      { command: 'myid', description: 'Telegram ID ni bilish' }
+    ]
+  }, false, token);
+
+  while (isPolling) {
+    const currentToken = getAdminBotToken();
+    if (!currentToken) break;
+
+    activeAbortController = new AbortController();
+    const timeout = setTimeout(() => activeAbortController.abort(), 45000);
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${currentToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=30`, {
+        signal: activeAbortController.signal
+      });
+      const data = await res.json();
+      adminPollingStatus.lastPollAt = new Date().toISOString();
+
+      if (data.ok && Array.isArray(data.result)) {
+        adminPollingStatus.lastError = null;
+        for (const update of data.result) {
+          lastUpdateId = update.update_id;
+          adminPollingStatus.updatesProcessed += 1;
+          await handleAdminUpdate(update);
+        }
+      } else {
+        const desc = data.description || 'Unknown AdminBot polling error';
+        adminPollingStatus.lastError = desc;
+        console.error(`AdminBot polling rejected: ${desc}`);
+        await new Promise(r => setTimeout(r, desc.toLowerCase().includes('conflict') ? 5000 : 2500));
+      }
+    } catch (err) {
+      adminPollingStatus.lastPollAt = new Date().toISOString();
+      if (err.name !== 'AbortError') {
+        adminPollingStatus.lastError = err.message;
+        console.error('AdminBot polling error:', err.message);
+      }
+      if (isPolling) await new Promise(r => setTimeout(r, 3000));
+    } finally {
+      clearTimeout(timeout);
+      activeAbortController = null;
+    }
+  }
+
+  adminPollingStatus.running = false;
+}
+
+function stopAdminPolling() {
+  isPolling = false;
+  adminPollingStatus.running = false;
+  if (activeAbortController) {
+    try { activeAbortController.abort(); } catch {}
+  }
+}
+
+async function restartAdminPolling() {
+  stopAdminPolling();
+  lastUpdateId = 0;
+  await new Promise(r => setTimeout(r, 200));
+  startAdminPolling();
+}
+
+module.exports = {
+  startAdminPolling,
+  stopAdminPolling,
+  restartAdminPolling,
+  verifyToken,
+  hasAdminBotConfigured,
+  forwardOrderProofToAdmins,
+  handleAdminUpdate,
+  isAuthorizedAdmin,
+  getAdminIds,
+  getAdminBotUsername: () => adminBotUsernameCache,
+  getAdminPollingStatus: () => ({ ...adminPollingStatus })
+};

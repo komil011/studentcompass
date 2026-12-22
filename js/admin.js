@@ -30,10 +30,13 @@ async function loadProOrders() {
       const holderInput = document.getElementById('proCardHolderInput');
       const priceInput = document.getElementById('proPriceInput');
       const adminIdsInput = document.getElementById('proAdminIdsInput');
+      const adminBotTokenInput = document.getElementById('proAdminBotTokenInput');
       if (cardInput) cardInput.value = settings.cardNumber || '';
       if (holderInput) holderInput.value = settings.cardHolder || '';
       if (priceInput) priceInput.value = settings.price || 29000;
       if (adminIdsInput) adminIdsInput.value = Array.isArray(settings.adminTelegramIds) ? settings.adminTelegramIds.join(', ') : '';
+      if (adminBotTokenInput) adminBotTokenInput.value = settings.adminBotToken || '';
+      updateAdminBotBadge(settings.adminBotStatus);
     }
 
     const res = await fetch('/api/pro-orders', { headers: { 'x-admin-password': password } });
@@ -927,12 +930,30 @@ function showToast(message, type = "info") {
   }, 3500);
 }
 
+function updateAdminBotBadge(status) {
+  const badge = document.getElementById('adminBotStatusBadge');
+  if (!badge) return;
+  if (!status || !status.configured) {
+    badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono';
+    badge.textContent = 'Token kiritilmagan';
+    return;
+  }
+  if (status.running && status.botUsername) {
+    badge.className = 'px-2 py-0.5 rounded-full bg-brand-emerald/20 text-brand-emerald text-[10px] font-mono font-bold';
+    badge.textContent = `@${status.botUsername} • Faol`;
+    return;
+  }
+  badge.className = 'px-2 py-0.5 rounded-full bg-brand-rose/20 text-brand-rose text-[10px] font-mono';
+  badge.textContent = status.lastError ? `Xato: ${status.lastError}` : 'Ulanmoqda...';
+}
+
 async function saveProCardSettings() {
   const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
   const cardNumber = document.getElementById('proCardNumberInput')?.value.trim() || '';
   const cardHolder = document.getElementById('proCardHolderInput')?.value.trim() || '';
   const price = Number(document.getElementById('proPriceInput')?.value || 29000);
   const adminTelegramIds = document.getElementById('proAdminIdsInput')?.value.trim() || '';
+  const adminBotToken = document.getElementById('proAdminBotTokenInput')?.value.trim() || '';
   if (!cardNumber) {
     showToast("Karta raqamini kiriting", "error");
     return;
@@ -941,11 +962,12 @@ async function saveProCardSettings() {
     const res = await fetch('/api/pro-settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
-      body: JSON.stringify({ cardNumber, cardHolder, price, adminTelegramIds })
+      body: JSON.stringify({ cardNumber, cardHolder, price, adminTelegramIds, adminBotToken })
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || 'Sozlama saqlanmadi');
-    showToast("PRO sozlamalari saqlandi", "success");
+    setTimeout(() => loadProOrders(), 600);
+    showToast("PRO va Admin Bot sozlamalari saqlandi!", "success");
   } catch (err) {
     showToast(err.message, "error");
   }

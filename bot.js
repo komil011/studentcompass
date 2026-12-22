@@ -75,7 +75,8 @@ function loadProSettings() {
     cardNumber: (s.cardNumber || process.env.PRO_CARD_NUMBER || '').replace(/\s+/g, ''),
     cardHolder: (s.cardHolder || process.env.PRO_CARD_HOLDER || 'StudentCompass').trim(),
     price: Number(s.price || 29000) || 29000,
-    adminTelegramIds: rawAdminIds
+    adminTelegramIds: rawAdminIds,
+    adminBotToken: (process.env.ADMIN_BOT_TOKEN || s.adminBotToken || '').trim()
   };
 }
 
@@ -359,6 +360,19 @@ async function createProOrderAndPromptProof({ chatId, userId, username, name, ph
 }
 
 async function notifyAdminsWithProof(order, fileId, proofType) {
+  // Prefer dedicated Admin Approval Bot when configured
+  try {
+    const adminBot = require('./admin-bot.js');
+    if (typeof adminBot.hasAdminBotConfigured === 'function' && adminBot.hasAdminBotConfigured()) {
+      const fileData = await fetchTelegramFileBuffer(fileId);
+      const sent = await adminBot.forwardOrderProofToAdmins(order, fileData);
+      if (sent) return;
+      console.warn('Dedicated AdminBot delivery failed, falling back to customer bot notification.');
+    }
+  } catch (err) {
+    console.warn('AdminBot handoff warning:', err.message);
+  }
+
   const adminIds = getAdminIds();
   if (!adminIds.length) {
     console.warn('No admin Telegram IDs configured for PRO notification.');
