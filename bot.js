@@ -1445,6 +1445,7 @@ async function fetchTelegramFileBuffer(fileId) {
 let lastUpdateId = 0;
 let isPolling = false;
 let pollingStatus = {
+  mode: 'idle',
   startedAt: null,
   lastPollAt: null,
   lastError: null,
@@ -1453,13 +1454,28 @@ let pollingStatus = {
   botUsername: botUsernameCache
 };
 
-async function initializeBotMetadata() {
+function getWebhookBaseUrl() {
+  const raw = (process.env.RENDER_EXTERNAL_URL || process.env.WEBHOOK_BASE_URL || process.env.KOYEB_PUBLIC_DOMAIN || '').trim();
+  if (!raw) return null;
+  const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.hostname === 'localhost') return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+async function initializeBotMetadata(useWebhook = false) {
   const me = await callTelegram('getMe');
   if (me.ok && me.result && me.result.username) {
     botUsernameCache = me.result.username;
     pollingStatus.botUsername = botUsernameCache;
   }
-  await callTelegram('deleteWebhook', { drop_pending_updates: false });
+  if (!useWebhook) {
+    await callTelegram('deleteWebhook', { drop_pending_updates: false });
+  }
   await callTelegram('setMyCommands', {
     commands: [
       { command: 'start', description: 'Asosiy menyu va ro\'yxatdan o\'tish' },
@@ -1473,11 +1489,27 @@ async function initializeBotMetadata() {
 
 async function startPolling() {
   if (isPolling) return;
+  const webhookBase = getWebhookBaseUrl();
+  if (webhookBase) {
+    pollingStatus.mode = 'webhook';
+    pollingStatus.startedAt = new Date().toISOString();
+    await initializeBotMetadata(true);
+    const hookUrl = `${webhookBase}/api/tg-webhook/customer`;
+    const res = await callTelegram('setWebhook', { url: hookUrl });
+    if (res.ok) {
+      pollingStatus.lastError = null;
+      console.log(`🤖 StudentCompass Customer Bot webhook active: ${hookUrl}`);
+      return;
+    }
+    console.warn('Customer webhook registration failed, falling back to polling:', res.description);
+  }
+
   isPolling = true;
+  pollingStatus.mode = 'polling';
   pollingStatus.startedAt = new Date().toISOString();
   console.log('🤖 StudentCompass Telegram Bot polling started...');
 
-  await initializeBotMetadata();
+  await initializeBotMetadata(false);
 
   while (isPolling) {
     const controller = new AbortController();
@@ -1538,6 +1570,10 @@ module.exports = {
   notifyProRejected,
   fetchTelegramFileBuffer,
   handleUpdate,
+  recordWebhookUpdate: () => {
+    pollingStatus.updatesProcessed += 1;
+    pollingStatus.lastPollAt = new Date().toISOString();
+  },
   getBotUsername: () => botUsernameCache,
   getPollingStatus: () => ({ ...pollingStatus })
 };

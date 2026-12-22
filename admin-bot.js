@@ -510,6 +510,19 @@ async function verifyToken(token) {
   return { ok: true, username: me.result.username, id: me.result.id };
 }
 
+function getWebhookBaseUrl() {
+  const raw = (process.env.RENDER_EXTERNAL_URL || process.env.WEBHOOK_BASE_URL || process.env.KOYEB_PUBLIC_DOMAIN || '').trim();
+  if (!raw) return null;
+  const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.hostname === 'localhost') return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
 async function startAdminPolling() {
   const token = getAdminBotToken();
   if (!token) {
@@ -522,9 +535,7 @@ async function startAdminPolling() {
   }
 
   if (isPolling) return;
-  isPolling = true;
   adminPollingStatus.configured = true;
-  adminPollingStatus.running = true;
   adminPollingStatus.startedAt = new Date().toISOString();
   adminPollingStatus.lastError = null;
 
@@ -532,16 +543,13 @@ async function startAdminPolling() {
   if (me.ok && me.result && me.result.username) {
     adminBotUsernameCache = me.result.username;
     adminPollingStatus.botUsername = adminBotUsernameCache;
-    console.log(`🛡️ StudentCompass Admin Approval Bot (@${adminBotUsernameCache}) polling started...`);
   } else {
     adminPollingStatus.lastError = me.description || me.error || 'getMe failed';
     console.error('AdminBot getMe failed:', adminPollingStatus.lastError);
-    isPolling = false;
     adminPollingStatus.running = false;
     return;
   }
 
-  await callAdminBot('deleteWebhook', { drop_pending_updates: false }, false, token);
   await callAdminBot('setMyCommands', {
     commands: [
       { command: 'start', description: 'Admin panel va statistika' },
@@ -549,6 +557,25 @@ async function startAdminPolling() {
       { command: 'myid', description: 'Telegram ID ni bilish' }
     ]
   }, false, token);
+
+  const webhookBase = getWebhookBaseUrl();
+  if (webhookBase) {
+    const hookUrl = `${webhookBase}/api/tg-webhook/admin`;
+    const hookRes = await callAdminBot('setWebhook', { url: hookUrl }, false, token);
+    if (hookRes.ok) {
+      adminPollingStatus.running = true;
+      adminPollingStatus.mode = 'webhook';
+      console.log(`🛡️ Admin Approval Bot (@${adminBotUsernameCache}) webhook active: ${hookUrl}`);
+      return;
+    }
+    console.warn('AdminBot webhook registration failed, falling back to polling:', hookRes.description);
+  }
+
+  isPolling = true;
+  adminPollingStatus.running = true;
+  adminPollingStatus.mode = 'polling';
+  console.log(`🛡️ StudentCompass Admin Approval Bot (@${adminBotUsernameCache}) polling started...`);
+  await callAdminBot('deleteWebhook', { drop_pending_updates: false }, false, token);
 
   while (isPolling) {
     const currentToken = getAdminBotToken();
@@ -616,6 +643,10 @@ module.exports = {
   forwardOrderProofToAdmins,
   reconstructOrderFromMessage,
   handleAdminUpdate,
+  recordWebhookUpdate: () => {
+    adminPollingStatus.updatesProcessed += 1;
+    adminPollingStatus.lastPollAt = new Date().toISOString();
+  },
   isAuthorizedAdmin,
   getAdminIds,
   getAdminBotUsername: () => adminBotUsernameCache,

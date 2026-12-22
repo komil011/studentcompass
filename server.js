@@ -107,6 +107,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ==================== TELEGRAM WEBHOOK ENDPOINTS ====================
+  if (pathname === '/api/tg-webhook/customer' && req.method === 'POST') {
+    const update = await parseJsonBody(req);
+    sendJson(res, 200, { ok: true });
+    if (update && (update.message || update.callback_query)) {
+      if (typeof bot.recordWebhookUpdate === 'function') bot.recordWebhookUpdate();
+      bot.handleUpdate(update).catch(err => console.error('Customer webhook error:', err.message));
+    }
+    return;
+  }
+
+  if (pathname === '/api/tg-webhook/admin' && req.method === 'POST') {
+    const update = await parseJsonBody(req);
+    sendJson(res, 200, { ok: true });
+    if (update && (update.message || update.callback_query)) {
+      if (typeof adminBot.recordWebhookUpdate === 'function') adminBot.recordWebhookUpdate();
+      adminBot.handleAdminUpdate(update).catch(err => console.error('Admin webhook error:', err.message));
+    }
+    return;
+  }
+
   // ==================== HEALTH CHECK ====================
   if (pathname === '/health' && req.method === 'GET') {
     sendJson(res, 200, {
