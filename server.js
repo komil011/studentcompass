@@ -128,6 +128,34 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ==================== SEO: ROBOTS & SITEMAP ====================
+  if (pathname === '/robots.txt' && req.method === 'GET') {
+    const proto = req.headers['x-forwarded-proto'] || (req.headers.host && !req.headers.host.startsWith('localhost') ? 'https' : 'http');
+    const origin = (process.env.SITE_URL || '').trim().replace(/\/$/, '') || `${proto}://${req.headers.host || 'studentcompass-fgb0.onrender.com'}`;
+    const robotsTxt = `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`;
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(robotsTxt);
+    return;
+  }
+
+  if (pathname === '/sitemap.xml' && req.method === 'GET') {
+    const proto = req.headers['x-forwarded-proto'] || (req.headers.host && !req.headers.host.startsWith('localhost') ? 'https' : 'http');
+    const origin = (process.env.SITE_URL || '').trim().replace(/\/$/, '') || `${proto}://${req.headers.host || 'studentcompass-fgb0.onrender.com'}`;
+    const pages = [
+      { loc: '/', changefreq: 'daily', priority: '1.0' },
+      { loc: '/prognosis.html', changefreq: 'weekly', priority: '0.9' },
+      { loc: '/universities.html', changefreq: 'weekly', priority: '0.9' },
+      { loc: '/tests.html', changefreq: 'daily', priority: '0.9' },
+      { loc: '/privileges.html', changefreq: 'monthly', priority: '0.8' },
+      { loc: '/roadmap.html', changefreq: 'monthly', priority: '0.8' },
+      { loc: '/centers.html', changefreq: 'weekly', priority: '0.8' }
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url>\n    <loc>${origin}${p.loc}</loc>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n  </url>`).join('\n')}\n</urlset>\n`;
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+    res.end(xml);
+    return;
+  }
+
   // ==================== HEALTH CHECK ====================
   if (pathname === '/health' && req.method === 'GET') {
     sendJson(res, 200, {
