@@ -592,13 +592,30 @@ async function handleUpdate(update) {
 
     if (proOrderId) {
       const orders = loadProOrders();
-      const order = orders.find(item => item.id === proOrderId);
+      let order = orders.find(item => item.id === proOrderId);
       if (!order) {
-        await sendMessage(
-          chatId,
-          `⚠️ <code>${escapeHtml(proOrderId)}</code> raqamli buyurtma topilmadi.\n\nYangi buyurtma yaratish uchun /pro yuboring.`
-        );
-        return;
+        const settings = loadProSettings();
+        order = {
+          id: proOrderId,
+          name: (existingUser && existingUser.name) || `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim() || 'Abituriyent',
+          phone: (existingUser && existingUser.phone) || (message.from.username ? `@${message.from.username}` : `TG:${userId}`),
+          username: (existingUser && existingUser.username) || message.from.username || '',
+          telegramId: userId,
+          telegramChatId: chatId,
+          telegramUsername: message.from.username || '',
+          score: 0,
+          subject: 'all',
+          tariff: '30_kun',
+          amount: settings.price || 29000,
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+          proofFileId: null,
+          proofType: null,
+          proofReceivedAt: null,
+          confirmedAt: null,
+          expiresAt: null
+        };
+        orders.push(order);
       }
 
       if (order.status === 'active') {
@@ -756,13 +773,30 @@ async function handleUpdate(update) {
 
     const orderId = state.data?.orderId;
     const orders = loadProOrders();
-    const order = orders.find(item => item.id === orderId);
+    let order = orders.find(item => item.id === orderId);
     if (!order) {
-      userStates.delete(userId);
-      await sendMessage(chatId, `⚠️ Buyurtma topilmadi. Yangi buyurtma uchun /pro yuboring.`, {
-        reply_markup: { remove_keyboard: true }
-      });
-      return;
+      const settings = loadProSettings();
+      order = {
+        id: orderId || createOrderId(),
+        name: (existingUser && existingUser.name) || `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim() || 'Abituriyent',
+        phone: (existingUser && existingUser.phone) || (message.from.username ? `@${message.from.username}` : `TG:${userId}`),
+        username: (existingUser && existingUser.username) || message.from.username || '',
+        telegramId: userId,
+        telegramChatId: chatId,
+        telegramUsername: message.from.username || '',
+        score: 0,
+        subject: 'all',
+        tariff: '30_kun',
+        amount: settings.price || 29000,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        proofFileId: null,
+        proofType: null,
+        proofReceivedAt: null,
+        confirmedAt: null,
+        expiresAt: null
+      };
+      orders.push(order);
     }
 
     order.status = 'checking';
@@ -1168,7 +1202,16 @@ async function handleCallbackQuery(cb) {
     const parts = action.split(':');
     const orderId = parts[1];
     const orders = loadProOrders();
-    const order = orders.find(item => item.id === orderId);
+    let order = orders.find(item => item.id === orderId);
+    if (!order) {
+      try {
+        const adminBot = require('./admin-bot.js');
+        if (typeof adminBot.reconstructOrderFromMessage === 'function') {
+          order = adminBot.reconstructOrderFromMessage(orderId, cb.message, users);
+          orders.push(order);
+        }
+      } catch {}
+    }
     if (!order) {
       await callTelegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Buyurtma topilmadi', show_alert: true });
       return;

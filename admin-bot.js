@@ -130,6 +130,12 @@ async function sendAdminMessage(chatId, text, extra = {}) {
 }
 
 function buildOrderCaption(order) {
+  const tgId = order.telegramChatId || order.telegramId || '';
+  const tgLabel = [
+    order.telegramUsername ? '@' + escapeHtml(order.telegramUsername) : '',
+    tgId ? `ID: <code>${tgId}</code>` : ''
+  ].filter(Boolean).join(' • ') || 'Saytdan';
+
   return (
     `💳 <b>Yangi PRO to'lov cheki!</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
@@ -138,9 +144,66 @@ function buildOrderCaption(order) {
     `📱 Telefon: <code>${escapeHtml(order.phone || '-')}</code>\n` +
     `💰 Summa: <b>${formatMoney(order.amount)}</b>\n` +
     `🎯 Ball: <b>${escapeHtml(order.score || '-')}</b>\n` +
-    `🔗 Telegram: ${order.telegramUsername ? '@' + escapeHtml(order.telegramUsername) : (order.telegramId ? `ID: <code>${order.telegramId}</code>` : 'Saytdan')}\n` +
+    `🔗 Telegram: ${tgLabel}\n` +
     `━━━━━━━━━━━━━━━━━━━━`
   );
+}
+
+function reconstructOrderFromMessage(orderId, msg, usersList) {
+  const raw = (msg && (msg.caption || msg.text)) || '';
+  const grab = (re) => {
+    const m = raw.match(re);
+    return m && m[1] ? m[1].trim() : '';
+  };
+  const name = grab(/Mijoz:\s*([^\n]+)/i) || 'Abituriyent';
+  const phone = grab(/Telefon:\s*([^\n]+)/i) || '-';
+  const sumRaw = grab(/Summa:\s*([^\n]+)/i).replace(/[^\d]/g, '');
+  const scoreRaw = grab(/Ball:\s*([^\n]+)/i);
+  const unameRaw = grab(/@([a-zA-Z0-9_]{3,})/);
+  const idMatch = raw.match(/(?:ID|TG):\s*(\d{5,})/);
+  let tgId = idMatch ? Number(idMatch[1]) : null;
+
+  const users = Array.isArray(usersList) ? usersList : readJsonSafe(USERS_FILE, []);
+  if (!tgId && (unameRaw || phone !== '-')) {
+    const pDigits = String(phone).replace(/[^\d]/g, '');
+    const u = users.find(usr =>
+      (unameRaw && usr.username && usr.username.toLowerCase() === unameRaw.toLowerCase()) ||
+      (pDigits.length >= 7 && String(usr.phone || '').replace(/[^\d]/g, '').endsWith(pDigits))
+    );
+    if (u && u.telegramId) tgId = Number(u.telegramId);
+  }
+
+  let proofFileId = null;
+  let proofType = null;
+  if (msg && Array.isArray(msg.photo) && msg.photo.length) {
+    proofFileId = msg.photo[msg.photo.length - 1].file_id;
+    proofType = 'photo';
+  } else if (msg && msg.document && msg.document.file_id) {
+    proofFileId = msg.document.file_id;
+    proofType = 'document';
+  }
+
+  return {
+    id: orderId,
+    name,
+    phone,
+    username: unameRaw || '',
+    telegramId: tgId,
+    telegramChatId: tgId,
+    telegramUsername: unameRaw || '',
+    score: Number(scoreRaw) || 0,
+    subject: 'all',
+    tariff: '30_kun',
+    amount: Number(sumRaw) || loadSettings().price || 29000,
+    status: 'checking',
+    createdAt: new Date().toISOString(),
+    proofFileId,
+    proofType,
+    proofReceivedAt: new Date().toISOString(),
+    confirmedAt: null,
+    expiresAt: null,
+    reconstructed: true
+  };
 }
 
 function buildOrderActionMarkup(orderId) {
@@ -316,10 +379,10 @@ async function handleAdminUpdate(update) {
       const parts = action.split(':');
       const orderId = parts[1];
       const orders = readJsonSafe(ORDERS_FILE, []);
-      const order = orders.find(item => item.id === orderId);
+      let order = orders.find(item => item.id === orderId);
       if (!order) {
-        await callAdminBot('answerCallbackQuery', { callback_query_id: cb.id, text: 'Buyurtma topilmadi', show_alert: true });
-        return;
+        order = reconstructOrderFromMessage(orderId, cb.message, readJsonSafe(USERS_FILE, []));
+        orders.push(order);
       }
 
       const customerBot = require('./bot.js');
@@ -551,6 +614,7 @@ module.exports = {
   verifyToken,
   hasAdminBotConfigured,
   forwardOrderProofToAdmins,
+  reconstructOrderFromMessage,
   handleAdminUpdate,
   isAuthorizedAdmin,
   getAdminIds,
