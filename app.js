@@ -502,6 +502,106 @@ async function handleRequest(req, res) {
     return;
   }
 
+  if (pathname === '/api/pro-orders/manual' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const name = (body.name || '').trim();
+    const phone = (body.phone || '').trim();
+    const username = (body.username || '').replace(/^@/, '').trim();
+    const telegramId = body.telegramId ? Number(body.telegramId) : null;
+    if (!name || (!phone && !username && !telegramId)) {
+      sendJson(res, 400, { success: false, error: "Ism va telefon yoki Telegram username kiritilishi shart" });
+      return;
+    }
+
+    const settings = await loadProSettings();
+    const days = Math.max(1, Number(body.days || 30));
+    const activateNow = body.activateNow !== false;
+    const nowIso = new Date().toISOString();
+    const expiresAt = activateNow ? new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString() : null;
+
+    const order = {
+      id: createOrderId(),
+      name,
+      phone: phone || (username ? `@${username}` : `TG:${telegramId}`),
+      username,
+      telegramId,
+      telegramChatId: telegramId,
+      telegramUsername: username,
+      score: Number(body.score || 0),
+      subject: body.subject || 'all',
+      tariff: `${days}_kun`,
+      amount: Number(body.amount || settings.price || 29000),
+      status: activateNow ? 'active' : 'checking',
+      createdAt: body.createdAt || nowIso,
+      proofFileId: null,
+      proofType: null,
+      proofReceivedAt: nowIso,
+      confirmedAt: activateNow ? nowIso : null,
+      expiresAt,
+      manualAdded: true
+    };
+
+    const orders = await loadProOrders();
+    orders.push(order);
+    await saveProOrders(orders);
+
+    let linkedUser = null;
+    if (activateNow) {
+      linkedUser = await linkOrderProToUser(order, days);
+    }
+
+    sendJson(res, 201, { success: true, order, linkedUser: !!linkedUser });
+    return;
+  }
+
+  if (pathname === '/api/pro-orders/import' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const incomingOrders = Array.isArray(body.orders) ? body.orders : [];
+    const incomingUsers = Array.isArray(body.users) ? body.users : [];
+
+    const existingOrders = await loadProOrders();
+    const orderIds = new Set(existingOrders.map(o => o.id));
+    let addedOrders = 0;
+    for (const ord of incomingOrders) {
+      if (ord && ord.id && !orderIds.has(ord.id)) {
+        existingOrders.push(ord);
+        orderIds.add(ord.id);
+        addedOrders++;
+      }
+    }
+    if (addedOrders > 0) await saveProOrders(existingOrders);
+
+    const existingUsers = await loadUsers();
+    const userKeys = new Set(existingUsers.map(u => String(u.telegramId || u.id || u.username || '')));
+    let addedUsers = 0;
+    for (const usr of incomingUsers) {
+      const k = String((usr && (usr.telegramId || usr.id || usr.username)) || '');
+      if (usr && k && !userKeys.has(k)) {
+        existingUsers.push(usr);
+        userKeys.add(k);
+        addedUsers++;
+      }
+    }
+    if (addedUsers > 0) await saveUsers(existingUsers);
+
+    sendJson(res, 200, {
+      success: true,
+      addedOrders,
+      addedUsers,
+      totalOrders: existingOrders.length,
+      totalUsers: existingUsers.length
+    });
+    return;
+  }
+
   if (pathname === '/api/pro-orders/revoke' && req.method === 'POST') {
     if (!isAdminRequest(req)) {
       sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });

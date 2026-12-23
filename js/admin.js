@@ -1221,6 +1221,38 @@ async function rejectProOrder(orderId) {
   }
 }
 
+function toggleManualProForm() {
+  const card = document.getElementById('manualProFormCard');
+  if (card) card.classList.toggle('hidden');
+}
+
+async function submitManualProOrder(e) {
+  e.preventDefault();
+  const name = (document.getElementById('manualProName')?.value || '').trim();
+  const phone = (document.getElementById('manualProPhone')?.value || '').trim();
+  const username = (document.getElementById('manualProUsername')?.value || '').trim();
+  const days = Math.max(1, Number(document.getElementById('manualProDays')?.value || 30));
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+
+  try {
+    const res = await fetch('/api/pro-orders/manual', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ name, phone, username, days, activateNow: true })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || "Qo'shib bo'lmadi");
+    showToast(`${name} uchun ${days} kunlik PRO faol qilindi!`, "success");
+    e.target.reset();
+    const dInput = document.getElementById('manualProDays');
+    if (dInput) dInput.value = '30';
+    toggleManualProForm();
+    await loadProOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
 // Global exposure
 window.handleAdminLogin = handleAdminLogin;
 window.handleAdminLogout = handleAdminLogout;
@@ -1256,3 +1288,5 @@ window.revokeProOrder = revokeProOrder;
 window.viewProProof = viewProProof;
 window.closeProProofModal = closeProProofModal;
 window.saveProCardSettings = saveProCardSettings;
+window.toggleManualProForm = toggleManualProForm;
+window.submitManualProOrder = submitManualProOrder;

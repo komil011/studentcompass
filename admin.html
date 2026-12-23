@@ -602,9 +602,48 @@
               Mijoz chekni <b>@studentcompass_bot</b> ga yuboradi → Chek rasmi faqat <b>@studentcompasadminbot</b> ga tushadi → Tasdiqlangach PRO 30 kunga ochiladi va muddati tugagach avtomatik yopiladi.
             </p>
           </div>
-          <button onclick="loadProOrders()" class="px-4 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-xs font-bold text-white cursor-pointer flex items-center gap-2 self-start md:self-auto whitespace-nowrap shadow-lg shadow-indigo-600/25">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yangilash
-          </button>
+          <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            <button type="button" onclick="toggleManualProForm()" class="px-4 py-2.5 rounded-xl bg-brand-emerald/20 hover:bg-brand-emerald/30 text-brand-emerald border border-brand-emerald/30 text-xs font-bold cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Qo'lda PRO qo'shish
+            </button>
+            <button onclick="loadProOrders()" class="px-4 py-2.5 rounded-xl bg-brand-indigo hover:bg-indigo-600 text-xs font-bold text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shadow-lg shadow-indigo-600/25">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yangilash
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual PRO Add Form -->
+        <div id="manualProFormCard" class="hidden glass-card rounded-3xl p-5 sm:p-6 border border-brand-emerald/30 bg-brand-emerald/5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Qo'lda PRO obunachi qo'shish</h3>
+              <p class="text-[11px] text-gray-400">Avval to'lov qilgan yoki eski serverda qolib ketgan foydalanuvchini darhol faol qilish.</p>
+            </div>
+            <button type="button" onclick="toggleManualProForm()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white cursor-pointer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <form onsubmit="submitManualProOrder(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Mijoz ismi *</label>
+              <input id="manualProName" type="text" required placeholder="Ali Valiyev" class="w-full bg-brand-dark/80 text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-emerald">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Telefon raqami *</label>
+              <input id="manualProPhone" type="text" required placeholder="+998901234567" class="w-full bg-brand-dark/80 text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-emerald font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Telegram @username</label>
+              <input id="manualProUsername" type="text" placeholder="@username (ixtiyoriy)" class="w-full bg-brand-dark/80 text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-emerald">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Muddat (kun)</label>
+              <input id="manualProDays" type="number" min="1" value="30" class="w-full bg-brand-dark/80 text-white text-xs px-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-brand-emerald font-mono">
+            </div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-emerald hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer shadow-lg shadow-emerald-600/20">
+              ✅ Saqlash & Faollashtirish
+            </button>
+          </form>
         </div>
 
         <!-- Settings Box -->
