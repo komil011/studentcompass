@@ -3,100 +3,32 @@
  * Runs on native Node.js (v18+) without third-party dependencies.
  */
 
-const fs = require('fs');
-const path = require('path');
+const storage = require('./storage.js');
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9252293055:AAHcAaRJGAD9NpVvArZOpT_17vSDskQHeOA';
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
-const USERS_FILE = path.join(__dirname, 'users.json');
-const ORDERS_FILE = path.join(__dirname, 'pro-orders.json');
-const PRO_SETTINGS_FILE = path.join(__dirname, 'pro-settings.json');
-const BOT_STATES_FILE = path.join(__dirname, 'bot-states.json');
 const DEFAULT_ADMIN_IDS = [8910938102, 8650751887];
-
-class PersistentStateMap extends Map {
-  constructor(filePath) {
-    super();
-    this.filePath = filePath;
-    try {
-      if (fs.existsSync(filePath)) {
-        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8') || '{}');
-        for (const [k, v] of Object.entries(parsed)) {
-          super.set(Number(k) || k, v);
-        }
-      }
-    } catch {}
-  }
-  _flush() {
-    try {
-      const obj = {};
-      for (const [k, v] of this.entries()) obj[String(k)] = v;
-      fs.writeFileSync(this.filePath, JSON.stringify(obj, null, 2), 'utf-8');
-    } catch {}
-  }
-  set(key, val) {
-    super.set(key, val);
-    this._flush();
-    return this;
-  }
-  delete(key) {
-    const res = super.delete(key);
-    this._flush();
-    return res;
-  }
-}
-
-// Persistent conversation states: telegramId -> { step, data, tempPassword, sessionToken }
-const userStates = new PersistentStateMap(BOT_STATES_FILE);
-
-// Active web sessions waiting for Telegram auth: sessionToken -> { status: 'pending'|'approved', user, createdAt }
-const webAuthSessions = new Map();
 
 let botUsernameCache = 'studentcompass_bot';
 
-function readJsonSafe(filePath, fallback) {
-  try {
-    if (!fs.existsSync(filePath)) return fallback;
-    const raw = fs.readFileSync(filePath, 'utf-8');
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (err) {
-    console.error(`Error loading ${path.basename(filePath)}:`, err.message);
-    return fallback;
-  }
+async function loadUsers() {
+  return await storage.loadUsers();
 }
 
-function writeJsonSafe(filePath, data) {
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (err) {
-    console.error(`Error saving ${path.basename(filePath)}:`, err.message);
-  }
+async function saveUsers(users) {
+  return await storage.saveUsers(users);
 }
 
-function loadUsers() {
-  if (!fs.existsSync(USERS_FILE)) {
-    writeJsonSafe(USERS_FILE, []);
-    return [];
-  }
-  const data = readJsonSafe(USERS_FILE, []);
-  return Array.isArray(data) ? data : [];
+async function loadProOrders() {
+  return await storage.loadProOrders();
 }
 
-function saveUsers(users) {
-  writeJsonSafe(USERS_FILE, users);
+async function saveProOrders(orders) {
+  return await storage.saveProOrders(orders);
 }
 
-function loadProOrders() {
-  const data = readJsonSafe(ORDERS_FILE, []);
-  return Array.isArray(data) ? data : [];
-}
-
-function saveProOrders(orders) {
-  writeJsonSafe(ORDERS_FILE, orders);
-}
-
-function loadProSettings() {
-  const s = readJsonSafe(PRO_SETTINGS_FILE, {});
+async function loadProSettings() {
+  const s = await storage.loadProSettingsRaw();
   const rawAdminIds = Array.isArray(s.adminTelegramIds)
     ? s.adminTelegramIds
     : String(s.adminTelegramIds || '')
@@ -113,12 +45,13 @@ function loadProSettings() {
   };
 }
 
-function getAdminIds() {
+async function getAdminIds() {
   const envIds = (process.env.ADMIN_TELEGRAM_IDS || '')
     .split(',')
     .map(id => Number(id.trim()))
     .filter(Boolean);
-  const settingsIds = loadProSettings().adminTelegramIds || [];
+  const s = await loadProSettings();
+  const settingsIds = s.adminTelegramIds || [];
   const combined = Array.from(new Set([...envIds, ...settingsIds]));
   return combined.length ? combined : DEFAULT_ADMIN_IDS;
 }
@@ -142,12 +75,19 @@ function formatMoney(amount) {
 }
 
 function getPublicSiteUrl() {
-  const siteUrl = (process.env.SITE_URL || '').trim();
-  if (!siteUrl) return null;
+  const raw = (
+    process.env.SITE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    ''
+  ).trim();
+  if (!raw) return null;
+  const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
   try {
-    const parsed = new URL(siteUrl);
+    const parsed = new URL(candidate);
     if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.hostname === 'localhost') return null;
-    return parsed.toString();
+    return parsed.origin;
   } catch {
     return null;
   }
@@ -217,8 +157,8 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-function buildMainMenuKeyboard() {
-  const settings = loadProSettings();
+async function buildMainMenuKeyboard() {
+  const settings = await loadProSettings();
   const keyboard = [
     [{ text: `💳 Compass PRO olish (${formatMoney(settings.price)})`, callback_data: 'pro_buy' }],
     [
@@ -232,7 +172,7 @@ function buildMainMenuKeyboard() {
 }
 
 async function sendMainMenu(chatId, firstName = '') {
-  const settings = loadProSettings();
+  const settings = await loadProSettings();
   const hello = firstName ? `Assalomu alaykum, <b>${escapeHtml(firstName)}</b>! ` : '';
   await sendMessage(
     chatId,
@@ -240,7 +180,7 @@ async function sendMainMenu(chatId, firstName = '') {
     `${hello}Kerakli bo'limni tanlang:\n\n` +
     `• <b>Compass PRO</b> — 5 bosqichli strategiya, barcha 33 ta OTM tahlili va PDF hisobot (${formatMoney(settings.price)})\n` +
     `• <b>Profilim</b> — saytga kirish uchun login/parol va telefon tasdiqlash`,
-    { reply_markup: buildMainMenuKeyboard() }
+    { reply_markup: await buildMainMenuKeyboard() }
   );
 }
 
@@ -248,7 +188,7 @@ async function sendMainMenu(chatId, firstName = '') {
  * Display User Profile Menu with Edit options & PRO Status
  */
 async function sendUserProfileMenu(chatId, user) {
-  const orders = loadProOrders();
+  const orders = await loadProOrders();
   const activePro = findActiveProForUser(user, orders);
   const proStatusLine = activePro
     ? `⚡ <b>Compass PRO:</b> ✅ Faol (${activePro.expiresAt ? new Date(activePro.expiresAt).toLocaleDateString('uz-UZ') + ' gacha' : 'cheksiz'})`
@@ -283,7 +223,7 @@ async function sendUserProfileMenu(chatId, user) {
 }
 
 async function sendProPaymentInstructions(chatId, order) {
-  const settings = loadProSettings();
+  const settings = await loadProSettings();
   const cardFormatted = formatCardNumber(settings.cardNumber);
   const cardHolder = settings.cardHolder || 'StudentCompass';
   const amount = order.amount || settings.price || 29000;
@@ -311,7 +251,7 @@ async function sendProPaymentInstructions(chatId, order) {
 }
 
 async function sendProStatusSummary(chatId, userId, existingUser) {
-  const orders = loadProOrders().filter(o =>
+  const orders = (await loadProOrders()).filter(o =>
     Number(o.telegramId) === Number(userId) ||
     Number(o.telegramChatId) === Number(chatId) ||
     (existingUser && existingUser.phone && normalizePhoneDigits(o.phone) === normalizePhoneDigits(existingUser.phone))
@@ -368,7 +308,7 @@ async function sendProStatusSummary(chatId, userId, existingUser) {
 }
 
 async function createProOrderAndPromptProof({ chatId, userId, username, name, phone }) {
-  const settings = loadProSettings();
+  const settings = await loadProSettings();
   const order = {
     id: createOrderId(),
     name,
@@ -389,11 +329,11 @@ async function createProOrderAndPromptProof({ chatId, userId, username, name, ph
     confirmedAt: null,
     expiresAt: null
   };
-  const orders = loadProOrders();
+  const orders = await loadProOrders();
   orders.push(order);
-  saveProOrders(orders);
+  await saveProOrders(orders);
 
-  userStates.set(userId, { step: 'AWAITING_PRO_PROOF', data: { orderId: order.id } });
+  await storage.setUserState(userId, { step: 'AWAITING_PRO_PROOF', data: { orderId: order.id } });
   await sendProPaymentInstructions(chatId, order);
 }
 
@@ -401,7 +341,7 @@ async function notifyAdminsWithProof(order, fileId, proofType) {
   // Prefer dedicated Admin Approval Bot when configured
   try {
     const adminBot = require('./admin-bot.js');
-    if (typeof adminBot.hasAdminBotConfigured === 'function' && adminBot.hasAdminBotConfigured()) {
+    if (typeof adminBot.hasAdminBotConfigured === 'function' && (await adminBot.hasAdminBotConfigured())) {
       const fileData = await fetchTelegramFileBuffer(fileId);
       const sent = await adminBot.forwardOrderProofToAdmins(order, fileData);
       if (sent) return;
@@ -411,7 +351,7 @@ async function notifyAdminsWithProof(order, fileId, proofType) {
     console.warn('AdminBot handoff warning:', err.message);
   }
 
-  const adminIds = getAdminIds();
+  const adminIds = await getAdminIds();
   if (!adminIds.length) {
     console.warn('No admin Telegram IDs configured for PRO notification.');
     return;
@@ -458,8 +398,8 @@ async function notifyAdminsWithProof(order, fileId, proofType) {
   }
 }
 
-function linkOrderProToUser(order, days) {
-  const users = loadUsers();
+async function linkOrderProToUser(order, days) {
+  const users = await loadUsers();
   const orderDigits = normalizePhoneDigits(order.phone);
   const targetIndex = users.findIndex(u => {
     const uDigits = normalizePhoneDigits(u.phone);
@@ -479,7 +419,7 @@ function linkOrderProToUser(order, days) {
       days: Number(days || 30),
       gift: true
     };
-    saveUsers(users);
+    await saveUsers(users);
     return users[targetIndex];
   }
   return null;
@@ -501,13 +441,13 @@ async function handleUpdate(update) {
   const userId = message.from.id;
   const text = message.text ? message.text.trim() : '';
 
-  let state = userStates.get(userId) || { step: 'IDLE', data: {} };
-  const users = loadUsers();
+  let state = (await storage.getUserState(userId)) || { step: 'IDLE', data: {} };
+  const users = await loadUsers();
   const existingUser = users.find(u => Number(u.telegramId) === Number(userId));
 
   // Global cancel / exit state
   if (text === '❌ Buyurtmani bekor qilish' || text === '/cancel') {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     await sendMessage(chatId, `❌ Jarayon bekor qilindi.`, {
       reply_markup: { remove_keyboard: true }
     });
@@ -525,7 +465,7 @@ async function handleUpdate(update) {
   }
 
   if (text === '/help') {
-    const settings = loadProSettings();
+    const settings = await loadProSettings();
     await sendMessage(
       chatId,
       `ℹ️ <b>StudentCompass Bot Yordam</b>\n\n` +
@@ -542,7 +482,7 @@ async function handleUpdate(update) {
   }
 
   if (text === '/pro') {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     if (existingUser) {
       await sendMessage(
         chatId,
@@ -560,7 +500,7 @@ async function handleUpdate(update) {
         }
       );
     } else {
-      userStates.set(userId, { step: 'AWAITING_PRO_NAME', data: {} });
+      await storage.setUserState(userId, { step: 'AWAITING_PRO_NAME', data: {} });
       await sendMessage(chatId, `👤 Compass PRO uchun <b>ism va familiyangizni</b> yozing:`, {
         reply_markup: {
           keyboard: [[{ text: '❌ Buyurtmani bekor qilish' }]],
@@ -579,7 +519,7 @@ async function handleUpdate(update) {
 
   // Handle /start command (including deep links: ?start=auth_... and ?start=pro_...)
   if (text.startsWith('/start')) {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     const parts = text.split(/\s+/);
     const param = parts[1] || '';
     const sessionToken = param.startsWith('auth_') ? param : null;
@@ -591,10 +531,10 @@ async function handleUpdate(update) {
     }
 
     if (proOrderId) {
-      const orders = loadProOrders();
+      const orders = await loadProOrders();
       let order = orders.find(item => item.id === proOrderId);
       if (!order) {
-        const settings = loadProSettings();
+        const settings = await loadProSettings();
         order = {
           id: proOrderId,
           name: (existingUser && existingUser.name) || `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim() || 'Abituriyent',
@@ -643,18 +583,18 @@ async function handleUpdate(update) {
       order.telegramId = userId;
       order.telegramChatId = chatId;
       if (message.from.username) order.telegramUsername = message.from.username;
-      saveProOrders(orders);
+      await saveProOrders(orders);
 
-      userStates.set(userId, { step: 'AWAITING_PRO_PROOF', data: { orderId: proOrderId } });
+      await storage.setUserState(userId, { step: 'AWAITING_PRO_PROOF', data: { orderId: proOrderId } });
       await sendProPaymentInstructions(chatId, order);
       return;
     }
 
     // Auth flow for existing user
     if (existingUser) {
-      const activePro = findActiveProForUser(existingUser, loadProOrders());
+      const activePro = findActiveProForUser(existingUser, await loadProOrders());
       if (sessionToken) {
-        webAuthSessions.set(sessionToken, {
+        await storage.setWebAuthSession(sessionToken, {
           status: 'approved',
           createdAt: Date.now(),
           user: {
@@ -676,7 +616,7 @@ async function handleUpdate(update) {
     }
 
     // New Registration Flow (?start=auth_... or direct auth)
-    userStates.set(userId, {
+    await storage.setUserState(userId, {
       step: 'AWAITING_CONTACT',
       sessionToken: sessionToken,
       data: {
@@ -710,7 +650,7 @@ async function handleUpdate(update) {
     }
     state.data.name = text;
     state.step = 'AWAITING_PRO_PHONE';
-    userStates.set(userId, state);
+    await storage.setUserState(userId, state);
     await sendMessage(chatId, `📱 Telefon raqamingizni yuboring (yoki tugmani bosing):`, {
       reply_markup: {
         keyboard: [
@@ -772,10 +712,10 @@ async function handleUpdate(update) {
     }
 
     const orderId = state.data?.orderId;
-    const orders = loadProOrders();
+    const orders = await loadProOrders();
     let order = orders.find(item => item.id === orderId);
     if (!order) {
-      const settings = loadProSettings();
+      const settings = await loadProSettings();
       order = {
         id: orderId || createOrderId(),
         name: (existingUser && existingUser.name) || `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim() || 'Abituriyent',
@@ -806,8 +746,8 @@ async function handleUpdate(update) {
     order.telegramId = userId;
     order.telegramChatId = chatId;
     if (message.from.username) order.telegramUsername = message.from.username;
-    saveProOrders(orders);
-    userStates.delete(userId);
+    await saveProOrders(orders);
+    await storage.deleteUserState(userId);
 
     await sendMessage(
       chatId,
@@ -839,7 +779,7 @@ async function handleUpdate(update) {
       await sendMessage(chatId, `Avval ro'yxatdan o'ting: /start`);
       return;
     }
-    userStates.set(userId, { step: 'EDITING_PASSWORD' });
+    await storage.setUserState(userId, { step: 'EDITING_PASSWORD' });
     await sendMessage(chatId, `🔐 <b>Yangi parolni kiriting:</b>\n\nKamida 4 ta belgi yozing:`, {
       reply_markup: {
         inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: 'cancel_edit' }]]
@@ -854,7 +794,7 @@ async function handleUpdate(update) {
       await sendMessage(chatId, `Avval ro'yxatdan o'ting: /start`);
       return;
     }
-    userStates.set(userId, { step: 'EDITING_USERNAME' });
+    await storage.setUserState(userId, { step: 'EDITING_USERNAME' });
     await sendMessage(chatId, `✏️ <b>Yangi login (username)ni kiriting:</b>\n\nKamida 3 ta belgi (lotin harflari, raqamlar, _):`, {
       reply_markup: {
         inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: 'cancel_edit' }]]
@@ -873,12 +813,12 @@ async function handleUpdate(update) {
     const uIdx = users.findIndex(u => Number(u.telegramId) === Number(userId));
     if (uIdx !== -1) {
       users[uIdx].password = text;
-      saveUsers(users);
-      userStates.delete(userId);
+      await saveUsers(users);
+      await storage.deleteUserState(userId);
       await sendMessage(chatId, `✅ <b>Parolingiz o'zgartirildi!</b>\n\nYangi parol: <code>${escapeHtml(text)}</code>`);
       await sendUserProfileMenu(chatId, users[uIdx]);
     } else {
-      userStates.delete(userId);
+      await storage.deleteUserState(userId);
       await sendMessage(chatId, `Foydalanuvchi topilmadi. /start bosing.`);
     }
     return;
@@ -901,12 +841,12 @@ async function handleUpdate(update) {
     const uIdx = users.findIndex(u => Number(u.telegramId) === Number(userId));
     if (uIdx !== -1) {
       users[uIdx].username = cleanUser;
-      saveUsers(users);
-      userStates.delete(userId);
+      await saveUsers(users);
+      await storage.deleteUserState(userId);
       await sendMessage(chatId, `✅ <b>Loginingiz o'zgartirildi!</b>\n\nYangi login: <code>${escapeHtml(cleanUser)}</code>`);
       await sendUserProfileMenu(chatId, users[uIdx]);
     } else {
-      userStates.delete(userId);
+      await storage.deleteUserState(userId);
       await sendMessage(chatId, `Foydalanuvchi topilmadi. /start bosing.`);
     }
     return;
@@ -923,7 +863,7 @@ async function handleUpdate(update) {
     state.data.firstName = message.from.first_name || '';
     state.data.username = message.from.username ? message.from.username.toLowerCase() : '';
     state.step = 'AWAITING_PASSWORD';
-    userStates.set(userId, state);
+    await storage.setUserState(userId, state);
 
     await sendMessage(
       chatId,
@@ -943,7 +883,7 @@ async function handleUpdate(update) {
 
     state.tempPassword = text;
     state.step = 'AWAITING_CONFIRMATION';
-    userStates.set(userId, state);
+    await storage.setUserState(userId, state);
 
     const displayName = state.data.contactName || state.data.firstName || 'Abituriyent';
     const tgUsername = state.data.username ? `@${state.data.username}` : "(username yo'q)";
@@ -975,7 +915,7 @@ async function handleUpdate(update) {
   if (hasPhoto || hasValidDoc) {
     const fileId = hasPhoto ? message.photo[message.photo.length - 1].file_id : message.document.file_id;
     const proofType = hasPhoto ? 'photo' : 'document';
-    const orders = loadProOrders();
+    const orders = await loadProOrders();
     const userDigits = existingUser ? normalizePhoneDigits(existingUser.phone) : '';
     const tgUname = (message.from.username || '').toLowerCase();
 
@@ -991,7 +931,7 @@ async function handleUpdate(update) {
     });
 
     if (!order) {
-      const settings = loadProSettings();
+      const settings = await loadProSettings();
       const fallbackName = (existingUser && existingUser.name) || `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim() || 'Abituriyent';
       const fallbackPhone = (existingUser && existingUser.phone) || (tgUname ? `@${tgUname}` : `TG:${userId}`);
       order = {
@@ -1024,8 +964,8 @@ async function handleUpdate(update) {
     order.telegramId = userId;
     order.telegramChatId = chatId;
     if (message.from.username) order.telegramUsername = message.from.username;
-    saveProOrders(orders);
-    userStates.delete(userId);
+    await saveProOrders(orders);
+    await storage.deleteUserState(userId);
 
     await sendMessage(
       chatId,
@@ -1053,14 +993,14 @@ async function handleCallbackQuery(cb) {
   const userId = cb.from.id;
   const chatId = cb.message.chat.id;
   const action = cb.data || '';
-  const adminIds = getAdminIds();
+  const adminIds = await getAdminIds();
   const isAdmin = adminIds.includes(Number(userId));
 
-  const users = loadUsers();
+  const users = await loadUsers();
   const existingUser = users.find(u => Number(u.telegramId) === Number(userId));
 
   if (action === 'main_menu') {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
     await sendMainMenu(chatId, cb.from.first_name || '');
     return;
@@ -1090,7 +1030,7 @@ async function handleCallbackQuery(cb) {
         }
       );
     } else {
-      userStates.set(userId, { step: 'AWAITING_PRO_NAME', data: {} });
+      await storage.setUserState(userId, { step: 'AWAITING_PRO_NAME', data: {} });
       await sendMessage(chatId, `👤 Compass PRO uchun <b>ism va familiyangizni</b> yozing:`, {
         reply_markup: {
           keyboard: [[{ text: '❌ Buyurtmani bekor qilish' }]],
@@ -1105,7 +1045,7 @@ async function handleCallbackQuery(cb) {
   if (action === 'pro_quick_order') {
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
     if (!existingUser) {
-      userStates.set(userId, { step: 'AWAITING_PRO_NAME', data: {} });
+      await storage.setUserState(userId, { step: 'AWAITING_PRO_NAME', data: {} });
       await sendMessage(chatId, `👤 Ism va familiyangizni yozing:`);
       return;
     }
@@ -1121,7 +1061,7 @@ async function handleCallbackQuery(cb) {
 
   if (action === 'pro_custom_order') {
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
-    userStates.set(userId, { step: 'AWAITING_PRO_NAME', data: {} });
+    await storage.setUserState(userId, { step: 'AWAITING_PRO_NAME', data: {} });
     await sendMessage(chatId, `👤 Compass PRO uchun <b>ism va familiyangizni</b> yozing:`, {
       reply_markup: {
         keyboard: [[{ text: '❌ Buyurtmani bekor qilish' }]],
@@ -1134,7 +1074,7 @@ async function handleCallbackQuery(cb) {
 
   if (action.startsWith('retry_pro:')) {
     const orderId = action.split(':')[1];
-    const orders = loadProOrders();
+    const orders = await loadProOrders();
     const order = orders.find(item => item.id === orderId);
     if (!order) {
       await callTelegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Buyurtma topilmadi', show_alert: true });
@@ -1147,9 +1087,9 @@ async function handleCallbackQuery(cb) {
     order.status = 'pending';
     order.telegramId = userId;
     order.telegramChatId = chatId;
-    saveProOrders(orders);
+    await saveProOrders(orders);
 
-    userStates.set(userId, { step: 'AWAITING_PRO_PROOF', data: { orderId: order.id } });
+    await storage.setUserState(userId, { step: 'AWAITING_PRO_PROOF', data: { orderId: order.id } });
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
     await sendProPaymentInstructions(chatId, order);
     return;
@@ -1160,7 +1100,7 @@ async function handleCallbackQuery(cb) {
     if (existingUser) {
       await sendUserProfileMenu(chatId, existingUser);
     } else {
-      userStates.set(userId, {
+      await storage.setUserState(userId, {
         step: 'AWAITING_CONTACT',
         data: {
           telegramId: userId,
@@ -1181,7 +1121,7 @@ async function handleCallbackQuery(cb) {
   }
 
   if (action === 'cancel_pro_order') {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Buyurtma bekor qilindi' });
     await sendMessage(chatId, `Buyurtma bekor qilindi. Qayta boshlash uchun /start yuboring.`, {
       reply_markup: { remove_keyboard: true }
@@ -1201,13 +1141,13 @@ async function handleCallbackQuery(cb) {
 
     const parts = action.split(':');
     const orderId = parts[1];
-    const orders = loadProOrders();
+    const orders = await loadProOrders();
     let order = orders.find(item => item.id === orderId);
     if (!order) {
       try {
         const adminBot = require('./admin-bot.js');
         if (typeof adminBot.reconstructOrderFromMessage === 'function') {
-          order = adminBot.reconstructOrderFromMessage(orderId, cb.message, users);
+          order = await adminBot.reconstructOrderFromMessage(orderId, cb.message, users);
           orders.push(order);
         }
       } catch {}
@@ -1224,9 +1164,9 @@ async function handleCallbackQuery(cb) {
       order.confirmedAt = new Date().toISOString();
       order.expiresAt = expiresAt;
       order.confirmedBy = userId;
-      saveProOrders(orders);
+      await saveProOrders(orders);
 
-      linkOrderProToUser(order, days);
+      await linkOrderProToUser(order, days);
 
       await callTelegram('answerCallbackQuery', {
         callback_query_id: cb.id,
@@ -1250,7 +1190,7 @@ async function handleCallbackQuery(cb) {
       order.rejectedAt = new Date().toISOString();
       order.rejectedBy = userId;
       order.rejectReason = order.rejectReason || 'Chek tasdiqlanmadi';
-      saveProOrders(orders);
+      await saveProOrders(orders);
 
       await callTelegram('answerCallbackQuery', {
         callback_query_id: cb.id,
@@ -1273,14 +1213,14 @@ async function handleCallbackQuery(cb) {
   }
 
   if (action === 'cancel_edit') {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Bekor qilindi' });
     if (existingUser) await sendUserProfileMenu(chatId, existingUser);
     return;
   }
 
   if (action === 'edit_password') {
-    userStates.set(userId, { step: 'EDITING_PASSWORD' });
+    await storage.setUserState(userId, { step: 'EDITING_PASSWORD' });
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
     await sendMessage(chatId, `🔐 <b>Parolni o'zgartirish</b>\n\nYangi parolingizni yozib yuboring (kamida 4 ta belgi):`, {
       reply_markup: { inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: 'cancel_edit' }]] }
@@ -1289,7 +1229,7 @@ async function handleCallbackQuery(cb) {
   }
 
   if (action === 'edit_username') {
-    userStates.set(userId, { step: 'EDITING_USERNAME' });
+    await storage.setUserState(userId, { step: 'EDITING_USERNAME' });
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
     await sendMessage(chatId, `✏️ <b>Login (username)ni o'zgartirish</b>\n\nYangi loginingizni yozib yuboring (kamida 3 ta belgi):`, {
       reply_markup: { inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: 'cancel_edit' }]] }
@@ -1298,14 +1238,14 @@ async function handleCallbackQuery(cb) {
   }
 
   if (action === 'cancel_registration') {
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Bekor qilindi' });
     await sendMessage(chatId, "❌ Ro'yxatdan o'tish bekor qilindi. Qaytadan boshlash uchun /start bosing.");
     return;
   }
 
   if (action === 'confirm_registration') {
-    const state = userStates.get(userId);
+    const state = await storage.getUserState(userId);
     if (!state || !state.data || !state.tempPassword) {
       await callTelegram('answerCallbackQuery', { callback_query_id: cb.id, text: '⚠️ Sessiya muddati tugagan' });
       await sendMessage(chatId, '⚠️ Sessiya muddati tugagan. Iltimos, /start bosing.');
@@ -1328,6 +1268,7 @@ async function handleCallbackQuery(cb) {
     );
 
     const prevPro = existingIdx !== -1 ? users[existingIdx].pro : null;
+    const allOrders = await loadProOrders();
     const userRecord = {
       id: `tg_${userId}`,
       name: displayName,
@@ -1337,7 +1278,7 @@ async function handleCallbackQuery(cb) {
       telegramId: userId,
       registeredAt: new Date().toISOString(),
       source: 'telegram_bot',
-      pro: prevPro || findActiveProForUser({ telegramId: userId, phone, username: cleanUsername }, loadProOrders()) || null
+      pro: prevPro || findActiveProForUser({ telegramId: userId, phone, username: cleanUsername }, allOrders) || null
     };
 
     if (existingIdx !== -1) {
@@ -1345,10 +1286,10 @@ async function handleCallbackQuery(cb) {
     } else {
       users.push(userRecord);
     }
-    saveUsers(users);
+    await saveUsers(users);
 
     if (state.sessionToken) {
-      webAuthSessions.set(state.sessionToken, {
+      await storage.setWebAuthSession(state.sessionToken, {
         status: 'approved',
         createdAt: Date.now(),
         user: {
@@ -1362,7 +1303,7 @@ async function handleCallbackQuery(cb) {
       });
     }
 
-    userStates.delete(userId);
+    await storage.deleteUserState(userId);
 
     const successMsg =
       `✅ <b>Tasdiqlandi, xush kelibsiz!</b> 🎓\n\n` +
@@ -1454,8 +1395,18 @@ let pollingStatus = {
   botUsername: botUsernameCache
 };
 
-function getWebhookBaseUrl() {
-  const raw = (process.env.RENDER_EXTERNAL_URL || process.env.WEBHOOK_BASE_URL || process.env.KOYEB_PUBLIC_DOMAIN || '').trim();
+function getWebhookBaseUrl(req = null) {
+  const hostHeader = req && (req.headers['x-forwarded-host'] || req.headers.host);
+  const raw = (
+    process.env.SITE_URL ||
+    process.env.WEBHOOK_BASE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.KOYEB_PUBLIC_DOMAIN ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    hostHeader ||
+    ''
+  ).trim();
   if (!raw) return null;
   const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
   try {
@@ -1465,6 +1416,18 @@ function getWebhookBaseUrl() {
   } catch {
     return null;
   }
+}
+
+async function registerCustomerWebhook(baseUrl) {
+  const hookUrl = `${baseUrl.replace(/\/$/, '')}/api/tg-webhook/customer`;
+  await initializeBotMetadata(true);
+  const res = await callTelegram('setWebhook', { url: hookUrl });
+  if (res.ok) {
+    pollingStatus.mode = 'webhook';
+    pollingStatus.startedAt = pollingStatus.startedAt || new Date().toISOString();
+    pollingStatus.lastError = null;
+  }
+  return { ok: Boolean(res.ok), hookUrl, username: botUsernameCache, description: res.description || null };
 }
 
 async function initializeBotMetadata(useWebhook = false) {
@@ -1557,15 +1520,20 @@ function stopPolling() {
 module.exports = {
   startPolling,
   stopPolling,
+  registerCustomerWebhook,
+  getWebhookBaseUrl,
   loadUsers,
   saveUsers,
   loadProOrders,
   saveProOrders,
   loadProSettings,
+  saveProSettings: storage.saveProSettingsRaw,
   getAdminIds,
   linkOrderProToUser,
   findActiveProForUser,
-  webAuthSessions,
+  getWebAuthSession: storage.getWebAuthSession,
+  setWebAuthSession: storage.setWebAuthSession,
+  pruneExpiredWebAuthSessions: storage.pruneExpiredWebAuthSessions,
   notifyProApproved,
   notifyProRejected,
   fetchTelegramFileBuffer,

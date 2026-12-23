@@ -4,12 +4,9 @@
  * enforces strict owner-only access, and syncs approvals/rejections back to @studentcompass_bot.
  */
 
-const fs = require('fs');
 const path = require('path');
+const storage = require('./storage.js');
 
-const PRO_SETTINGS_FILE = path.join(__dirname, 'pro-settings.json');
-const ORDERS_FILE = path.join(__dirname, 'pro-orders.json');
-const USERS_FILE = path.join(__dirname, 'users.json');
 const DEFAULT_ADMIN_IDS = [8910938102, 8650751887];
 
 let isPolling = false;
@@ -27,27 +24,8 @@ const adminPollingStatus = {
   updatesProcessed: 0
 };
 
-function readJsonSafe(filePath, fallback) {
-  try {
-    if (!fs.existsSync(filePath)) return fallback;
-    const raw = fs.readFileSync(filePath, 'utf-8');
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (err) {
-    console.error(`AdminBot error loading ${path.basename(filePath)}:`, err.message);
-    return fallback;
-  }
-}
-
-function writeJsonSafe(filePath, data) {
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (err) {
-    console.error(`AdminBot error saving ${path.basename(filePath)}:`, err.message);
-  }
-}
-
-function loadSettings() {
-  const s = readJsonSafe(PRO_SETTINGS_FILE, {});
+async function loadSettings() {
+  const s = await storage.loadProSettingsRaw();
   const rawIds = Array.isArray(s.adminTelegramIds)
     ? s.adminTelegramIds
     : String(s.adminTelegramIds || '')
@@ -62,26 +40,29 @@ function loadSettings() {
   };
 }
 
-function getAdminBotToken() {
-  return loadSettings().adminBotToken;
+async function getAdminBotToken() {
+  const s = await loadSettings();
+  return s.adminBotToken;
 }
 
-function hasAdminBotConfigured() {
-  return Boolean(getAdminBotToken());
+async function hasAdminBotConfigured() {
+  return Boolean(await getAdminBotToken());
 }
 
-function getAdminIds() {
+async function getAdminIds() {
   const envIds = (process.env.ADMIN_TELEGRAM_IDS || '')
     .split(',')
     .map(id => Number(id.trim()))
     .filter(Boolean);
-  const settingsIds = loadSettings().adminTelegramIds || [];
+  const s = await loadSettings();
+  const settingsIds = s.adminTelegramIds || [];
   const combined = Array.from(new Set([...envIds, ...settingsIds]));
   return combined.length ? combined : DEFAULT_ADMIN_IDS;
 }
 
-function isAuthorizedAdmin(userId) {
-  return getAdminIds().includes(Number(userId));
+async function isAuthorizedAdmin(userId) {
+  const ids = await getAdminIds();
+  return ids.includes(Number(userId));
 }
 
 function escapeHtml(str) {
@@ -97,7 +78,7 @@ function formatMoney(amount) {
 }
 
 async function callAdminBot(method, payload = {}, isFormData = false, tokenOverride = null) {
-  const token = tokenOverride || getAdminBotToken();
+  const token = tokenOverride || await getAdminBotToken();
   if (!token) return { ok: false, error: 'ADMIN_BOT_TOKEN not configured' };
 
   try {
@@ -149,7 +130,7 @@ function buildOrderCaption(order) {
   );
 }
 
-function reconstructOrderFromMessage(orderId, msg, usersList) {
+async function reconstructOrderFromMessage(orderId, msg, usersList) {
   const raw = (msg && (msg.caption || msg.text)) || '';
   const grab = (re) => {
     const m = raw.match(re);
@@ -163,7 +144,7 @@ function reconstructOrderFromMessage(orderId, msg, usersList) {
   const idMatch = raw.match(/(?:ID|TG):\s*(\d{5,})/);
   let tgId = idMatch ? Number(idMatch[1]) : null;
 
-  const users = Array.isArray(usersList) ? usersList : readJsonSafe(USERS_FILE, []);
+  const users = Array.isArray(usersList) ? usersList : await storage.loadUsers();
   if (!tgId && (unameRaw || phone !== '-')) {
     const pDigits = String(phone).replace(/[^\d]/g, '');
     const u = users.find(usr =>
@@ -183,6 +164,7 @@ function reconstructOrderFromMessage(orderId, msg, usersList) {
     proofType = 'document';
   }
 
+  const settings = await loadSettings();
   return {
     id: orderId,
     name,
@@ -194,7 +176,7 @@ function reconstructOrderFromMessage(orderId, msg, usersList) {
     score: Number(scoreRaw) || 0,
     subject: 'all',
     tariff: '30_kun',
-    amount: Number(sumRaw) || loadSettings().price || 29000,
+    amount: Number(sumRaw) || settings.price || 29000,
     status: 'checking',
     createdAt: new Date().toISOString(),
     proofFileId,
@@ -225,8 +207,8 @@ function buildOrderActionMarkup(orderId) {
  * (Telegram file_ids cannot be shared across different bots, so we upload raw bytes directly).
  */
 async function forwardOrderProofToAdmins(order, fileData = null) {
-  if (!hasAdminBotConfigured()) return false;
-  const adminIds = getAdminIds();
+  if (!(await hasAdminBotConfigured())) return false;
+  const adminIds = await getAdminIds();
   if (!adminIds.length) return false;
 
   const caption = buildOrderCaption(order);
@@ -266,7 +248,7 @@ async function forwardOrderProofToAdmins(order, fileData = null) {
 }
 
 async function sendAdminDashboard(chatId) {
-  const orders = readJsonSafe(ORDERS_FILE, []);
+  const orders = await storage.loadProOrders();
   const checking = orders.filter(o => o.status === 'checking').length;
   const pending = orders.filter(o => o.status === 'pending').length;
   const active = orders.filter(o => o.status === 'active').length;
@@ -296,7 +278,7 @@ async function sendAdminDashboard(chatId) {
 }
 
 async function sendCheckingOrdersToAdmin(chatId) {
-  const orders = readJsonSafe(ORDERS_FILE, []);
+  const orders = await storage.loadProOrders();
   const checkingOrders = orders.filter(o => o.status === 'checking');
   if (!checkingOrders.length) {
     await sendAdminMessage(chatId, `✅ Hozircha tekshiruvda turgan yangi chek yo'q.`);
@@ -340,7 +322,7 @@ async function handleAdminUpdate(update) {
     const chatId = cb.message.chat.id;
     const action = cb.data || '';
 
-    if (!isAuthorizedAdmin(userId)) {
+    if (!(await isAuthorizedAdmin(userId))) {
       await callAdminBot('answerCallbackQuery', {
         callback_query_id: cb.id,
         text: '⛔ Bu bot faqat egasi (administrator) uchun!',
@@ -363,7 +345,7 @@ async function handleAdminUpdate(update) {
 
     if (action === 'adm_waiting') {
       await callAdminBot('answerCallbackQuery', { callback_query_id: cb.id });
-      const waiting = readJsonSafe(ORDERS_FILE, []).filter(o => o.status === 'pending').slice(-10);
+      const waiting = (await storage.loadProOrders()).filter(o => o.status === 'pending').slice(-10);
       if (!waiting.length) {
         await sendAdminMessage(chatId, `⏳ Hozircha chek kutilayotgan buyurtma yo'q.`);
         return;
@@ -378,10 +360,10 @@ async function handleAdminUpdate(update) {
     if (action.startsWith('pro_confirm:') || action.startsWith('pro_reject:')) {
       const parts = action.split(':');
       const orderId = parts[1];
-      const orders = readJsonSafe(ORDERS_FILE, []);
+      const orders = await storage.loadProOrders();
       let order = orders.find(item => item.id === orderId);
       if (!order) {
-        order = reconstructOrderFromMessage(orderId, cb.message, readJsonSafe(USERS_FILE, []));
+        order = await reconstructOrderFromMessage(orderId, cb.message, await storage.loadUsers());
         orders.push(order);
       }
 
@@ -394,10 +376,10 @@ async function handleAdminUpdate(update) {
         order.confirmedAt = new Date().toISOString();
         order.expiresAt = expiresAt;
         order.confirmedBy = userId;
-        writeJsonSafe(ORDERS_FILE, orders);
+        await storage.saveProOrders(orders);
 
         if (typeof customerBot.linkOrderProToUser === 'function') {
-          customerBot.linkOrderProToUser(order, days);
+          await customerBot.linkOrderProToUser(order, days);
         }
 
         await callAdminBot('answerCallbackQuery', {
@@ -436,7 +418,7 @@ async function handleAdminUpdate(update) {
         order.rejectedAt = new Date().toISOString();
         order.rejectedBy = userId;
         order.rejectReason = order.rejectReason || 'Chek tasdiqlanmadi';
-        writeJsonSafe(ORDERS_FILE, orders);
+        await storage.saveProOrders(orders);
 
         await callAdminBot('answerCallbackQuery', {
           callback_query_id: cb.id,
@@ -486,7 +468,7 @@ async function handleAdminUpdate(update) {
     return;
   }
 
-  if (!isAuthorizedAdmin(userId)) {
+  if (!(await isAuthorizedAdmin(userId))) {
     await sendAdminMessage(
       chatId,
       `⛔ <b>Ruxsat yo'q.</b>\n\nBu bot shaxsiy — faqat StudentCompass egasiga to'lov cheklarini tasdiqlash uchun mo'ljallangan.\n\n<i>Sizning ID:</i> <code>${userId}</code>`
@@ -510,8 +492,18 @@ async function verifyToken(token) {
   return { ok: true, username: me.result.username, id: me.result.id };
 }
 
-function getWebhookBaseUrl() {
-  const raw = (process.env.RENDER_EXTERNAL_URL || process.env.WEBHOOK_BASE_URL || process.env.KOYEB_PUBLIC_DOMAIN || '').trim();
+function getWebhookBaseUrl(req = null) {
+  const hostHeader = req && (req.headers['x-forwarded-host'] || req.headers.host);
+  const raw = (
+    process.env.SITE_URL ||
+    process.env.WEBHOOK_BASE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.KOYEB_PUBLIC_DOMAIN ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    hostHeader ||
+    ''
+  ).trim();
   if (!raw) return null;
   const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
   try {
@@ -523,8 +515,34 @@ function getWebhookBaseUrl() {
   }
 }
 
+async function registerAdminWebhook(baseUrl) {
+  const token = await getAdminBotToken();
+  if (!token) return { ok: false, skipped: true, reason: 'ADMIN_BOT_TOKEN not configured' };
+  const hookUrl = `${baseUrl.replace(/\/$/, '')}/api/tg-webhook/admin`;
+  const me = await callAdminBot('getMe', {}, false, token);
+  if (me.ok && me.result && me.result.username) {
+    adminBotUsernameCache = me.result.username;
+    adminPollingStatus.botUsername = adminBotUsernameCache;
+  }
+  await callAdminBot('setMyCommands', {
+    commands: [
+      { command: 'start', description: 'Admin panel va statistika' },
+      { command: 'pending', description: 'Tekshiruvdagi cheklar' },
+      { command: 'myid', description: 'Telegram ID ni bilish' }
+    ]
+  }, false, token);
+  const res = await callAdminBot('setWebhook', { url: hookUrl }, false, token);
+  if (res.ok) {
+    adminPollingStatus.configured = true;
+    adminPollingStatus.running = true;
+    adminPollingStatus.mode = 'webhook';
+    adminPollingStatus.lastError = null;
+  }
+  return { ok: Boolean(res.ok), hookUrl, username: adminBotUsernameCache, description: res.description || null };
+}
+
 async function startAdminPolling() {
-  const token = getAdminBotToken();
+  const token = await getAdminBotToken();
   if (!token) {
     adminPollingStatus.configured = false;
     adminPollingStatus.running = false;
@@ -578,7 +596,7 @@ async function startAdminPolling() {
   await callAdminBot('deleteWebhook', { drop_pending_updates: false }, false, token);
 
   while (isPolling) {
-    const currentToken = getAdminBotToken();
+    const currentToken = await getAdminBotToken();
     if (!currentToken) break;
 
     activeAbortController = new AbortController();
@@ -638,6 +656,7 @@ module.exports = {
   startAdminPolling,
   stopAdminPolling,
   restartAdminPolling,
+  registerAdminWebhook,
   verifyToken,
   hasAdminBotConfigured,
   forwardOrderProofToAdmins,
