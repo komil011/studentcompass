@@ -751,4 +751,5 @@ function serveFile(filePath, res) {
   });
 }
 
-module.exports = { handleRequest };
+handleRequest.handleRequest = handleRequest;
+module.exports = handleRequest;

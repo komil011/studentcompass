@@ -1,4 +1,4 @@
-const { handleRequest } = require('../app.js');
+const handleRequest = require('../app.js');
 
 module.exports = async function handler(req, res) {
   try {

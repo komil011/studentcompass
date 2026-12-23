@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "framework": null,
   "functions": {
     "api/index.js": {
       "includeFiles": "{users.json,pro-orders.json,pro-settings.json,js/universities.js}"
