@@ -107,7 +107,7 @@ async function expireOverdueOrders(orders) {
 
 function getRequestOrigin(req) {
   const proto = req.headers['x-forwarded-proto'] || (req.headers.host && !req.headers.host.startsWith('localhost') ? 'https' : 'http');
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'studentcompass-fgb0.onrender.com';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'studentcompassuz.vercel.app';
   return (process.env.SITE_URL || '').trim().replace(/\/$/, '') || `${proto}://${host}`;
 }
 

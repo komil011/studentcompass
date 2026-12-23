@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /api/
 
-Sitemap: https://studentcompass-fgb0.onrender.com/sitemap.xml
+Sitemap: https://studentcompassuz.vercel.app/sitemap.xml
