@@ -8,6 +8,7 @@ const storage = require('./storage.js');
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9252293055:AAHcAaRJGAD9NpVvArZOpT_17vSDskQHeOA';
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const DEFAULT_ADMIN_IDS = [8910938102, 8650751887];
+const DEFAULT_PUBLIC_SITE_URL = 'https://studentcompassuz.vercel.app';
 
 let botUsernameCache = 'studentcompass_bot';
 
@@ -77,20 +78,26 @@ function formatMoney(amount) {
 function getPublicSiteUrl() {
   const raw = (
     process.env.SITE_URL ||
-    process.env.RENDER_EXTERNAL_URL ||
-    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-    process.env.VERCEL_URL ||
-    ''
+    DEFAULT_PUBLIC_SITE_URL
   ).trim();
-  if (!raw) return null;
   const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.hostname === 'localhost') return null;
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.hostname === 'localhost') {
+      return DEFAULT_PUBLIC_SITE_URL;
+    }
     return parsed.origin;
   } catch {
-    return null;
+    return DEFAULT_PUBLIC_SITE_URL;
   }
+}
+
+function formatRemainingDays(expiresAt) {
+  if (!expiresAt) return '';
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  if (diffMs <= 0) return 'muddati tugagan';
+  const days = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+  return `${days} kun qoldi`;
 }
 
 function isProCurrentlyActive(pro) {
@@ -159,27 +166,45 @@ function escapeHtml(str) {
 
 async function buildMainMenuKeyboard() {
   const settings = await loadProSettings();
+  const siteUrl = getPublicSiteUrl();
   const keyboard = [
     [{ text: `💳 Compass PRO olish (${formatMoney(settings.price)})`, callback_data: 'pro_buy' }],
     [
       { text: '📦 PRO Holatim', callback_data: 'pro_status' },
       { text: '👤 Profilim', callback_data: 'pro_profile' }
+    ],
+    [
+      { text: '🎯 Ball Prognozi', url: `${siteUrl}/prognosis.html` },
+      { text: '📝 Blok Testlar', url: `${siteUrl}/tests.html` }
+    ],
+    [
+      { text: '🏛 OTMlar Bazasi', url: `${siteUrl}/universities.html` },
+      { text: '🌐 Saytga kirish', url: siteUrl }
     ]
   ];
-  const siteUrl = getPublicSiteUrl();
-  if (siteUrl) keyboard.push([{ text: '🌐 StudentCompass Saytini Ochish', url: siteUrl }]);
   return { inline_keyboard: keyboard };
 }
 
-async function sendMainMenu(chatId, firstName = '') {
+async function sendMainMenu(chatId, firstName = '', existingUser = null) {
   const settings = await loadProSettings();
   const hello = firstName ? `Assalomu alaykum, <b>${escapeHtml(firstName)}</b>! ` : '';
+  let proBanner = '';
+  if (existingUser) {
+    const orders = await loadProOrders();
+    const activePro = findActiveProForUser(existingUser, orders);
+    if (activePro) {
+      const rem = activePro.expiresAt ? ` (${formatRemainingDays(activePro.expiresAt)})` : '';
+      proBanner = `\n⚡ <b>Compass PRO:</b> ✅ Faol${rem}\n`;
+    }
+  }
   await sendMessage(
     chatId,
-    `🎓 <b>StudentCompass Rasmiy Boti</b>\n\n` +
+    `🎓 <b>StudentCompass Rasmiy Boti</b>\n` +
+    `${proBanner}\n` +
     `${hello}Kerakli bo'limni tanlang:\n\n` +
     `• <b>Compass PRO</b> — 5 bosqichli strategiya, barcha 33 ta OTM tahlili va PDF hisobot (${formatMoney(settings.price)})\n` +
-    `• <b>Profilim</b> — saytga kirish uchun login/parol va telefon tasdiqlash`,
+    `• <b>Profilim</b> — saytga kirish uchun login/parol va telefon tasdiqlash\n` +
+    `• <b>Saytga kirish</b> — onlayn kalkulyator, OTMlar va blok testlar`,
     { reply_markup: await buildMainMenuKeyboard() }
   );
 }
@@ -191,7 +216,7 @@ async function sendUserProfileMenu(chatId, user) {
   const orders = await loadProOrders();
   const activePro = findActiveProForUser(user, orders);
   const proStatusLine = activePro
-    ? `⚡ <b>Compass PRO:</b> ✅ Faol (${activePro.expiresAt ? new Date(activePro.expiresAt).toLocaleDateString('uz-UZ') + ' gacha' : 'cheksiz'})`
+    ? `⚡ <b>Compass PRO:</b> ✅ Faol (${activePro.expiresAt ? new Date(activePro.expiresAt).toLocaleDateString('uz-UZ') + ' gacha • ' + formatRemainingDays(activePro.expiresAt) : 'cheksiz'})`
     : `⚡ <b>Compass PRO:</b> ⚪ Faol emas`;
 
   const msg = `👤 <b>Abituriyent Profili:</b>\n` +
@@ -204,6 +229,7 @@ async function sendUserProfileMenu(chatId, user) {
     `━━━━━━━━━━━━━━━━━━━━\n\n` +
     `Quyidagi tugmalar orqali ma'lumotlaringizni boshqarishingiz mumkin:`;
 
+  const siteUrl = getPublicSiteUrl();
   const keyboard = [
     [
       { text: "✏️ Parolni o'zgartirish", callback_data: 'edit_password' },
@@ -212,10 +238,12 @@ async function sendUserProfileMenu(chatId, user) {
     [
       { text: '💳 Compass PRO olish', callback_data: 'pro_buy' },
       { text: '📦 Buyurtmalarim', callback_data: 'pro_status' }
+    ],
+    [
+      { text: '🎯 Ball Prognozi', url: `${siteUrl}/prognosis.html` },
+      { text: '🌐 Saytga kirish', url: siteUrl }
     ]
   ];
-  const siteUrl = getPublicSiteUrl();
-  if (siteUrl) keyboard.push([{ text: '🌐 StudentCompass Saytiga Kirish', url: siteUrl }]);
 
   await sendMessage(chatId, msg, {
     reply_markup: { inline_keyboard: keyboard }
@@ -451,7 +479,33 @@ async function handleUpdate(update) {
     await sendMessage(chatId, `❌ Jarayon bekor qilindi.`, {
       reply_markup: { remove_keyboard: true }
     });
-    await sendMainMenu(chatId, message.from.first_name || '');
+    await sendMainMenu(chatId, message.from.first_name || '', existingUser);
+    return;
+  }
+
+  if (text === '/site' || text === '/sayt') {
+    const siteUrl = getPublicSiteUrl();
+    await sendMessage(
+      chatId,
+      `🌐 <b>StudentCompass Rasmiy Sayti</b>\n\n` +
+      `🔗 Manzil: ${siteUrl}\n\n` +
+      `Kerakli bo'limni to'g'ridan-to'g'ri oching:`,
+      {
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '🌐 Asosiy sahifa (Saytga kirish)', url: siteUrl }],
+            [
+              { text: '🎯 Ball Prognozi', url: `${siteUrl}/prognosis.html` },
+              { text: '📝 Blok Testlar', url: `${siteUrl}/tests.html` }
+            ],
+            [
+              { text: '🏛 33 ta OTM Bazasi', url: `${siteUrl}/universities.html` },
+              { text: '🎓 Imtiyozlar', url: `${siteUrl}/privileges.html` }
+            ]
+          ]
+        }
+      }
+    );
     return;
   }
 
@@ -466,6 +520,7 @@ async function handleUpdate(update) {
 
   if (text === '/help') {
     const settings = await loadProSettings();
+    const siteUrl = getPublicSiteUrl();
     await sendMessage(
       chatId,
       `ℹ️ <b>StudentCompass Bot Yordam</b>\n\n` +
@@ -473,10 +528,16 @@ async function handleUpdate(update) {
       `/pro — Compass PRO sotib olish (${formatMoney(settings.price)})\n` +
       `/status — PRO buyurtmalar holati\n` +
       `/profile — Profil, login va parol\n` +
+      `/site — Sayt va bo'limlarga kirish\n` +
       `/password — Parolni o'zgartirish\n` +
       `/username — Loginni o'zgartirish\n` +
       `/myid — Telegram ID raqamingiz\n` +
-      `/cancel — Joriy amalni bekor qilish`
+      `/cancel — Joriy amalni bekor qilish`,
+      {
+        reply_markup: {
+          inline_keyboard: [[{ text: '🌐 Saytga kirish', url: siteUrl }]]
+        }
+      }
     );
     return;
   }
@@ -526,7 +587,7 @@ async function handleUpdate(update) {
     const proOrderId = param.startsWith('pro_') ? param.slice(4) : null;
 
     if (parts.length === 1 || !param) {
-      await sendMainMenu(chatId, message.from.first_name || '');
+      await sendMainMenu(chatId, message.from.first_name || '', existingUser);
       return;
     }
 
@@ -608,7 +669,12 @@ async function handleUpdate(update) {
         });
         await sendMessage(
           chatId,
-          `✅ <b>Tasdiqlandi, xush kelibsiz!</b>\n\nSaytga kirishingiz muvaffaqiyatli tasdiqlandi. Brauzeringizga qaytishingiz mumkin! 🚀`
+          `✅ <b>Tasdiqlandi, xush kelibsiz!</b>\n\nSaytga kirishingiz muvaffaqiyatli tasdiqlandi. Brauzeringizga qaytishingiz yoki pastdagi tugma orqali saytni ochishingiz mumkin! 🚀`,
+          {
+            reply_markup: {
+              inline_keyboard: [[{ text: '🌐 Saytga kirish', url: getPublicSiteUrl() }]]
+            }
+          }
         );
       }
       await sendUserProfileMenu(chatId, existingUser);
@@ -768,7 +834,7 @@ async function handleUpdate(update) {
     if (existingUser) {
       await sendUserProfileMenu(chatId, existingUser);
     } else {
-      await sendMainMenu(chatId, message.from.first_name || '');
+      await sendMainMenu(chatId, message.from.first_name || '', existingUser);
     }
     return;
   }
@@ -852,14 +918,32 @@ async function handleUpdate(update) {
     return;
   }
 
-  // Handle Contact Received (Registration)
-  if (message.contact) {
-    let phone = message.contact.phone_number;
-    if (!phone.startsWith('+')) phone = '+' + phone;
+  // Handle Contact Received OR Manual Phone Input (Registration)
+  if (message.contact || (state.step === 'AWAITING_CONTACT' && text)) {
+    let phone = '';
+    if (message.contact) {
+      phone = message.contact.phone_number;
+      if (!phone.startsWith('+')) phone = '+' + phone;
+    } else {
+      const digits = normalizePhoneDigits(text);
+      if (digits.length === 9) {
+        phone = '+998' + digits;
+      } else if (digits.length >= 10 && digits.length <= 15) {
+        phone = '+' + digits;
+      } else {
+        await sendMessage(
+          chatId,
+          `⚠️ Iltimos, pastdagi <b>«📱 Telefon raqamni yuborish»</b> tugmasini bosing yoki raqamni to'g'ri formatda yozing (masalan: <code>+998901234567</code>):`
+        );
+        return;
+      }
+    }
 
     state.data = state.data || {};
     state.data.phone = phone;
-    state.data.contactName = `${message.contact.first_name || ''} ${message.contact.last_name || ''}`.trim();
+    state.data.contactName = message.contact
+      ? `${message.contact.first_name || ''} ${message.contact.last_name || ''}`.trim()
+      : `${message.from.first_name || ''} ${message.from.last_name || ''}`.trim();
     state.data.firstName = message.from.first_name || '';
     state.data.username = message.from.username ? message.from.username.toLowerCase() : '';
     state.step = 'AWAITING_PASSWORD';
@@ -982,7 +1066,7 @@ async function handleUpdate(update) {
   if (existingUser) {
     await sendUserProfileMenu(chatId, existingUser);
   } else {
-    await sendMainMenu(chatId, message.from.first_name || '');
+    await sendMainMenu(chatId, message.from.first_name || '', existingUser);
   }
 }
 
@@ -1002,7 +1086,7 @@ async function handleCallbackQuery(cb) {
   if (action === 'main_menu') {
     await storage.deleteUserState(userId);
     await callTelegram('answerCallbackQuery', { callback_query_id: cb.id });
-    await sendMainMenu(chatId, cb.from.first_name || '');
+    await sendMainMenu(chatId, cb.from.first_name || '', existingUser);
     return;
   }
 
@@ -1305,6 +1389,14 @@ async function handleCallbackQuery(cb) {
 
     await storage.deleteUserState(userId);
 
+    try {
+      await callTelegram('editMessageReplyMarkup', {
+        chat_id: chatId,
+        message_id: cb.message.message_id,
+        reply_markup: { inline_keyboard: [] }
+      });
+    } catch {}
+
     const successMsg =
       `✅ <b>Tasdiqlandi, xush kelibsiz!</b> 🎓\n\n` +
       `Siz <b>StudentCompass</b> platformasida muvaffaqiyatli ro'yxatdan o'tdingiz.\n\n` +
@@ -1313,15 +1405,18 @@ async function handleCallbackQuery(cb) {
       `🔑 <b>Parol:</b> <code>${escapeHtml(userRecord.password)}</code>\n\n` +
       `Endi saytga kirishingiz yoki pastdagi tugmalar orqali tahrirlashingiz mumkin:`;
 
+    const siteUrl = getPublicSiteUrl();
     const keyboard = [
       [
         { text: "✏️ Parolni o'zgartirish", callback_data: 'edit_password' },
         { text: "✏️ Loginni o'zgartirish", callback_data: 'edit_username' }
       ],
-      [{ text: '💳 Compass PRO olish', callback_data: 'pro_buy' }]
+      [{ text: '💳 Compass PRO olish', callback_data: 'pro_buy' }],
+      [
+        { text: '🎯 Ball Prognozi', url: `${siteUrl}/prognosis.html` },
+        { text: '🌐 Saytga kirish', url: siteUrl }
+      ]
     ];
-    const siteUrl = getPublicSiteUrl();
-    if (siteUrl) keyboard.push([{ text: '🌐 StudentCompass Saytini Ochish', url: siteUrl }]);
 
     await sendMessage(chatId, successMsg, {
       reply_markup: { inline_keyboard: keyboard }
@@ -1333,9 +1428,7 @@ async function notifyProApproved(order) {
   const targetChat = order.telegramChatId || order.telegramId;
   if (!targetChat) return;
   const expiresAt = order.expiresAt;
-  const keyboard = [];
   const siteUrl = getPublicSiteUrl();
-  if (siteUrl) keyboard.push([{ text: '🌐 Hisobotni Saytda Ochish', url: siteUrl }]);
 
   await sendMessage(
     targetChat,
@@ -1343,7 +1436,14 @@ async function notifyProApproved(order) {
     `🆔 Buyurtma: <code>${escapeHtml(order.id)}</code>\n` +
     `⏰ Tugash muddati: <b>${expiresAt ? new Date(expiresAt).toLocaleString('uz-UZ') : 'Faol'}</b>\n\n` +
     `✅ Saytdagi "Ball Prognozi" bo'limiga kirsangiz, barcha 5 bosqichli PRO tahlil va PDF hisobot avtomatik ochiladi!`,
-    keyboard.length ? { reply_markup: { inline_keyboard: keyboard } } : {}
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '🎯 PRO Hisobotni Saytda Ochish', url: `${siteUrl}/prognosis.html` }],
+          [{ text: '🌐 Asosiy Saytga Kirish', url: siteUrl }]
+        ]
+      }
+    }
   );
 }
 
@@ -1445,8 +1545,16 @@ async function initializeBotMetadata(useWebhook = false) {
       { command: 'pro', description: 'Compass PRO olish' },
       { command: 'status', description: 'PRO buyurtmalar holati' },
       { command: 'profile', description: 'Profil, login va parol' },
+      { command: 'site', description: 'Sayt va bo\'limlarga kirish' },
       { command: 'help', description: 'Yordam va buyruqlar' }
     ]
+  });
+  await callTelegram('setChatMenuButton', {
+    menu_button: {
+      type: 'web_app',
+      text: '🌐 Saytni ochish',
+      web_app: { url: getPublicSiteUrl() }
+    }
   });
 }
 

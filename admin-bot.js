@@ -8,6 +8,7 @@ const path = require('path');
 const storage = require('./storage.js');
 
 const DEFAULT_ADMIN_IDS = [8910938102, 8650751887];
+const DEFAULT_PUBLIC_SITE_URL = 'https://studentcompassuz.vercel.app';
 
 let isPolling = false;
 let lastUpdateId = 0;
@@ -249,16 +250,20 @@ async function forwardOrderProofToAdmins(order, fileData = null) {
 
 async function sendAdminDashboard(chatId) {
   const orders = await storage.loadProOrders();
+  const users = await storage.loadUsers();
   const checking = orders.filter(o => o.status === 'checking').length;
   const pending = orders.filter(o => o.status === 'pending').length;
-  const active = orders.filter(o => o.status === 'active').length;
+  const active = orders.filter(o => o.status === 'active' && (!o.expiresAt || new Date(o.expiresAt).getTime() > Date.now())).length;
   const totalRevenue = orders
     .filter(o => o.status === 'active')
     .reduce((sum, o) => sum + (Number(o.amount) || 29000), 0);
 
+  const siteUrl = (process.env.SITE_URL || DEFAULT_PUBLIC_SITE_URL).trim().replace(/\/$/, '');
+
   const text =
     `🛡️ <b>StudentCompass — Admin To'lov Boshqaruvi</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
+    `👥 Jami foydalanuvchilar: <b>${users.length} ta</b>\n` +
     `🔎 Tekshiruvdagi cheklar: <b>${checking} ta</b>\n` +
     `⏳ Chek kutayotganlar: <b>${pending} ta</b>\n` +
     `✅ Faol PRO obunalar: <b>${active} ta</b>\n` +
@@ -271,7 +276,10 @@ async function sendAdminDashboard(chatId) {
       inline_keyboard: [
         [{ text: `🔎 Tekshiruvdagi cheklar (${checking})`, callback_data: 'adm_pending' }],
         [{ text: `⏳ Kutilayotgan buyurtmalar (${pending})`, callback_data: 'adm_waiting' }],
-        [{ text: '🔄 Yangilash', callback_data: 'adm_refresh' }]
+        [
+          { text: '🔄 Yangilash', callback_data: 'adm_refresh' },
+          { text: '🌐 Sayt Admin Paneli', url: `${siteUrl}/admin.html` }
+        ]
       ]
     }
   });
