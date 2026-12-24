@@ -1,6 +1,5 @@
 <div align="center">
-  <h1>🧭 StudentCompass UZ</h1>
-  <p><strong>O'zbekiston abituriyentlari uchun 3D interaktiv qabul navigatsiyasi, DTM ball prognozi va blok testlar platformasi</strong></p>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:050811,50:4F46E5,100:38BDF8&height=180&section=header&text=StudentCompass%20UZ&fontSize=42&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=3D%20Holographic%20Compass%20%E2%80%A2%20DTM%20Prognosis%20%E2%80%A2%20Telegram%20PRO%20Bots&descAlignY=62" width="100%" />
 
   <p>
     <a href="https://studentcompassuz.vercel.app">
@@ -27,12 +26,11 @@
   - Shaxsiy Admin bot (`@studentcompasadminbot`) orqali cheklarni tasdiqlash/rad etish va 30/90 kunlik PRO avtomatik faollashuvi.
 - **🤖 Compass AI:** 33 ta OTMning real o'tish ballari va kontrakt narxlariga tayangan aqlli qabul maslahatchisi.
 
-## 🛠 Texnologiyalar
+## 🛠 Texnologiyalar (Tech Stack)
 
-- **Frontend:** HTML5, Tailwind CSS, Modular Vanilla JS, SVG 3D/HUD Visualization
-- **Backend & Hosting:** Node.js Serverless (`api/index.js` + `app.js`), **Vercel**
-- **Database:** **Upstash Redis** (`storage.js` — serverless doimiy xotira + lokal JSON fallback)
-- **Integrations:** Telegram Bot API (Dual Webhook Architecture), Google Search Console SEO (`robots.txt`, `sitemap.xml`, JSON-LD)
+<div align="center">
+  <img src="https://skillicons.dev/icons?i=html,css,tailwind,js,nodejs,redis,vercel,git,github&perline=9" alt="HTML CSS Tailwind JS Node.js Redis Vercel Git GitHub" />
+</div>
 
 ## 👨‍💻 Muallif
 
