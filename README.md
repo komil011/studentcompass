@@ -34,4 +34,4 @@
 
 ## 👨‍💻 Muallif
 
-- **Komil** — [@komil011](https://github.com/komil011) • Telegram: [@okenteacher](https://t.me/okenteacher)
+- **Komil** — [@komiltech](https://github.com/komiltech) • Telegram: [@okenteacher](https://t.me/okenteacher)
