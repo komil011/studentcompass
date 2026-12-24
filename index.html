@@ -99,9 +99,8 @@
   </style>
 </head>
 
-<body class="bg-brand-dark min-h-screen selection:bg-brand-indigo selection:text-white">
-  <div class="fixed inset-0 pointer-events-none z-0 bg-mesh-radial"></div>
-  <div class="fixed inset-0 pointer-events-none z-0 opacity-15" style="background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 32px 32px;"></div>
+<body class="spatial-obsidian bg-brand-dark min-h-screen selection:bg-brand-indigo selection:text-white pb-20 lg:pb-0">
+  <div class="fixed inset-0 pointer-events-none z-0 bg-mesh-radial opacity-70"></div>
 
   <!-- ==================== HEADER & NAVBAR ==================== -->
   <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300" id="mainHeader">
@@ -183,133 +182,358 @@
     </div>
   </header>
 
-  <!-- ==================== HERO SECTION ==================== -->
-  <section id="hero" class="relative pt-32 pb-16 lg:pt-40 lg:pb-24 overflow-hidden z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- ==================== HERO SECTION (3D HOLOGRAPHIC COMPASS & UZBEKISTAN MAP) ==================== -->
+  <section id="hero" class="relative pt-28 pb-16 lg:pt-32 lg:pb-20 overflow-hidden z-10">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
 
-      <!-- Top Live Badge -->
-      <div class="flex justify-center mb-6">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-card/90 border border-brand-indigo/30 shadow-lg shadow-indigo-950/40 backdrop-blur-md">
+      <!-- Top Live HUD Badge -->
+      <div class="flex justify-center lg:justify-start mb-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#081022]/90 border border-cyan-400/30 shadow-lg shadow-cyan-950/50 backdrop-blur-md">
           <span class="flex h-2.5 w-2.5 relative">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-emerald opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-emerald"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-300"></span>
           </span>
-          <span data-i18n="live_badge" class="text-xs font-semibold text-gray-200">2026-yilgi rasmiy qabul natijalari • 2027/2028 qabul bazasi</span>
-          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-brand-indigoLight"></i>
+          <span data-i18n="live_badge" class="text-[11px] sm:text-xs font-mono font-semibold text-cyan-100">2026-yilgi rasmiy qabul natijalari • 2027/2028 qabul bazasi</span>
+          <i data-lucide="compass" class="w-3.5 h-3.5 text-amber-300"></i>
         </div>
       </div>
 
-      <!-- Headline & Subheadline Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      <!-- Spatial 3D Hero Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-        <div class="lg:col-span-7 text-center lg:text-left space-y-6">
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-white">
-            <span data-i18n="hero_title_1">Talabalik sari</span> <br>
-            <span data-i18n="hero_title_gradient" class="text-transparent bg-clip-text bg-gradient-to-r from-brand-indigoLight via-cyan-400 to-brand-emerald">
+        <!-- Left Headline & Sculpted Controls -->
+        <div class="lg:col-span-5 text-center lg:text-left space-y-6">
+          <h1 class="text-4xl sm:text-5xl xl:text-[3.6rem] font-extrabold tracking-tight leading-[1.06] text-white uppercase">
+            <span data-i18n="hero_title_1" class="block text-white drop-shadow-[0_4px_24px_rgba(255,255,255,0.12)]">Talabalik sari</span>
+            <span data-i18n="hero_title_gradient" class="block text-gold-metallic">
               eng aniq va xolis
-            </span> <span data-i18n="hero_title_2">yo'nalish</span>
+            </span>
+            <span data-i18n="hero_title_2" class="block text-cyan-holo">yo'nalish</span>
           </h1>
 
-          <p data-i18n="hero_desc" class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
-            O'zbekistonning 33 ta yetakchi davlat, xalqaro va xususiy OTMlari bazasi, 2026-yilgi real o'tish ballari tahlili hamda DTM balingiz bo'yicha grant va kontrakt imkoniyatingizni matematik aniqlikda hisoblovchi platforma.
+          <p data-i18n="hero_desc" class="text-base sm:text-lg text-slate-300 max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
+            O'zbekistonning 33 ta yetakchi davlat, xalqaro va xususiy OTMlari bazasi, 3D hududiy xarita, 2026-yilgi real o'tish ballari hamda DTM balingiz bo'yicha grant ehtimolini hisoblovchi raqamli kompas.
           </p>
 
-          <!-- Dual CTAs -->
-          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-            <a href="prognosis.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-indigo to-indigo-600 text-white font-bold text-base shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all">
-              <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
+          <!-- Sculpted 3D CTAs -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a id="compassStartBtn" href="prognosis.html" class="btn-compass-3d w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-amber-100 font-bold text-sm sm:text-base cursor-pointer">
+              <span class="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-amber-300">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+              </span>
               <span data-i18n="hero_cta_calc">Ballni hisoblash va tekshirish</span>
             </a>
-            <a href="universities.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-brand-card hover:bg-brand-border text-gray-200 font-semibold text-base border border-white/10 hover:border-white/20 transition-all">
-              <i data-lucide="building-2" class="w-5 h-5 text-brand-indigoLight"></i>
+            <a href="universities.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-[#0B1328]/80 hover:bg-[#111D3A] text-cyan-100 font-semibold text-sm sm:text-base border border-cyan-400/25 hover:border-cyan-300/50 transition-all backdrop-blur-md">
+              <i data-lucide="map-pin" class="w-4 h-4 text-cyan-300"></i>
               <span data-i18n="hero_cta_explore">OTMlarni ko'rish</span>
             </a>
           </div>
 
-          <!-- Real Verified Metrics (No fake user counts or fake percentages) -->
-          <div class="pt-8 grid grid-cols-3 gap-4 border-t border-white/10 text-center lg:text-left max-w-lg mx-auto lg:mx-0">
-            <div>
-              <div id="realUnivCountMetric" class="text-2xl sm:text-3xl font-extrabold font-mono text-white">33 ta</div>
-              <div data-i18n="metric_univs" class="text-xs text-gray-400 mt-0.5">Rasmiy OTMlar bazasi</div>
+          <!-- Real Verified Metrics -->
+          <div class="pt-6 grid grid-cols-3 gap-3 border-t border-cyan-400/15 text-center lg:text-left max-w-lg mx-auto lg:mx-0">
+            <div class="p-3 rounded-2xl bg-white/[0.025] border border-cyan-400/15">
+              <div id="realUnivCountMetric" class="text-xl sm:text-2xl font-extrabold font-mono text-amber-300">33 ta</div>
+              <div data-i18n="metric_univs" class="text-[11px] text-slate-400 mt-0.5">Rasmiy OTMlar bazasi</div>
             </div>
-            <div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-emerald">111 ta</div>
-              <div data-i18n="metric_accuracy" class="text-xs text-gray-400 mt-0.5">Yo'nalish va ixtisoslik</div>
+            <div class="p-3 rounded-2xl bg-white/[0.025] border border-emerald-400/15">
+              <div class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-300">111 ta</div>
+              <div data-i18n="metric_accuracy" class="text-[11px] text-slate-400 mt-0.5">Yo'nalish va ixtisoslik</div>
             </div>
-            <div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-brand-indigoLight">189.0</div>
-              <div data-i18n="metric_users" class="text-xs text-gray-400 mt-0.5">DTM rasmiy shkalasi</div>
+            <div class="p-3 rounded-2xl bg-white/[0.025] border border-indigo-400/15">
+              <div class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-300">189.0</div>
+              <div data-i18n="metric_users" class="text-[11px] text-slate-400 mt-0.5">DTM rasmiy shkalasi</div>
             </div>
           </div>
         </div>
 
-        <!-- Hero Interactive Floating Card Preview (lg:col-span-5 preserved) -->
-        <div class="lg:col-span-5 relative">
-          <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-brand-indigo via-brand-cyan to-brand-emerald opacity-30 blur-2xl animate-pulse-slow"></div>
+        <!-- Right Interactive 3D Holographic Compass & Uzbekistan Map Stage -->
+        <div class="lg:col-span-7 relative" id="compass3dStage">
+          <div class="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-cyan-500/15 via-indigo-500/10 to-amber-400/15 blur-3xl pointer-events-none"></div>
 
-          <div class="relative glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 pb-4">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-indigo/40 to-brand-cyan/20 border border-brand-indigo/40 flex items-center justify-center font-bold text-white text-lg font-mono">
-                  O'zMU
-                </div>
-                <div>
-                  <h3 data-i18n="mock_univ_name" class="font-bold text-white text-base leading-snug">O'zbekiston Milliy Universiteti</h3>
-                  <p data-i18n="mock_direction" class="text-xs text-gray-400">Axborot xavfsizligi (Kunduzgi)</p>
-                </div>
-              </div>
-              <span data-i18n="mock_chance_grant" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-brand-emerald/15 text-brand-emerald border border-brand-emerald/30">
-                Grant ehtimoli: 85%
-              </span>
+          <div id="compass3dPlane" class="relative rounded-[30px] border border-cyan-400/20 bg-[#060B18]/85 p-4 sm:p-6 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl overflow-hidden">
+            <!-- Orbital Background Ring -->
+            <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25">
+              <div class="w-[460px] h-[460px] rounded-full border border-dashed border-cyan-400/40 compass-ring-cw"></div>
+              <div class="absolute w-[340px] h-[340px] rounded-full border border-amber-300/30 compass-ring-ccw"></div>
             </div>
 
-            <div class="space-y-4">
-              <div class="flex justify-between items-center text-sm">
-                <span data-i18n="mock_sim_score" class="text-gray-400">Simulyatsiya balli:</span>
-                <span class="font-mono font-bold text-white px-2.5 py-1 rounded bg-white/5 border border-white/10">164.8 / 189.0</span>
+            <!-- Top Floating Orbiting HUDs Row -->
+            <div class="relative z-20 grid grid-cols-1 sm:grid-cols-12 gap-3 mb-2">
+              <!-- HUD 1: Live Score Dial + Interactive 0-189 Slider -->
+              <div class="sm:col-span-6 holo-hud hud-float-a rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/80">Jonli Ball Kompas</div>
+                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                      <span id="hudScoreValue" class="text-2xl sm:text-3xl font-black font-mono text-white">164.8</span>
+                      <span class="text-xs font-mono text-slate-400">/ 189.0 BALL</span>
+                    </div>
+                  </div>
+                  <!-- Circular Gauge -->
+                  <svg class="w-12 h-12 -rotate-90 flex-shrink-0" viewBox="0 0 44 44">
+                    <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                    <circle id="hudScoreArc" cx="22" cy="22" r="18" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="14.5" style="transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;" />
+                  </svg>
+                </div>
+                <div class="mt-2.5 space-y-1">
+                  <input id="compassScoreSlider" type="range" min="40" max="189" step="0.5" value="164.8" class="compass-slider w-full cursor-pointer" aria-label="DTM Ballini tanlash">
+                  <div class="flex justify-between text-[9px] font-mono text-slate-400">
+                    <span>40 ball</span>
+                    <span class="text-amber-300">Slayderni suring ↔</span>
+                    <span>189 ball</span>
+                  </div>
+                </div>
               </div>
 
-              <div class="space-y-1.5">
-                <div class="flex justify-between text-xs">
-                  <span class="text-brand-emerald font-semibold flex items-center gap-1">
-                    <i data-lucide="award" class="w-3.5 h-3.5"></i> <span data-i18n="mock_quota_grant">Davlat Granti (Kvota: 30)</span>
+              <!-- HUD 2: Grant Probability & Selected OTM -->
+              <div class="sm:col-span-6 holo-hud hud-float-b rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300/90">Grant Ehtimoli</div>
+                    <div id="hudGrantPct" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400 leading-tight">88%</div>
+                  </div>
+                  <span id="hudSelectedUnivName" class="px-2 py-0.5 rounded-lg bg-cyan-400/15 text-cyan-200 border border-cyan-400/30 text-[10px] font-mono font-bold">
+                    O'zMU • Toshkent
                   </span>
-                  <span data-i18n="mock_high" class="font-mono text-brand-emerald font-bold">Yuqori (85%)</span>
                 </div>
-                <div class="w-full bg-brand-slate h-2.5 rounded-full overflow-hidden p-0.5 border border-white/5">
-                  <div class="bg-gradient-to-r from-brand-emerald to-emerald-400 h-full rounded-full transition-all duration-1000" style="width: 85%"></div>
+                <div id="hudSelectedUnivFull" class="text-[11px] font-semibold text-white truncate mt-1">O'zbekiston Milliy Universiteti (O'zMU)</div>
+                <div id="hudChanceLabel" class="text-[10px] text-emerald-300 mt-0.5">Davlat granti imkoniyati yuqori</div>
+                <!-- Segmented Neon Bar -->
+                <div id="hudSegBar" class="grid grid-cols-10 gap-1 mt-2">
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-emerald-400"></span>
+                  <span class="h-1.5 rounded-sm bg-white/10"></span>
                 </div>
-              </div>
-
-              <div class="space-y-1.5">
-                <div class="flex justify-between text-xs">
-                  <span class="text-brand-indigoLight font-semibold flex items-center gap-1">
-                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span data-i18n="mock_quota_contract">To'lov-shartnoma (Kvota: 80)</span>
-                  </span>
-                  <span data-i18n="mock_guaranteed" class="font-mono text-brand-indigoLight font-bold">Kafolatlangan (99%)</span>
-                </div>
-                <div class="w-full bg-brand-slate h-2.5 rounded-full overflow-hidden p-0.5 border border-white/5">
-                  <div class="bg-gradient-to-r from-brand-indigo to-indigo-400 h-full rounded-full transition-all duration-1000" style="width: 99%"></div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
-                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span data-i18n="mock_min_grant" class="text-gray-400 block text-[11px]">2026 Grant o'tish balli:</span>
-                  <span class="font-mono font-bold text-white text-sm">164.8 ball</span>
-                </div>
-                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span data-i18n="mock_min_contract" class="text-gray-400 block text-[11px]">2026 Kontrakt o'tish:</span>
-                  <span class="font-mono font-bold text-white text-sm">122.4 ball</span>
-                </div>
+                <div id="hudScoresMeta" class="text-[9px] font-mono text-slate-400 mt-1.5 truncate">Grant: 154.2 • Kontrakt: 112.5</div>
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-brand-indigo/10 border border-brand-indigo/20 flex items-center gap-3">
-              <i data-lucide="shield-check" class="w-5 h-5 text-brand-indigo flex-shrink-0"></i>
-              <p data-i18n="mock_agency_note" class="text-xs text-indigo-200">
-                Bilimni baholash agentligi (DTM) 2026-yilgi rasmiy o'tish ballari asosida hisoblanadi.
-              </p>
+            <!-- Center Stage: 3D Uzbekistan Map + Hovering Golden-Cyan Holographic Compass + Bottom-Right Radar HUD -->
+            <div class="relative z-10 mt-1">
+              <svg viewBox="0 0 600 375" class="w-full h-auto drop-shadow-[0_24px_40px_rgba(0,0,0,0.9)] select-none" role="img" aria-label="O'zbekiston OTMlari 3D Xaritasi va Kompas">
+                <defs>
+                  <linearGradient id="uzMapFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0D274D" />
+                    <stop offset="55%" stop-color="#0C1C3C" />
+                    <stop offset="100%" stop-color="#192A4E" />
+                  </linearGradient>
+                  <linearGradient id="uzMapStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="55%" stop-color="#818CF8" />
+                    <stop offset="100%" stop-color="#F5C451" />
+                  </linearGradient>
+                  <linearGradient id="goldBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF5C3" />
+                    <stop offset="45%" stop-color="#F5C451" />
+                    <stop offset="100%" stop-color="#9A5B13" />
+                  </linearGradient>
+                  <radialGradient id="compassCore" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#16325C" />
+                    <stop offset="70%" stop-color="#081229" />
+                    <stop offset="100%" stop-color="#040814" />
+                  </radialGradient>
+                  <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Cardinal Outer Compass Ring behind map -->
+                <circle cx="315" cy="210" r="165" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="1" stroke-dasharray="4 6" />
+                <circle cx="315" cy="210" r="130" fill="none" stroke="rgba(245,196,81,0.14)" stroke-width="1" />
+                <text x="315" y="38" text-anchor="middle" fill="rgba(56,189,248,0.55)" font-size="10" font-family="monospace" font-weight="bold">N</text>
+                <text x="500" y="214" text-anchor="middle" fill="rgba(245,196,81,0.55)" font-size="10" font-family="monospace" font-weight="bold">E</text>
+                <text x="315" y="368" text-anchor="middle" fill="rgba(56,189,248,0.55)" font-size="10" font-family="monospace" font-weight="bold">S</text>
+                <text x="130" y="214" text-anchor="middle" fill="rgba(56,189,248,0.55)" font-size="10" font-family="monospace" font-weight="bold">W</text>
+
+                <!-- 3D Extruded Map Base Shadow Layer -->
+                <path d="M44,148 L72,110 L132,102 L168,142 L208,168 L236,154 L276,178 L330,174 L374,146 L420,126 L454,146 L488,146 L546,162 L532,196 L488,214 L450,204 L416,214 L388,266 L378,322 L346,356 L312,334 L274,306 L220,282 L176,244 L132,216 L76,204 L48,180 Z"
+                  transform="translate(0, 12)" fill="#030917" stroke="rgba(56,189,248,0.22)" stroke-width="1.5" />
+                <path d="M44,148 L72,110 L132,102 L168,142 L208,168 L236,154 L276,178 L330,174 L374,146 L420,126 L454,146 L488,146 L546,162 L532,196 L488,214 L450,204 L416,214 L388,266 L378,322 L346,356 L312,334 L274,306 L220,282 L176,244 L132,216 L76,204 L48,180 Z"
+                  transform="translate(0, 6)" fill="#071631" stroke="rgba(99,102,241,0.35)" stroke-width="1.2" />
+
+                <!-- 3D Top Lit Uzbekistan Silhouette -->
+                <path d="M44,148 L72,110 L132,102 L168,142 L208,168 L236,154 L276,178 L330,174 L374,146 L420,126 L454,146 L488,146 L546,162 L532,196 L488,214 L450,204 L416,214 L388,266 L378,322 L346,356 L312,334 L274,306 L220,282 L176,244 L132,216 L76,204 L48,180 Z"
+                  fill="url(#uzMapFill)" stroke="url(#uzMapStroke)" stroke-width="2.2" filter="url(#glowCyan)" />
+
+                <!-- Internal Subtle Topographic Region Ridges -->
+                <path d="M168,142 Q212,215 244,244 M276,178 Q312,212 332,234 M374,146 Q394,186 416,214" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1" stroke-dasharray="3 3" />
+
+                <!-- Glowing Trajectory Arcs Connecting Regions to Tashkent Hub -->
+                <g fill="none" stroke-width="1.8" opacity="0.82">
+                  <path class="map-arc-flow" d="M108,122 Q250,55 406,162" stroke="#38BDF8" />
+                  <path class="map-arc-flow" d="M158,174 Q282,98 406,162" stroke="#22D3EE" />
+                  <path class="map-arc-flow" d="M244,244 Q322,165 406,162" stroke="#F5C451" />
+                  <path class="map-arc-flow" d="M332,234 Q370,180 406,162" stroke="#FFE29A" />
+                  <path class="map-arc-flow" d="M344,338 Q390,250 422,184" stroke="#818CF8" />
+                  <path class="map-arc-flow" d="M486,196 Q455,165 430,148" stroke="#10B981" />
+                  <path class="map-arc-flow" d="M514,174 Q475,148 448,168" stroke="#34D399" />
+                </g>
+
+                <!-- Floating 3D Golden-Cyan Holographic Astrolabe Compass -->
+                <g transform="translate(215, 22)">
+                  <!-- Volumetric Glow Under Compass -->
+                  <ellipse cx="100" cy="112" rx="68" ry="18" fill="rgba(56,189,248,0.22)" />
+                  <!-- Outer Gold Metallic Bezel -->
+                  <circle cx="100" cy="84" r="66" fill="url(#compassCore)" stroke="url(#goldBezel)" stroke-width="4.5" />
+                  <circle cx="100" cy="84" r="57" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" stroke-dasharray="3 4" class="compass-ring-cw" />
+                  <circle cx="100" cy="84" r="46" fill="none" stroke="rgba(245,196,81,0.5)" stroke-width="1" stroke-dasharray="8 4" class="compass-ring-ccw" />
+                  <!-- Degree Ticks -->
+                  <g stroke="rgba(255,226,154,0.65)" stroke-width="1.4">
+                    <line x1="100" y1="22" x2="100" y2="30" />
+                    <line x1="100" y1="138" x2="100" y2="146" />
+                    <line x1="38" y1="84" x2="46" y2="84" />
+                    <line x1="154" y1="84" x2="162" y2="84" />
+                  </g>
+                  <!-- Rotating Magnetic Compass Needle -->
+                  <g id="compassNeedleGroup" style="transform-origin: 100px 84px;">
+                    <polygon points="100,32 110,84 100,76 90,84" fill="#38BDF8" stroke="#E0F2FE" stroke-width="0.8" />
+                    <polygon points="100,136 110,84 100,92 90,84" fill="#F5C451" stroke="#FFF7D6" stroke-width="0.8" />
+                    <circle cx="100" cy="84" r="7" fill="#FFF7D6" stroke="#081229" stroke-width="2" />
+                  </g>
+                </g>
+
+                <!-- Interactive Uzbekistan University Map Pins -->
+                <g class="cursor-pointer" data-map-node="qdu">
+                  <circle class="map-pin-halo" cx="108" cy="122" r="8" fill="none" stroke="#38BDF8" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="108" cy="122" r="4.5" fill="#38BDF8" />
+                  <g class="map-pin-badge" transform="translate(80, 134)">
+                    <rect width="56" height="17" rx="5" fill="rgba(5,8,17,0.88)" stroke="rgba(56,189,248,0.45)" />
+                    <text x="28" y="12" text-anchor="middle" fill="#E0F2FE" font-size="9" font-family="monospace" font-weight="bold">QDU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="urdu">
+                  <circle class="map-pin-halo" cx="158" cy="174" r="8" fill="none" stroke="#38BDF8" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="158" cy="174" r="4.5" fill="#38BDF8" />
+                  <g class="map-pin-badge" transform="translate(130, 186)">
+                    <rect width="56" height="17" rx="5" fill="rgba(5,8,17,0.88)" stroke="rgba(56,189,248,0.45)" />
+                    <text x="28" y="12" text-anchor="middle" fill="#E0F2FE" font-size="9" font-family="monospace" font-weight="bold">UrDU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="buxdu">
+                  <circle class="map-pin-halo" cx="244" cy="244" r="8" fill="none" stroke="#F5C451" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="244" cy="244" r="4.5" fill="#F5C451" />
+                  <g class="map-pin-badge" transform="translate(216, 256)">
+                    <rect width="56" height="17" rx="5" fill="rgba(5,8,17,0.88)" stroke="rgba(245,196,81,0.45)" />
+                    <text x="28" y="12" text-anchor="middle" fill="#FFF7D6" font-size="9" font-family="monospace" font-weight="bold">BuxDU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="samdu">
+                  <circle class="map-pin-halo" cx="332" cy="234" r="8" fill="none" stroke="#10B981" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="332" cy="234" r="4.5" fill="#10B981" />
+                  <g class="map-pin-badge" transform="translate(302, 246)">
+                    <rect width="60" height="17" rx="5" fill="rgba(5,8,17,0.88)" stroke="rgba(16,185,129,0.5)" />
+                    <text x="30" y="12" text-anchor="middle" fill="#A7F3D0" font-size="9" font-family="monospace" font-weight="bold">SamDU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="qardu">
+                  <circle class="map-pin-halo" cx="304" cy="294" r="8" fill="none" stroke="#38BDF8" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="304" cy="294" r="4" fill="#38BDF8" />
+                </g>
+
+                <g class="cursor-pointer" data-map-node="terdu">
+                  <circle class="map-pin-halo" cx="344" cy="338" r="8" fill="none" stroke="#818CF8" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="344" cy="338" r="4" fill="#818CF8" />
+                </g>
+
+                <!-- Tashkent Cluster Pins -->
+                <g class="cursor-pointer" data-map-node="ozmu">
+                  <circle class="map-pin-halo" cx="406" cy="162" r="12" fill="none" stroke="#FFE29A" stroke-width="1.8" />
+                  <circle class="map-pin-dot" cx="406" cy="162" r="5.5" fill="#FFE29A" />
+                  <g class="map-pin-badge" transform="translate(352, 134)">
+                    <rect width="48" height="18" rx="5" fill="rgba(5,8,17,0.92)" stroke="rgba(245,196,81,0.65)" />
+                    <text x="24" y="12" text-anchor="middle" fill="#FFE29A" font-size="9.5" font-family="monospace" font-weight="bold">O'zMU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="tatu">
+                  <circle class="map-pin-halo" cx="430" cy="148" r="8" fill="none" stroke="#38BDF8" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="430" cy="148" r="4.5" fill="#38BDF8" />
+                  <g class="map-pin-badge" transform="translate(410, 120)">
+                    <rect width="44" height="17" rx="5" fill="rgba(5,8,17,0.9)" stroke="rgba(56,189,248,0.55)" />
+                    <text x="22" y="12" text-anchor="middle" fill="#BAE6FD" font-size="9" font-family="monospace" font-weight="bold">TATU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="inha">
+                  <circle class="map-pin-halo" cx="448" cy="168" r="8" fill="none" stroke="#38BDF8" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="448" cy="168" r="4.5" fill="#38BDF8" />
+                  <g class="map-pin-badge" transform="translate(460, 152)">
+                    <rect width="44" height="17" rx="5" fill="rgba(5,8,17,0.9)" stroke="rgba(56,189,248,0.55)" />
+                    <text x="22" y="12" text-anchor="middle" fill="#BAE6FD" font-size="9" font-family="monospace" font-weight="bold">Inha</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="tdyu">
+                  <circle class="map-pin-halo" cx="422" cy="184" r="8" fill="none" stroke="#F59E0B" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="422" cy="184" r="4.5" fill="#F59E0B" />
+                  <g class="map-pin-badge" transform="translate(414, 194)">
+                    <rect width="44" height="17" rx="5" fill="rgba(5,8,17,0.9)" stroke="rgba(245,158,11,0.55)" />
+                    <text x="22" y="12" text-anchor="middle" fill="#FDE68A" font-size="9" font-family="monospace" font-weight="bold">TDYU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="fardu">
+                  <circle class="map-pin-halo" cx="486" cy="196" r="8" fill="none" stroke="#10B981" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="486" cy="196" r="4.5" fill="#10B981" />
+                  <g class="map-pin-badge" transform="translate(462, 208)">
+                    <rect width="48" height="17" rx="5" fill="rgba(5,8,17,0.88)" stroke="rgba(16,185,129,0.5)" />
+                    <text x="24" y="12" text-anchor="middle" fill="#A7F3D0" font-size="9" font-family="monospace" font-weight="bold">FarDU</text>
+                  </g>
+                </g>
+
+                <g class="cursor-pointer" data-map-node="adu">
+                  <circle class="map-pin-halo" cx="514" cy="174" r="8" fill="none" stroke="#10B981" stroke-width="1.5" />
+                  <circle class="map-pin-dot" cx="514" cy="174" r="4.5" fill="#10B981" />
+                </g>
+              </svg>
+
+              <!-- Orbiting HUD 3: 5-Axis Subject Radar Diagram (Bottom-Right) -->
+              <div class="hidden sm:block absolute bottom-2 right-2 w-[152px] holo-hud rounded-2xl p-2.5 z-20">
+                <div class="text-[9px] font-mono uppercase tracking-wider text-cyan-300 text-center">Fanlar Radari</div>
+                <svg viewBox="0 0 136 120" class="w-full h-auto">
+                  <polygon points="68,18 110,48 94,97 42,97 26,48" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1" />
+                  <polygon points="68,34 94,53 84,84 52,84 42,53" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1" />
+                  <line x1="68" y1="62" x2="68" y2="18" stroke="rgba(255,255,255,0.1)" />
+                  <line x1="68" y1="62" x2="110" y2="48" stroke="rgba(255,255,255,0.1)" />
+                  <line x1="68" y1="62" x2="94" y2="97" stroke="rgba(255,255,255,0.1)" />
+                  <line x1="68" y1="62" x2="42" y2="97" stroke="rgba(255,255,255,0.1)" />
+                  <line x1="68" y1="62" x2="26" y2="48" stroke="rgba(255,255,255,0.1)" />
+                  <polygon id="hudRadarPolygon" points="68,26 100,52 88,90 48,88 36,54" fill="rgba(56,189,248,0.28)" stroke="#F5C451" stroke-width="1.6" style="transition: all 0.35s ease;" />
+                  <text x="68" y="12" text-anchor="middle" fill="#CBD5E1" font-size="7.5" font-family="sans-serif">Matematika</text>
+                  <text x="115" y="48" text-anchor="start" fill="#CBD5E1" font-size="7.5" font-family="sans-serif">Fizika</text>
+                  <text x="102" y="109" text-anchor="middle" fill="#CBD5E1" font-size="7.5" font-family="sans-serif">Ingliz</text>
+                  <text x="34" y="109" text-anchor="middle" fill="#CBD5E1" font-size="7.5" font-family="sans-serif">Ona tili</text>
+                  <text x="19" y="48" text-anchor="end" fill="#CBD5E1" font-size="7.5" font-family="sans-serif">Tarix</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Interactive Quick OTM Selector Strip -->
+            <div class="relative z-20 mt-3 pt-3 border-t border-cyan-400/15 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-mono text-slate-400 mr-1">OTM tanlang:</span>
+                <button type="button" data-compass-pill="ozmu">O'zMU</button>
+                <button type="button" data-compass-pill="tatu">TATU</button>
+                <button type="button" data-compass-pill="inha">Inha</button>
+                <button type="button" data-compass-pill="tdyu">TDYU</button>
+                <button type="button" data-compass-pill="samdu">SamDU</button>
+                <button type="button" data-compass-pill="buxdu">BuxDU</button>
+                <button type="button" data-compass-pill="fardu">FarDU</button>
+                <button type="button" data-compass-pill="qdu">QDU</button>
+              </div>
+              <span class="text-[10px] font-mono text-cyan-300/80">2026 Rasmiy Koridor</span>
             </div>
           </div>
         </div>
@@ -337,7 +561,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
         <!-- Hub 1: Prognosis -->
-        <a href="prognosis.html" class="glass-card rounded-3xl p-6 border border-brand-indigo/30 hover:border-brand-indigo transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <a href="prognosis.html" class="glass-card holo-hud rounded-3xl p-6 border border-cyan-400/30 hover:border-cyan-300 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center group-hover:scale-110 transition-transform">
               <i data-lucide="cpu" class="w-6 h-6"></i>
@@ -357,7 +581,7 @@
         </a>
 
         <!-- Hub 2: Universities -->
-        <a href="universities.html" class="glass-card rounded-3xl p-6 border border-brand-emerald/30 hover:border-brand-emerald transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <a href="universities.html" class="glass-card holo-hud rounded-3xl p-6 border border-brand-emerald/30 hover:border-brand-emerald transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-brand-emerald/20 text-brand-emerald flex items-center justify-center group-hover:scale-110 transition-transform">
               <i data-lucide="building-2" class="w-6 h-6"></i>
@@ -377,7 +601,7 @@
         </a>
 
         <!-- Hub 3: Block Tests (Year-round traffic!) -->
-        <a href="tests.html" class="glass-card rounded-3xl p-6 border border-purple-500/30 hover:border-purple-400 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <a href="tests.html" class="glass-card holo-hud rounded-3xl p-6 border border-purple-500/30 hover:border-purple-400 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center group-hover:scale-110 transition-transform">
               <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -397,7 +621,7 @@
         </a>
 
         <!-- Hub 4: Privileges -->
-        <a href="privileges.html" class="glass-card rounded-3xl p-6 border border-brand-cyan/30 hover:border-brand-cyan transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <a href="privileges.html" class="glass-card holo-hud rounded-3xl p-6 border border-brand-cyan/30 hover:border-brand-cyan transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-brand-cyan/20 text-brand-cyan flex items-center justify-center group-hover:scale-110 transition-transform">
               <i data-lucide="award" class="w-6 h-6"></i>
@@ -417,7 +641,7 @@
         </a>
 
         <!-- Hub 5: Roadmap 2027/2028 -->
-        <a href="roadmap.html" class="glass-card rounded-3xl p-6 border border-brand-amber/30 hover:border-brand-amber transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <a href="roadmap.html" class="glass-card holo-hud rounded-3xl p-6 border border-brand-amber/30 hover:border-brand-amber transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-brand-amber/20 text-brand-amber flex items-center justify-center group-hover:scale-110 transition-transform">
               <i data-lucide="calendar" class="w-6 h-6"></i>
@@ -437,7 +661,7 @@
         </a>
 
         <!-- Hub 6: Learning Centers & Business Partners -->
-        <a href="centers.html" class="glass-card rounded-3xl p-6 border border-rose-500/30 hover:border-rose-400 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
+        <a href="centers.html" class="glass-card holo-hud rounded-3xl p-6 border border-rose-500/30 hover:border-rose-400 transition-all group flex flex-col justify-between hover:-translate-y-1 shadow-xl">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center group-hover:scale-110 transition-transform">
               <i data-lucide="graduation-cap" class="w-6 h-6"></i>
@@ -1334,8 +1558,33 @@
   <script src="js/i18n.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/prognosis.js"></script>
+  <script src="js/compass3d.js"></script>
   <script src="js/app.js"></script>
   <script src="js/ai-agent.js"></script>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#050811]/92 backdrop-blur-xl border-t border-cyan-400/20 px-2 py-1.5 grid grid-cols-5 gap-1 text-[10px] font-medium">
+    <a href="index.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-amber-300 bg-amber-400/10 border border-amber-400/25 font-bold">
+      <i data-lucide="compass" class="w-4 h-4 mb-0.5"></i>
+      <span>Asosiy</span>
+    </a>
+    <a href="prognosis.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-300 hover:text-cyan-300">
+      <i data-lucide="target" class="w-4 h-4 mb-0.5"></i>
+      <span>Prognoz</span>
+    </a>
+    <a href="universities.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-300 hover:text-cyan-300">
+      <i data-lucide="building-2" class="w-4 h-4 mb-0.5"></i>
+      <span>OTMlar</span>
+    </a>
+    <a href="tests.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-300 hover:text-cyan-300">
+      <i data-lucide="check-circle-2" class="w-4 h-4 mb-0.5"></i>
+      <span>Testlar</span>
+    </a>
+    <button type="button" onclick="openLoginModal('login')" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-300 hover:text-cyan-300 cursor-pointer">
+      <i data-lucide="user" class="w-4 h-4 mb-0.5"></i>
+      <span>Kabinet</span>
+    </button>
+  </nav>
 
 
   <!-- ==================== COMPASS AI AGENT FLOATING WIDGET (v3.0) ==================== -->
