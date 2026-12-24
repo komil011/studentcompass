@@ -1551,9 +1551,7 @@ async function initializeBotMetadata(useWebhook = false) {
   });
   await callTelegram('setChatMenuButton', {
     menu_button: {
-      type: 'web_app',
-      text: '🌐 Saytni ochish',
-      web_app: { url: getPublicSiteUrl() }
+      type: 'commands'
     }
   });
 }
