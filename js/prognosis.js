@@ -499,7 +499,16 @@ function toggleTarget5Univ(univId) {
       window.showToast("5 talik ro'yxatdan chiqarildi", "info");
     }
   } else {
-    if (my5SelectedUnivIds.length >= 5) {
+    const isPro = window.hasActiveProAccess ? window.hasActiveProAccess() : false;
+    const maxFreeSlots = isPro ? 5 : 2;
+    if (my5SelectedUnivIds.length >= maxFreeSlots) {
+      if (!isPro) {
+        if (window.showToast) {
+          window.showToast("Compass PRO talab qilinadi", "Bepul tarifda 2 tagacha OTM tanlash mumkin. To'liq 5 talik strategiya uchun PRO faollashtiring!", true);
+        }
+        if (typeof openProAnalysisModal === 'function') openProAnalysisModal();
+        return;
+      }
       if (window.showToast) {
         window.showToast("Maksimal 5 ta OTM tanlashingiz mumkin (DTM qoidasi)", "alert", true);
       }
@@ -712,10 +721,22 @@ function calculatePrognosis() {
   }
 
   const savedUnivIds = window.getSavedUnivIds ? window.getSavedUnivIds() : [];
+  const isPro = window.hasActiveProAccess ? window.hasActiveProAccess() : false;
+  const FREE_PROGNOSIS_LIMIT = 5;
+  const isGatedList = !isPro && progActiveTab !== 'my5' && finalList.length > FREE_PROGNOSIS_LIMIT;
+  const visibleList = isGatedList ? finalList.slice(0, FREE_PROGNOSIS_LIMIT) : finalList;
+  const lockedCount = isGatedList ? (finalList.length - FREE_PROGNOSIS_LIMIT) : 0;
+
+  if (activeCountEl) {
+    activeCountEl.innerText = isGatedList
+      ? `Ko'rsatilmoqda: ${FREE_PROGNOSIS_LIMIT} / ${finalList.length} ta OTM (qolgani PRO'da)`
+      : `Ko'rsatilmoqda: ${finalList.length} ta OTM`;
+  }
+
   const fragment = document.createDocumentFragment();
 
   // Render university prognosis cards
-  finalList.forEach(univ => {
+  visibleList.forEach(univ => {
     const isTarget5 = my5SelectedUnivIds.includes(univ.id);
     const targetRank = isTarget5 ? (my5SelectedUnivIds.indexOf(univ.id) + 1) : null;
 
@@ -819,6 +840,33 @@ function calculatePrognosis() {
     fragment.appendChild(card);
   });
 
+  if (isGatedList && lockedCount > 0) {
+    const lockedPreview = finalList.slice(FREE_PROGNOSIS_LIMIT, FREE_PROGNOSIS_LIMIT + 2);
+    const gateCard = document.createElement('div');
+    gateCard.className = 'relative rounded-2xl overflow-hidden border border-amber-500/35 bg-gradient-to-b from-amber-500/10 to-brand-dark/95 p-5 space-y-4';
+    gateCard.innerHTML = `
+      <div class="space-y-2.5 blur-[4px] select-none pointer-events-none opacity-60">
+        ${lockedPreview.map(u => `
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs">
+            <span class="font-bold text-white">${u.name}</span>
+            <span class="font-mono text-brand-emerald">${u.grantChance}% grant • ${u.contractChance}% kontrakt</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="relative z-10 text-center space-y-2.5 pt-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-mono font-bold">
+          🔒 Yana ${lockedCount} ta mos OTM & To'liq 5 talik Strategiya
+        </span>
+        <h4 class="text-sm sm:text-base font-extrabold text-white">Barcha ${finalList.length} ta mos OTM va Super-Kontrakt hisobini oching</h4>
+        <p class="text-[11px] text-gray-300 max-w-md mx-auto">Compass PRO bilan barcha OTMlar reytingi, 5 ta xatosiz tanlov portfeli va PDF hisobotga ega bo'lasiz.</p>
+        <button type="button" onclick="openProAnalysisModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-extrabold text-xs hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-amber-500/25">
+          ⚡ Compass PRO bilan ochish
+        </button>
+      </div>
+    `;
+    fragment.appendChild(gateCard);
+  }
+
   container.appendChild(fragment);
   if (window.safeInitLucide) window.safeInitLucide(container);
 }
@@ -862,6 +910,12 @@ function initPrognosisOnLoad() {
           progSearchQuery = targetUniv.shortName.toLowerCase();
         }
       }
+    }
+
+    if (urlParams.get('buyPro') === '1') {
+      setTimeout(() => {
+        if (typeof openProAnalysisModal === 'function') openProAnalysisModal();
+      }, 250);
     }
   } catch (e) {
     console.error("Error reading URL parameters:", e);
@@ -972,14 +1026,24 @@ function computeProAnalysisData() {
   return { db, score, subj, matched, grantList, contractList, safeDistList, dream, realGrant, solidContract, safeContract, backupDist };
 }
 
-function estimateSuperContractHint(score, minContract) {
+function parseBaseContractMillions(costStr) {
+  const digits = String(costStr || '').replace(/[^\d]/g, '');
+  if (!digits) return 10;
+  const num = Number(digits);
+  if (num > 100000) return num / 1e6;
+  return num;
+}
+
+function estimateSuperContractHint(score, minContract, avgContractCost = '') {
   const diff = Number(minContract || 0) - Number(score || 0);
+  const baseMln = parseBaseContractMillions(avgContractCost);
+  const fmtMln = (mult) => ` (~${(baseMln * mult).toFixed(1)} mln)`;
   if (diff <= 0) return 'Oddiy kontrakt (1.0x)';
-  if (diff <= 1.05) return 'Super-kontrakt ~1.5x';
-  if (diff <= 2.05) return 'Super-kontrakt ~2.0x';
-  if (diff <= 3.05) return 'Super-kontrakt ~2.5x';
-  if (diff <= 4.05) return 'Super-kontrakt ~3.0x';
-  return 'Oshirilgan super-kontrakt';
+  if (diff <= 1.05) return `Super-kontrakt 1.5x${avgContractCost ? fmtMln(1.5) : ''}`;
+  if (diff <= 2.05) return `Super-kontrakt 2.0x${avgContractCost ? fmtMln(2.0) : ''}`;
+  if (diff <= 3.05) return `Super-kontrakt 2.5x${avgContractCost ? fmtMln(2.5) : ''}`;
+  if (diff <= 4.05) return `Super-kontrakt 3.0x${avgContractCost ? fmtMln(3.0) : ''}`;
+  return `Oshirilgan super-kontrakt${avgContractCost ? fmtMln(4.0) : ''}`;
 }
 
 function ensureProModalContainer() {
@@ -1010,7 +1074,7 @@ function renderUnlockedProModal(modal, proInfo) {
     let statusBadge = '';
     if (data.score >= g) statusBadge = '<span class="text-brand-emerald font-bold">Grant</span>';
     else if (data.score >= c) statusBadge = '<span class="text-brand-indigoLight font-bold">Kontrakt</span>';
-    else statusBadge = `<span class="text-amber-300">${estimateSuperContractHint(data.score, c)}</span>`;
+    else statusBadge = `<span class="text-amber-300">${estimateSuperContractHint(data.score, c, u.avgContractCost)}</span>`;
 
     return `
       <tr class="border-b border-white/5 text-xs">
@@ -1111,7 +1175,7 @@ function downloadProPdfReport() {
   const rows = data.matched.map((u, idx) => {
     const g = u.grantScore ?? u.minGrant;
     const c = u.contractScore ?? u.minContract;
-    const status = data.score >= g ? 'Grant' : data.score >= c ? 'Kontrakt' : estimateSuperContractHint(data.score, c);
+    const status = data.score >= g ? 'Grant' : data.score >= c ? 'Kontrakt' : estimateSuperContractHint(data.score, c, u.avgContractCost);
     return `<tr><td>${idx + 1}</td><td>${u.name}</td><td>${g}</td><td>${c}</td><td>${u.avgContractCost || '-'}</td><td>${status}</td></tr>`;
   }).join('');
 
@@ -1356,38 +1420,43 @@ async function openProAnalysisModal() {
       </div>
 
       <div class="space-y-2.5 text-xs">
-        <div class="font-bold text-white text-sm">Tavsiya etilgan 5 bosqichli PRO ketma-ketlik (demo ko'rinishi):</div>
-        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-amber-300">1-ustuvor (Orzu):</strong> ${data.dream ? data.dream.name : '-'}</span>
-          <span class="font-mono text-gray-300">Grant: ${data.dream ? (data.dream.grantScore ?? data.dream.minGrant) : '-'}</span>
+        <div class="flex items-center justify-between">
+          <div class="font-bold text-white text-sm">5 bosqichli Optimal OTM Tanlov Portfeli:</div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">🔒 PRO da ochiladi</span>
         </div>
-        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-emerald">2-ustuvor (Real Grant):</strong> ${data.realGrant ? data.realGrant.name : '-'}</span>
-          <span class="font-mono text-brand-emerald">Grant: ${data.realGrant ? (data.realGrant.grantScore ?? data.realGrant.minGrant) : '-'}</span>
-        </div>
-        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-indigoLight">3-ustuvor (Kontrakt):</strong> ${data.solidContract ? data.solidContract.name : '-'}</span>
-          <span class="font-mono text-gray-300">Kontrakt: ${data.solidContract ? (data.solidContract.contractScore ?? data.solidContract.minContract) : '-'}</span>
-        </div>
-        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-indigoLight">4-ustuvor (Ishonchli):</strong> ${data.safeContract ? data.safeContract.name : '-'}</span>
-          <span class="font-mono text-gray-300">Kontrakt: ${data.safeContract ? (data.safeContract.contractScore ?? data.safeContract.minContract) : '-'}</span>
-        </div>
-        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
-          <span><strong class="text-brand-cyan">5-ustuvor (100% Zaxira):</strong> ${data.backupDist ? data.backupDist.name : '-'}</span>
-          <span class="font-mono text-brand-cyan">${data.backupDist && data.backupDist.distanceAvailable ? 'Masofaviy: ' + data.backupDist.distanceScore : 'Kontrakt: ' + (data.backupDist ? data.backupDist.minContract : '-')}</span>
+        <div class="relative space-y-2">
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+            <span><strong class="text-amber-300">1-ustuvor (Orzu):</strong> <span class="blur-[5px] select-none text-white">${data.dream ? data.dream.name : 'Top Universitet #1'}</span></span>
+            <span class="font-mono text-gray-300">🔒 Grant: ${data.dream ? (data.dream.grantScore ?? data.dream.minGrant) : '-'}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+            <span><strong class="text-brand-emerald">2-ustuvor (Real Grant):</strong> <span class="blur-[5px] select-none text-white">${data.realGrant ? data.realGrant.name : 'Top Universitet #2'}</span></span>
+            <span class="font-mono text-brand-emerald">🔒 Grant mos</span>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+            <span><strong class="text-brand-indigoLight">3-ustuvor (Kontrakt):</strong> <span class="blur-[5px] select-none text-white">${data.solidContract ? data.solidContract.name : 'Top Universitet #3'}</span></span>
+            <span class="font-mono text-gray-300">🔒 Super-kontrakt hisobi</span>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+            <span><strong class="text-brand-indigoLight">4-ustuvor (Ishonchli):</strong> <span class="blur-[5px] select-none text-white">${data.safeContract ? data.safeContract.name : 'Top Universitet #4'}</span></span>
+            <span class="font-mono text-gray-300">🔒 Xavf darajasi: Past</span>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex justify-between items-center gap-2">
+            <span><strong class="text-brand-cyan">5-ustuvor (100% Zaxira):</strong> <span class="blur-[5px] select-none text-white">${data.backupDist ? data.backupDist.name : 'Top Universitet #5'}</span></span>
+            <span class="font-mono text-brand-cyan">🔒 Kafolatlangan</span>
+          </div>
         </div>
       </div>
 
       <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-brand-indigo/15 to-brand-emerald/15 border border-amber-500/30 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h4 class="font-bold text-white text-sm">To'liq PDF Strategik Hisobot & 2027/2028 Koridor Tahlili</h4>
-            <p class="text-[11px] text-gray-300 mt-0.5">Barcha OTMlar bo'yicha xavf matritsasi, super-kontrakt hisobi va chop etiladigan PDF hisobot.</p>
+            <h4 class="font-bold text-white text-sm">Compass PRO bilan nimalar ochiladi?</h4>
+            <p class="text-[11px] text-gray-300 mt-0.5">✅ Barcha 5 ta aniq OTM tartibi • ✅ Super-kontrakt aniq summasi (mln) • ✅ TOP-15 xavf matritsasi & PDF • ✅ Test xatolari tahlili • ✅ Cheksiz AI maslahatchi</p>
           </div>
           <div class="text-right">
             <span class="text-lg font-mono font-extrabold text-amber-300">${priceLabel}</span>
-            <span class="block text-[10px] text-gray-400">30 kunlik PRO ruxsat</span>
+            <span class="block text-[10px] text-gray-400">30 kunlik to'liq PRO</span>
           </div>
         </div>
         <form onsubmit="submitProOrder(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">

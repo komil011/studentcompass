@@ -26,6 +26,63 @@ let currentUser = JSON.parse(localStorage.getItem('sc_current_user') || 'null');
 // Registered accounts database
 let registeredUsers = JSON.parse(localStorage.getItem('sc_users_db') || '[]');
 
+function isClientProValid(pro) {
+  if (!pro || pro.status !== 'active') return false;
+  if (!pro.expiresAt) return true;
+  return new Date(pro.expiresAt).getTime() > Date.now();
+}
+
+window.hasActiveProAccess = function() {
+  try {
+    if (currentUser && isClientProValid(currentUser.pro)) return true;
+    const saved = JSON.parse(localStorage.getItem('sc_pro_access') || 'null');
+    if (isClientProValid(saved)) return true;
+  } catch {}
+  return false;
+};
+
+window.triggerProUpgrade = function(reasonText = '') {
+  if (typeof window.openProAnalysisModal === 'function') {
+    window.openProAnalysisModal();
+    return;
+  }
+  if (reasonText && typeof window.showToast === 'function') {
+    window.showToast('Compass PRO', reasonText, true);
+  }
+  window.location.href = 'prognosis.html?buyPro=1';
+};
+
+window.syncGlobalProAccess = async function() {
+  try {
+    const lastOrder = JSON.parse(localStorage.getItem('sc_last_pro_order') || 'null');
+    const params = new URLSearchParams();
+    if (lastOrder && lastOrder.id) params.set('orderId', lastOrder.id);
+    if (currentUser && currentUser.phone) params.set('phone', currentUser.phone);
+    if (currentUser && currentUser.username) params.set('username', currentUser.username);
+    if (currentUser && currentUser.telegramId) params.set('telegramId', currentUser.telegramId);
+    if (!params.toString()) return window.hasActiveProAccess();
+
+    const res = await fetch(getApiUrl('/api/pro-orders/check-access?' + params.toString()));
+    const data = await res.json();
+    if (data && data.active && data.pro) {
+      localStorage.setItem('sc_pro_access', JSON.stringify(data.pro));
+      if (currentUser) {
+        currentUser.pro = data.pro;
+        localStorage.setItem('sc_current_user', JSON.stringify(currentUser));
+      }
+    } else if (data && data.active === false) {
+      localStorage.removeItem('sc_pro_access');
+      if (currentUser) {
+        currentUser.pro = null;
+        localStorage.setItem('sc_current_user', JSON.stringify(currentUser));
+      }
+    }
+    if (typeof renderAuthUI === 'function') renderAuthUI();
+    if (typeof window.calculatePrognosis === 'function') window.calculatePrognosis();
+  } catch {}
+  return window.hasActiveProAccess();
+};
+
 window.getSavedUnivIds = function() {
   return savedUnivIds;
 };
@@ -583,7 +640,7 @@ function renderAuthUI() {
             ${initials}
           </div>
           <div class="flex flex-col min-w-0">
-            <span class="text-xs font-bold text-white leading-tight max-w-[75px] sm:max-w-[95px] xl:max-w-[125px] truncate whitespace-nowrap">${currentUser.name}</span>
+            <span class="text-xs font-bold text-white leading-tight max-w-[75px] sm:max-w-[95px] xl:max-w-[125px] truncate whitespace-nowrap flex items-center gap-1">${currentUser.name} ${(window.hasActiveProAccess && window.hasActiveProAccess()) ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[8px] sm:text-[9px] font-mono font-bold">PRO</span>' : ''}</span>
             <span class="text-[8px] sm:text-[9px] text-brand-emerald flex items-center gap-1 leading-none mt-0.5 whitespace-nowrap">
               <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span> Online
             </span>
@@ -1082,9 +1139,116 @@ function checkSiteAnnouncementBanner() {
 
 document.addEventListener('DOMContentLoaded', () => {
   checkSiteAnnouncementBanner();
+  if (typeof window.syncGlobalProAccess === 'function') window.syncGlobalProAccess();
 });
 
 window.addEventListener('student_compass_db_updated', () => {
   if (window.filterUniversities) window.filterUniversities(true);
   if (window.calculatePrognosis) window.calculatePrognosis();
+});
+
+/* ==================== CURSOR INTERACTION ==================== */
+document.addEventListener('DOMContentLoaded', () => {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!finePointer.matches || reduceMotion.matches) return;
+
+  const spotlight = document.createElement('div');
+  spotlight.id = 'cursorSpotlight';
+  const ring = document.createElement('div');
+  ring.id = 'cursorRing';
+  document.body.appendChild(spotlight);
+  document.body.appendChild(ring);
+
+  let targetX = window.innerWidth / 2;
+  let targetY = window.innerHeight / 2;
+  let ringX = targetX;
+  let ringY = targetY;
+  let visible = false;
+
+  document.addEventListener('pointermove', (event) => {
+    targetX = event.clientX;
+    targetY = event.clientY;
+    if (!visible) {
+      visible = true;
+      spotlight.style.opacity = '1';
+      ring.style.opacity = '1';
+    }
+    spotlight.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+  }, { passive: true });
+
+  document.addEventListener('pointerleave', () => {
+    visible = false;
+    spotlight.style.opacity = '0';
+    ring.style.opacity = '0';
+  });
+
+  function animateCursor() {
+    ringX += (targetX - ringX) * 0.16;
+    ringY += (targetY - ringY) * 0.16;
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  const interactive = document.querySelectorAll(
+    'a[href], button, input, [role="button"]'
+  );
+  interactive.forEach((element) => {
+    element.addEventListener('pointerenter', () => ring.classList.add('cursor-active'));
+    element.addEventListener('pointerleave', () => ring.classList.remove('cursor-active'));
+  });
+
+  const cards = document.querySelectorAll(
+    '#hero .glass-card, ' +
+    'section.relative.z-10.border-t.border-white\\/10.bg-brand-card\\/40 .grid > a, ' +
+    'section.relative.z-10.border-t.border-white\\/10:not(.bg-brand-card\\/40) .glass-card'
+  );
+
+  cards.forEach((card) => {
+    card.classList.add('interaction-card');
+
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const px = x / rect.width - 0.5;
+      const py = y / rect.height - 0.5;
+
+      card.style.setProperty('--spot-x', `${(px + 0.5) * 100}%`);
+      card.style.setProperty('--spot-y', `${(py + 0.5) * 100}%`);
+      card.classList.add('cursor-card');
+
+      const rotateX = -py * 5;
+      const rotateY = px * 7;
+      card.style.transform =
+        `translate3d(0, -4px, 0) perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('cursor-card');
+      card.style.transform = '';
+    });
+  });
+
+  const magneticActions = document.querySelectorAll(
+    '#hero a[href], #mainHeader a[href], #mainHeader button'
+  );
+
+  magneticActions.forEach((action) => {
+    action.classList.add('magnetic-action');
+
+    action.addEventListener('pointermove', (event) => {
+      const rect = action.getBoundingClientRect();
+      if (!rect) return;
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      action.style.transform =
+        `translate3d(${x * 0.09}px, ${y * 0.09}px, 0)`;
+    });
+
+    action.addEventListener('pointerleave', () => {
+      action.style.transform = '';
+    });
+  });
 });

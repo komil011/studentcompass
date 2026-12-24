@@ -434,6 +434,32 @@ Sizga quyidagi masalalarda real ma'lumotlar asosida yordam beraman:
     const text = customPrompt || (input ? input.value.trim() : '');
     if (!text) return;
 
+    const isPro = typeof window.hasActiveProAccess === 'function' && window.hasActiveProAccess();
+    const todayKey = 'sc_ai_daily_' + new Date().toISOString().slice(0, 10);
+    const usedToday = Number(localStorage.getItem(todayKey) || '0') || 0;
+    const is5OtmAsk = /5\s*ta|beshta|tanlab\s*ber|strategi/i.test(text);
+
+    if (!isPro && (usedToday >= 3 || is5OtmAsk)) {
+      chatHistory.push({
+        sender: 'user',
+        time: getCurrentTime(),
+        text: text
+      });
+      chatHistory.push({
+        sender: 'ai',
+        time: getCurrentTime(),
+        text: is5OtmAsk
+          ? `🔒 <b>5 ta OTMni xatosiz tanlash strategiyasi — Compass PRO imkoniyati!</b><br><br>Sizning balingiz bo'yicha <b>1-Orzu, 2-Grant, 3/4-Kontrakt va 5-Zaxira</b> tartibini hamda PDF hisobotni olish uchun Compass PRO ni faollashtiring.<br><br><button type="button" onclick="window.triggerProUpgrade && window.triggerProUpgrade('5 ta OTM strategiyasi PRO tarifida!')" class="mt-1 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold text-xs cursor-pointer">⚡ Compass PRO olish</button>`
+          : `🔒 <b>Kunlik bepul AI limiti tugadi (3 / 3)</b><br><br>Bepul tarifda kuniga 3 ta savol berish mumkin. Cheksiz Compass AI maslahatchi, 5 ta OTM strategiyasi va test xatolari tahlili uchun <b>Compass PRO</b> ga o'ting.<br><br><button type="button" onclick="window.triggerProUpgrade && window.triggerProUpgrade('Cheksiz Compass AI PRO tarifida!')" class="mt-1 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold text-xs cursor-pointer">⚡ Cheksiz PRO olish</button>`
+      });
+      renderChatMessages();
+      return;
+    }
+
+    if (!isPro) {
+      localStorage.setItem(todayKey, String(usedToday + 1));
+    }
+
     if (input && !customPrompt) {
       input.value = '';
     }

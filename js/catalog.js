@@ -308,7 +308,14 @@ function openUnivModal(id) {
     `;
     listContainer.appendChild(modesContainer);
 
-    (univ.faculties || []).forEach(fac => {
+    const facultiesList = Array.isArray(univ.faculties) ? univ.faculties : [];
+    const isProCatalog = typeof window.hasActiveProAccess === 'function' && window.hasActiveProAccess();
+    const FREE_FAC_LIMIT = 2;
+    const visibleFaculties = (!isProCatalog && facultiesList.length > FREE_FAC_LIMIT)
+      ? facultiesList.slice(0, FREE_FAC_LIMIT)
+      : facultiesList;
+
+    visibleFaculties.forEach(fac => {
       const item = document.createElement('div');
       item.className = "p-3 rounded-xl bg-brand-card/70 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs";
       item.innerHTML = `
@@ -323,6 +330,20 @@ function openUnivModal(id) {
       `;
       listContainer.appendChild(item);
     });
+
+    if (!isProCatalog && facultiesList.length > FREE_FAC_LIMIT) {
+      const lockedFacs = facultiesList.length - FREE_FAC_LIMIT;
+      const lockBox = document.createElement('div');
+      lockBox.className = "p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-2 mt-2";
+      lockBox.innerHTML = `
+        <div class="text-xs font-bold text-amber-300">🔒 Yana ${lockedFacs} ta fakultetning 2026 o'tish ballari va kvotalari</div>
+        <p class="text-[11px] text-gray-300">Ushbu OTMning barcha yo'nalishlari kesimidagi grant/kontrakt ballarini Compass PRO bilan oching.</p>
+        <button type="button" onclick="closeUnivModal(); window.triggerProUpgrade && window.triggerProUpgrade('Barcha fakultet ballari PRO tarifida!');" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-extrabold text-xs cursor-pointer">
+          ⚡ Compass PRO bilan ochish
+        </button>
+      `;
+      listContainer.appendChild(lockBox);
+    }
   }
 
   if (modal) {

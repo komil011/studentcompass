@@ -657,7 +657,12 @@
       return;
     }
 
-    listEl.innerHTML = visible.map(function (item) {
+    var isProUser = typeof window.hasActiveProAccess === 'function' && window.hasActiveProAccess();
+    var lockedAfterIdx = 3;
+    var hasLockedQuestions = blockSubmitted && !isProUser && visible.length > lockedAfterIdx;
+    var renderedItems = hasLockedQuestions ? visible.slice(0, lockedAfterIdx) : visible;
+
+    var cardsHtml = renderedItems.map(function (item) {
       var idx = item.index;
       var picked = blockUserAnswers[idx];
       var isFlagged = !!blockFlagged[idx];
@@ -723,6 +728,19 @@
         '</div>'
       );
     }).join('');
+
+    if (hasLockedQuestions) {
+      var remainingCount = visible.length - lockedAfterIdx;
+      cardsHtml +=
+        '<div class="p-6 rounded-2xl bg-gradient-to-b from-amber-500/10 to-brand-dark/95 border border-amber-500/35 text-center space-y-3">' +
+        '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-mono font-bold">🔒 Qolgan ' + remainingCount + ' ta savol yechimi & tahlili PRO\'da</span>' +
+        '<h4 class="text-base font-extrabold text-white">Barcha xato savollar, to\'g\'ri javoblar va DTM yechimlarini oching</h4>' +
+        '<p class="text-xs text-gray-300 max-w-md mx-auto">Bepul rejimda faqat umumiy ball va dastlabki 3 ta savol izohi ochiladi. To\'liq xatolar tahlili uchun Compass PRO faollashtiring.</p>' +
+        '<button type="button" onclick="window.triggerProUpgrade && window.triggerProUpgrade(\'Xato savollar tahlili Compass PRO tarifida ochiladi!\')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-extrabold text-xs hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-amber-500/25">⚡ Compass PRO bilan ochish</button>' +
+        '</div>';
+    }
+
+    listEl.innerHTML = cardsHtml;
   }
 
   function selectBlockAnswer(qIdx, oIdx) {
