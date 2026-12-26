@@ -248,6 +248,57 @@ async function forwardOrderProofToAdmins(order, fileData = null) {
   return sentCount > 0;
 }
 
+function buildLeadMessage(lead) {
+  const isTrial = lead.type === 'trial_lesson';
+  const isPartner = lead.type === 'partnership';
+  const header = isTrial
+    ? '🎓 <b>Yangi Bepul Sinov Darsi Arizasi!</b>'
+    : (isPartner ? '🤝 <b>Yangi Hamkorlik So\'rovi!</b>' : '🏛️ <b>Yangi OTM Qabul Arizasi!</b>');
+
+  const lines = [
+    header,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    `🆔 Ariza: <code>${escapeHtml(lead.id)}</code>`
+  ];
+
+  if (lead.org) {
+    lines.push(`🏢 Tashkilot: <b>${escapeHtml(lead.org)}</b>`);
+  }
+  if (lead.targetName) {
+    lines.push(`${isTrial ? '🏫 Markaz' : '🏛️ OTM'}: <b>${escapeHtml(lead.targetName)}</b>`);
+  }
+  if (lead.name) {
+    lines.push(`👤 Ism: <b>${escapeHtml(lead.name)}</b>`);
+  }
+  lines.push(`📞 Telefon: <code>${escapeHtml(lead.phone)}</code>`);
+  if (lead.subject) {
+    lines.push(`📚 Fan / Yo'nalish: <b>${escapeHtml(lead.subject)}</b>`);
+  }
+  if (lead.packageName) {
+    lines.push(`📦 Paket: <b>${escapeHtml(lead.packageName)}</b>`);
+  }
+  lines.push(`📌 Holati: ${lead.status === 'contacted' ? '✅ Bog\'lanildi' : '🆕 Yangi'}`);
+  return lines.join('\n');
+}
+
+async function notifyAdminsNewLead(lead) {
+  if (!(await hasAdminBotConfigured())) return { sentCount: 0, configured: false };
+  const adminIds = await getAdminIds();
+  const text = buildLeadMessage(lead);
+  const replyMarkup = {
+    inline_keyboard: [[
+      { text: "✅ Bog'lanildi deb belgilash", callback_data: `lead_done:${lead.id}` }
+    ]]
+  };
+
+  let sentCount = 0;
+  for (const adminId of adminIds) {
+    const res = await sendAdminMessage(adminId, text, { reply_markup: replyMarkup });
+    if (res && res.ok) sentCount++;
+  }
+  return { sentCount, configured: true };
+}
+
 async function sendAdminDashboard(chatId) {
   const orders = await storage.loadProOrders();
   const users = await storage.loadUsers();
@@ -362,6 +413,32 @@ async function handleAdminUpdate(update) {
         `🆔 <code>${escapeHtml(o.id)}</code> — <b>${escapeHtml(o.name)}</b> (<code>${escapeHtml(o.phone)}</code>) • ${formatMoney(o.amount)}`
       ).join('\n');
       await sendAdminMessage(chatId, `⏳ <b>Chek yuborilishi kutilayotgan buyurtmalar:</b>\n\n${listText}`);
+      return;
+    }
+
+    if (action.startsWith('lead_done:')) {
+      const leadId = action.split(':')[1];
+      const leads = await storage.loadLeads();
+      const lead = leads.find(item => item.id === leadId);
+      if (lead) {
+        lead.status = 'contacted';
+        lead.contactedAt = new Date().toISOString();
+        lead.contactedBy = userId;
+        await storage.saveLeads(leads);
+      }
+      await callAdminBot('answerCallbackQuery', {
+        callback_query_id: cb.id,
+        text: lead ? `✅ ${lead.id} — bog'lanildi deb belgilandi` : 'Ariza bazada topilmadi',
+        show_alert: false
+      });
+      if (lead) {
+        await callAdminBot('editMessageText', {
+          chat_id: chatId,
+          message_id: cb.message.message_id,
+          text: buildLeadMessage(lead),
+          parse_mode: 'HTML'
+        });
+      }
       return;
     }
 
@@ -668,6 +745,7 @@ module.exports = {
   verifyToken,
   hasAdminBotConfigured,
   forwardOrderProofToAdmins,
+  notifyAdminsNewLead,
   reconstructOrderFromMessage,
   handleAdminUpdate,
   recordWebhookUpdate: () => {

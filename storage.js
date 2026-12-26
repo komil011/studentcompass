@@ -12,6 +12,7 @@ const KEYS = {
   USERS: 'sc:users',
   ORDERS: 'sc:pro_orders',
   SETTINGS: 'sc:pro_settings',
+  LEADS: 'sc:leads',
   BOT_STATE_PREFIX: 'sc:bot_state:',
   WEB_AUTH_PREFIX: 'sc:web_auth:'
 };
@@ -20,6 +21,7 @@ const FILES = {
   USERS: path.join(__dirname, 'users.json'),
   ORDERS: path.join(__dirname, 'pro-orders.json'),
   SETTINGS: path.join(__dirname, 'pro-settings.json'),
+  LEADS: path.join(__dirname, 'leads.json'),
   BOT_STATES: path.join(__dirname, 'bot-states.json')
 };
 
@@ -172,6 +174,15 @@ async function saveProSettingsRaw(settings) {
   return await setCollection(KEYS.SETTINGS, FILES.SETTINGS, settings || {});
 }
 
+async function loadLeads() {
+  const data = await getCollection(KEYS.LEADS, FILES.LEADS, []);
+  return Array.isArray(data) ? data : [];
+}
+
+async function saveLeads(leads) {
+  return await setCollection(KEYS.LEADS, FILES.LEADS, Array.isArray(leads) ? leads : []);
+}
+
 // Per-user Telegram bot conversation state
 async function getUserState(userId) {
   const id = String(userId);
@@ -301,6 +312,8 @@ module.exports = {
   saveProOrders,
   loadProSettingsRaw,
   saveProSettingsRaw,
+  loadLeads,
+  saveLeads,
   getUserState,
   setUserState,
   deleteUserState,

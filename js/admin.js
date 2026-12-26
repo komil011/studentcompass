@@ -144,6 +144,8 @@ function switchTab(tabId) {
     renderAdminFacultyList();
   } else if (tabId === 'tab-pro-orders') {
     loadProOrders();
+  } else if (tabId === 'tab-leads') {
+    loadAdminLeads();
   }
 
   initLucideIcons();
@@ -163,6 +165,7 @@ function refreshAdminDashboard() {
   renderAdminUnivTable();
   populateFacultyUnivSelector();
   loadProOrders();
+  loadAdminLeads();
   initLucideIcons();
 }
 
@@ -1253,6 +1256,127 @@ async function submitManualProOrder(e) {
   }
 }
 
+/* ==================== 9. LEADS (SINOV DARSI & HAMKORLIK) ==================== */
+let adminLeads = [];
+let adminLeadsFilter = 'all';
+
+function escapeLeadHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function loadAdminLeads() {
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  try {
+    const res = await fetch('/api/leads', { headers: { 'x-admin-password': password } });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Arizalar yuklanmadi');
+    adminLeads = data.leads || [];
+    renderAdminLeads();
+  } catch (err) {
+    console.warn('Leads load:', err.message);
+  }
+}
+
+function setLeadsFilter(filterKey) {
+  adminLeadsFilter = filterKey || 'all';
+  document.querySelectorAll('.lead-filter-btn').forEach(btn => {
+    const active = btn.getAttribute('data-lead-filter') === adminLeadsFilter;
+    btn.className = active
+      ? 'lead-filter-btn px-3 py-1.5 rounded-lg bg-brand-indigo text-white text-xs font-bold cursor-pointer'
+      : 'lead-filter-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold cursor-pointer';
+  });
+  renderAdminLeads();
+}
+
+function renderAdminLeads() {
+  const newCount = adminLeads.filter(l => l.status !== 'contacted').length;
+  const trialCount = adminLeads.filter(l => l.type === 'trial_lesson').length;
+  const partnerCount = adminLeads.filter(l => l.type === 'partnership').length;
+
+  const badge = document.getElementById('badgeLeadsCount');
+  const kpiNew = document.getElementById('leadsKpiNew');
+  const kpiTrial = document.getElementById('leadsKpiTrial');
+  const kpiPartner = document.getElementById('leadsKpiPartner');
+  if (badge) badge.innerText = newCount;
+  if (kpiNew) kpiNew.innerText = newCount;
+  if (kpiTrial) kpiTrial.innerText = trialCount;
+  if (kpiPartner) kpiPartner.innerText = partnerCount;
+
+  const tbody = document.getElementById('leadsTableBody');
+  if (!tbody) return;
+
+  const filtered = adminLeads.filter(l => {
+    if (adminLeadsFilter === 'all') return true;
+    if (adminLeadsFilter === 'new') return l.status !== 'contacted';
+    if (adminLeadsFilter === 'contacted') return l.status === 'contacted';
+    return l.type === adminLeadsFilter;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Bu bo\'limda hozircha arizalar yo\'q</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(lead => {
+    const isTrial = lead.type === 'trial_lesson';
+    const isPartner = lead.type === 'partnership';
+    const typeBadge = isTrial
+      ? '<span class="px-2 py-0.5 rounded-full bg-brand-indigo/15 text-brand-indigoLight border border-brand-indigo/30 text-[10px] font-bold">Sinov darsi</span>'
+      : (isPartner
+          ? '<span class="px-2 py-0.5 rounded-full bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/30 text-[10px] font-bold">Hamkorlik</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-brand-amber/15 text-brand-amber border border-brand-amber/30 text-[10px] font-bold">OTM Ariza</span>');
+
+    const isDone = lead.status === 'contacted';
+    const statusBadge = isDone
+      ? '<span class="px-2.5 py-1 rounded-full bg-brand-emerald/15 text-brand-emerald border border-brand-emerald/30 text-[10px] font-bold">Bog\'lanildi</span>'
+      : '<span class="px-2.5 py-1 rounded-full bg-brand-amber/15 text-brand-amber border border-brand-amber/30 text-[10px] font-bold">Yangi</span>';
+
+    const who = escapeLeadHtml(lead.org || lead.name || '-');
+    const detailParts = [lead.targetName, lead.subject, lead.packageName].filter(Boolean).map(escapeLeadHtml);
+    const createdStr = lead.createdAt ? new Date(lead.createdAt).toLocaleString('uz-UZ') : '-';
+    const nextStatus = isDone ? 'new' : 'contacted';
+    const btnText = isDone ? 'Yangi qilish' : 'Bog\'lanildi';
+
+    return `
+      <tr class="hover:bg-white/[0.02] transition-colors">
+        <td class="py-3.5 px-4">
+          <div class="font-mono font-bold text-white">${escapeLeadHtml(lead.id)}</div>
+          <div class="text-[10px] text-gray-400 mt-0.5">${escapeLeadHtml(createdStr)}</div>
+        </td>
+        <td class="py-3.5 px-4">${typeBadge}</td>
+        <td class="py-3.5 px-4 font-semibold text-white">${who}</td>
+        <td class="py-3.5 px-4 font-mono text-brand-cyan">${escapeLeadHtml(lead.phone)}</td>
+        <td class="py-3.5 px-4 text-gray-300">${detailParts.join(' • ') || '-'}</td>
+        <td class="py-3.5 px-4">${statusBadge}</td>
+        <td class="py-3.5 px-4 text-right">
+          <button type="button" onclick="updateLeadStatus('${escapeLeadHtml(lead.id)}', '${nextStatus}')" class="px-3 py-1.5 rounded-lg ${isDone ? 'bg-white/10 text-gray-300 hover:text-white' : 'bg-brand-emerald/15 text-brand-emerald hover:bg-brand-emerald hover:text-white border border-brand-emerald/30'} text-[11px] font-bold cursor-pointer">${btnText}</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function updateLeadStatus(id, status) {
+  const password = sessionStorage.getItem(ADMIN_SESSION_PASSWORD_KEY) || localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || 'komil2011';
+  try {
+    const res = await fetch('/api/leads/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ id, status })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Holat saqlanmadi');
+    showToast("Ariza holati yangilandi!", "success");
+    await loadAdminLeads();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
 // Global exposure
 window.handleAdminLogin = handleAdminLogin;
 window.handleAdminLogout = handleAdminLogout;
@@ -1290,3 +1414,6 @@ window.closeProProofModal = closeProProofModal;
 window.saveProCardSettings = saveProCardSettings;
 window.toggleManualProForm = toggleManualProForm;
 window.submitManualProOrder = submitManualProOrder;
+window.loadAdminLeads = loadAdminLeads;
+window.setLeadsFilter = setLeadsFilter;
+window.updateLeadStatus = updateLeadStatus;

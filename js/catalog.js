@@ -128,7 +128,7 @@ function executeFilterUniversities() {
     const t = window.getTranslation || (k => k);
     filtered.forEach(univ => {
       const isSaved = savedUnivIds.includes(univ.id);
-      const isPartner = univ.type === 'Nodavlat' || univ.type === 'Xalqaro filial';
+      const isPartner = false;
       const typeBadge = (univ.type === 'davlat' || univ.type === 'Davlat OTM')
         ? t('filter_gov')
         : ((univ.type === 'xalqaro' || univ.type === 'Xalqaro filial') ? t('filter_intl') : t('filter_private'));
@@ -143,9 +143,7 @@ function executeFilterUniversities() {
       const costText = String(univ.avgContractCost || univ.contractPrice || '').replace(/\s*so'm$/i, '');
 
       const card = document.createElement('div');
-      card.className = `glass-card rounded-2xl p-6 flex flex-col justify-between transition-all group ${
-        isPartner ? 'border-amber-500/25 hover:border-amber-400/60 shadow-lg shadow-amber-500/5' : 'hover:border-brand-indigo/50'
-      }`;
+      card.className = 'glass-card rounded-2xl p-6 flex flex-col justify-between transition-all group hover:border-brand-indigo/50';
       card.innerHTML = `
         <div class="space-y-4">
           <!-- Top Row -->

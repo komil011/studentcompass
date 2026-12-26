@@ -12,8 +12,8 @@
       price: "650,000 so'm / oy",
       avgDtmScore: "152.4 ball",
       branches: "Toshkent, Samarqand, Farg'ona",
-      isTopPartner: true,
-      badge: "TOP Hamkor",
+      isTopPartner: false,
+      badge: "O'quv markazi",
       desc: "DTM blok testlari, IELTS va majburiy fanlar bo'yicha 10 oylik kafolatlangan tayyorlov dasturlari."
     },
     {
@@ -24,8 +24,8 @@
       price: "950,000 so'm / oy",
       avgDtmScore: "156.0 ball",
       branches: "Toshkent, Farg'ona",
-      isTopPartner: true,
-      badge: "PRO Hamkor",
+      isTopPartner: false,
+      badge: "O'quv markazi",
       desc: "TATU, Inha, O'zMU va xalqaro IT OTMlariga kirish uchun Matematika va Dasturlash intensiv kurslari."
     },
     {
@@ -36,8 +36,8 @@
       price: "780,000 so'm / oy",
       avgDtmScore: "149.8 ball",
       branches: "Toshkent shahri (5 ta filial)",
-      isTopPartner: true,
-      badge: "TOP Hamkor",
+      isTopPartner: false,
+      badge: "O'quv markazi",
       desc: "DTM da 100% ball beruvchi IELTS 6.0+ / CEFR B2 sertifikatlari va WIUT/Webster tayyorlovi."
     },
     {
@@ -49,7 +49,7 @@
       avgDtmScore: "151.2 ball",
       branches: "Toshkent (14 ta filial)",
       isTopPartner: false,
-      badge: "Tavsiya etilgan",
+      badge: "O'quv markazi",
       desc: "Chet tili blokidan 63.0 / 93.0 ballni kafolatlash uchun maxsus B2/C1 tayyorlov guruhlari."
     },
     {
@@ -60,8 +60,8 @@
       price: "520,000 so'm / oy",
       avgDtmScore: "146.5 ball",
       branches: "Samarqand shahri",
-      isTopPartner: true,
-      badge: "TOP Hamkor",
+      isTopPartner: false,
+      badge: "Hududiy markaz",
       desc: "SamDTU va SamDU tibbiyot hamda aniq fanlar yo'nalishlari uchun chuqurlashtirilgan guruhlar."
     },
     {
@@ -73,7 +73,7 @@
       avgDtmScore: "144.2 ball",
       branches: "Farg'ona, Marg'ilon, Qo'qon",
       isTopPartner: false,
-      badge: "Hududiy yetakchi",
+      badge: "Hududiy markaz",
       desc: "FarDU va FarPI abituriyentlari uchun haftalik real DTM formatidagi sinov testlari."
     },
     {
@@ -84,8 +84,8 @@
       price: "500,000 so'm / oy",
       avgDtmScore: "153.1 ball",
       branches: "Andijon shahri",
-      isTopPartner: true,
-      badge: "TOP Hamkor",
+      isTopPartner: false,
+      badge: "Hududiy markaz",
       desc: "ADTI va TTA ga kiruvchi abituriyentlar uchun laboratoriya va nazariy intensiv kurslar."
     },
     {
@@ -96,8 +96,8 @@
       price: "490,000 so'm / oy",
       avgDtmScore: "158.0 ball",
       branches: "Buxoro, Qorako'l",
-      isTopPartner: true,
-      badge: "TOP Hamkor",
+      isTopPartner: false,
+      badge: "Hududiy markaz",
       desc: "Respublika olimpiada va eng yuqori DTM grant ballari bo'yicha Qorako'l metodikasi."
     },
     {
@@ -109,7 +109,7 @@
       avgDtmScore: "147.8 ball",
       branches: "Namangan shahri",
       isTopPartner: false,
-      badge: "Tavsiya etilgan",
+      badge: "Hududiy markaz",
       desc: "TDYU va Jahon tillari yo'nalishlari uchun Tarix, Huquq va Ingliz tili tayyorlov kurslari."
     },
     {
@@ -144,9 +144,6 @@
       return mSearch && mReg && mSubj;
     });
 
-    // TOP Partners first
-    list.sort((a, b) => (b.isTopPartner ? 1 : 0) - (a.isTopPartner ? 1 : 0));
-
     const countEl = document.getElementById('centersCountDisplay');
     if (countEl) countEl.innerText = `${list.length} ta markaz`;
 
@@ -163,16 +160,12 @@
 
     list.forEach(c => {
       const card = document.createElement('div');
-      card.className = `glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all ${
-        c.isTopPartner ? 'border-amber-500/35 hover:border-amber-400 shadow-lg shadow-amber-500/5' : 'hover:border-brand-indigo/40'
-      }`;
+      card.className = `glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all hover:border-brand-indigo/40`;
       card.innerHTML = `
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
-                c.isTopPartner ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-brand-indigo/15 text-brand-indigoLight border-brand-indigo/30'
-              }">${c.isTopPartner ? '⭐ ' : ''}${c.badge}</span>
+              <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border bg-brand-indigo/15 text-brand-indigoLight border-brand-indigo/30">${c.badge}</span>
               <h3 class="font-bold text-white text-lg mt-1.5">${c.name}</h3>
             </div>
           </div>
@@ -199,11 +192,7 @@
           </div>
         </div>
 
-        <button type="button" onclick="openCenterLeadModal('${c.id}')" class="w-full py-2.5 rounded-xl ${
-          c.isTopPartner
-            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold hover:brightness-110'
-            : 'bg-brand-indigo/20 hover:bg-brand-indigo text-white border border-brand-indigo/30 font-semibold'
-        } text-xs transition-all cursor-pointer">
+        <button type="button" onclick="openCenterLeadModal('${c.id}')" class="w-full py-2.5 rounded-xl bg-brand-indigo/20 hover:bg-brand-indigo text-white border border-brand-indigo/30 font-semibold text-xs transition-all cursor-pointer">
           Bepul sinov darsiga yozilish
         </button>
       `;
@@ -286,32 +275,110 @@
     }
   };
 
-  window.submitCenterLead = function (e) {
+  window.submitCenterLead = async function (e) {
     e.preventDefault();
     const id = document.getElementById('centerLeadId').value;
     const name = document.getElementById('centerLeadName').value.trim();
     const phone = document.getElementById('centerLeadPhone').value.trim();
     const subject = document.getElementById('centerLeadSubject').value.trim();
-    const leads = JSON.parse(localStorage.getItem('sc_center_leads') || '[]');
-    leads.push({ id, name, phone, subject, createdAt: new Date().toISOString() });
-    localStorage.setItem('sc_center_leads', JSON.stringify(leads));
-    window.closeCenterLeadModal();
-    if (window.showToast) {
-      window.showToast("Ro'yxatdan o'tdingiz!", "O'quv markazi administratori tez orada bog'lanib sinov darsi vaqtini belgilaydi.");
+    const center = CENTERS_DATABASE.find(c => c.id === id);
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const origText = submitBtn ? submitBtn.textContent : 'Yozilish';
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Yuborilmoqda...';
+    }
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'trial_lesson',
+          targetId: id,
+          targetName: center ? center.name : id,
+          name,
+          phone,
+          subject
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Yuborishda xatolik yuz berdi");
+      }
+
+      const leads = JSON.parse(localStorage.getItem('sc_center_leads') || '[]');
+      leads.push({ id, targetName: center ? center.name : id, name, phone, subject, createdAt: new Date().toISOString() });
+      localStorage.setItem('sc_center_leads', JSON.stringify(leads));
+
+      e.target.reset();
+      window.closeCenterLeadModal();
+      if (window.showToast) {
+        window.showToast("Ro'yxatdan o'tdingiz!", "Sinov darsi arizangiz adminga yuborildi — tez orada bog'lanishadi.");
+      }
+    } catch (err) {
+      if (window.showToast) {
+        window.showToast("Xatolik!", err.message || "Telefon raqamingizni to'g'ri kiriting.");
+      } else {
+        alert(err.message || "Yuborishda xatolik");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
     }
   };
 
-  window.submitB2bPartnerInquiry = function (e) {
+  window.submitB2bPartnerInquiry = async function (e) {
     e.preventDefault();
     const org = document.getElementById('b2bOrgName')?.value.trim();
     const phone = document.getElementById('b2bPhone')?.value.trim();
     const pkg = document.getElementById('b2bPackage')?.value;
-    const list = JSON.parse(localStorage.getItem('sc_b2b_inquiries') || '[]');
-    list.push({ org, phone, pkg, createdAt: new Date().toISOString() });
-    localStorage.setItem('sc_b2b_inquiries', JSON.stringify(list));
-    e.target.reset();
-    if (window.showToast) {
-      window.showToast("Hamkorlik so'rovi yuborildi!", "StudentCompass reklama va hamkorlik bo'limi siz bilan 24 soat ichida bog'lanadi.");
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const origText = submitBtn ? submitBtn.textContent : "Hamkorlik so'rovi yuborish";
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Yuborilmoqda...';
+    }
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'partnership',
+          org,
+          phone,
+          packageName: pkg
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "So'rov yuborishda xatolik yuz berdi");
+      }
+
+      const list = JSON.parse(localStorage.getItem('sc_b2b_inquiries') || '[]');
+      list.push({ org, phone, pkg, createdAt: new Date().toISOString() });
+      localStorage.setItem('sc_b2b_inquiries', JSON.stringify(list));
+
+      e.target.reset();
+      if (window.showToast) {
+        window.showToast("Hamkorlik so'rovi yuborildi!", "So'rovingiz Telegram admin bot va panelga tushdi — tez orada bog'lanamiz.");
+      }
+    } catch (err) {
+      if (window.showToast) {
+        window.showToast("Xatolik!", err.message || "Tashkilot nomi va telefon raqamini tekshiring.");
+      } else {
+        alert(err.message || "So'rov yuborishda xatolik");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
     }
   };
 

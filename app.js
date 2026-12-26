@@ -632,6 +632,88 @@ async function handleRequest(req, res) {
     return;
   }
 
+  // ==================== LEADS (TRIAL LESSONS & PARTNERSHIP) ====================
+
+  if (pathname === '/api/leads' && req.method === 'POST') {
+    const body = await parseJsonBody(req);
+    const type = ['trial_lesson', 'partnership', 'univ_apply'].includes(body.type)
+      ? body.type
+      : 'trial_lesson';
+    const name = String(body.name || '').trim();
+    const org = String(body.org || '').trim();
+    const phone = String(body.phone || '').trim();
+    const targetId = String(body.targetId || '').trim();
+    const targetName = String(body.targetName || '').trim();
+    const subject = String(body.subject || '').trim();
+    const packageName = String(body.packageName || '').trim();
+
+    if ((!name && !org) || normalizePhoneDigits(phone).length < 7) {
+      sendJson(res, 400, { success: false, error: "Ism (yoki tashkilot nomi) va to'g'ri telefon raqami kiritilishi shart" });
+      return;
+    }
+
+    const lead = {
+      id: 'LD-' + Date.now().toString().slice(-7) + Math.floor(Math.random() * 10),
+      type,
+      name,
+      org,
+      phone,
+      targetId,
+      targetName,
+      subject,
+      packageName,
+      status: 'new',
+      createdAt: new Date().toISOString()
+    };
+
+    const leads = await storage.loadLeads();
+    leads.push(lead);
+    await storage.saveLeads(leads);
+
+    let notifyResult = { sentCount: 0, configured: false };
+    try {
+      notifyResult = await adminBot.notifyAdminsNewLead(lead);
+    } catch (err) {
+      console.error('Lead Telegram notification error:', err.message);
+    }
+
+    sendJson(res, 201, {
+      success: true,
+      lead,
+      telegramNotified: notifyResult.sentCount > 0
+    });
+    return;
+  }
+
+  if (pathname === '/api/leads' && req.method === 'GET') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const leads = await storage.loadLeads();
+    sendJson(res, 200, { success: true, leads: leads.slice().reverse() });
+    return;
+  }
+
+  if (pathname === '/api/leads/status' && req.method === 'POST') {
+    if (!isAdminRequest(req)) {
+      sendJson(res, 401, { success: false, error: 'Admin paroli kerak' });
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const leads = await storage.loadLeads();
+    const lead = leads.find(item => item.id === body.id);
+    if (!lead) {
+      sendJson(res, 404, { success: false, error: 'Ariza topilmadi' });
+      return;
+    }
+    lead.status = ['new', 'contacted', 'archived'].includes(body.status) ? body.status : 'contacted';
+    lead.updatedAt = new Date().toISOString();
+    await storage.saveLeads(leads);
+    sendJson(res, 200, { success: true, lead });
+    return;
+  }
+
   // ==================== TELEGRAM AUTH & USERS ====================
 
   if (pathname === '/api/create-telegram-session' && req.method === 'GET') {
