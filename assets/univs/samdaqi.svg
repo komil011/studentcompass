@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#g)"/>
+  <rect x="6" y="6" width="116" height="116" rx="21" fill="rgba(10,15,30,0.22)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <path d="M64 20l22 12v22L64 66 42 54V32z" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="4"/><circle cx="64" cy="43" r="7" fill="rgba(255,255,255,0.25)"/>
+  <text x="64" y="96" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="19" fill="#ffffff" letter-spacing="0.4">SamDAQI</text>
+</svg>

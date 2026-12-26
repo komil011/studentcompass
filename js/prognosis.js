@@ -758,10 +758,17 @@ function calculatePrognosis() {
     card.innerHTML = `
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-card flex items-center justify-center font-bold text-xs text-white border border-white/10 font-mono relative flex-shrink-0">
-            ${univ.shortName}
-            ${isTarget5 ? `<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-amber-500 text-black font-extrabold text-[10px] flex items-center justify-center shadow">#${targetRank}</span>` : ''}
-          </div>
+          ${window.renderUnivThumbHtml
+            ? window.renderUnivThumbHtml(
+                univ,
+                'w-11 h-11 rounded-xl',
+                isTarget5 ? `<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-amber-500 text-black font-extrabold text-[10px] flex items-center justify-center shadow z-10">#${targetRank}</span>` : ''
+              )
+            : `<div class="w-10 h-10 rounded-xl bg-brand-card flex items-center justify-center font-bold text-xs text-white border border-white/10 font-mono relative flex-shrink-0">
+                ${univ.shortName}
+                ${isTarget5 ? `<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-amber-500 text-black font-extrabold text-[10px] flex items-center justify-center shadow">#${targetRank}</span>` : ''}
+              </div>`
+          }
           <div>
             <div class="flex items-center gap-1.5">
               <h4 class="font-bold text-white text-sm hover:text-brand-indigoLight cursor-pointer transition-colors leading-snug" onclick="openUnivModal('${univ.id}')">

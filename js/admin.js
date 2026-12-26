@@ -265,7 +265,8 @@ function renderOverviewStats() {
       item.className = "flex items-center justify-between p-2.5 rounded-xl bg-brand-dark/40 border border-white/5 text-xs";
       item.innerHTML = `
         <div class="flex items-center gap-2.5 truncate">
-          <span class="w-5 h-5 rounded-md bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center font-mono font-bold text-[10px]">${idx + 1}</span>
+          <span class="w-5 h-5 rounded-md bg-brand-indigo/20 text-brand-indigoLight flex items-center justify-center font-mono font-bold text-[10px] flex-shrink-0">${idx + 1}</span>
+          ${window.renderUnivThumbHtml ? window.renderUnivThumbHtml(u, 'w-6 h-6 rounded-md') : ''}
           <span class="font-bold text-white truncate">${u.shortName || u.name}</span>
         </div>
         <span class="font-mono text-brand-amber font-bold">${u.minGrant ? u.minGrant.toFixed(1) : '-'}</span>
@@ -318,11 +319,16 @@ function renderAdminUnivTable() {
 
     tr.innerHTML = `
       <td class="py-3 px-4">
-        <div class="font-bold text-white">${u.name}</div>
-        <div class="text-[11px] text-gray-400 flex items-center gap-2 mt-0.5">
-          <span class="text-brand-indigoLight font-semibold">${u.shortName}</span>
-          ${u.code ? `<span class="font-mono px-1 rounded bg-white/5 border border-white/5 text-[10px]">Kod: ${u.code}</span>` : ''}
-          <span class="text-brand-amber font-mono text-[10px]">⭐ ${u.rating || '4.5'}</span>
+        <div class="flex items-center gap-3">
+          ${window.renderUnivThumbHtml ? window.renderUnivThumbHtml(u, 'w-9 h-9 rounded-xl') : ''}
+          <div>
+            <div class="font-bold text-white">${u.name}</div>
+            <div class="text-[11px] text-gray-400 flex items-center gap-2 mt-0.5">
+              <span class="text-brand-indigoLight font-semibold">${u.shortName}</span>
+              ${u.code ? `<span class="font-mono px-1 rounded bg-white/5 border border-white/5 text-[10px]">Kod: ${u.code}</span>` : ''}
+              <span class="text-brand-amber font-mono text-[10px]">⭐ ${u.rating || '4.5'}</span>
+            </div>
+          </div>
         </div>
       </td>
       <td class="py-3 px-4">

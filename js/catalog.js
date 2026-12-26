@@ -149,9 +149,10 @@ function executeFilterUniversities() {
           <!-- Top Row -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-brand-card border border-white/10 flex items-center justify-center font-bold text-white text-sm font-mono group-hover:scale-105 transition-transform flex-shrink-0">
-                ${univ.shortName}
-              </div>
+              ${window.renderUnivThumbHtml
+                ? window.renderUnivThumbHtml(univ, 'w-12 h-12 rounded-2xl')
+                : `<div class="w-12 h-12 rounded-2xl bg-brand-card border border-white/10 flex items-center justify-center font-bold text-white text-sm font-mono group-hover:scale-105 transition-transform flex-shrink-0">${univ.shortName}</div>`
+              }
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${typeBadgeStyle}">${typeBadge}</span>
@@ -264,7 +265,14 @@ function openUnivModal(id) {
   const listContainer = document.getElementById('modalDirectionsList');
   const modal = document.getElementById('univDetailModal');
 
-  if (logoEl) logoEl.innerText = univ.shortName;
+  if (logoEl) {
+    if (window.renderUnivThumbHtml) {
+      logoEl.className = 'w-12 h-12 rounded-2xl flex-shrink-0';
+      logoEl.innerHTML = window.renderUnivThumbHtml(univ, 'w-12 h-12 rounded-2xl');
+    } else {
+      logoEl.innerText = univ.shortName;
+    }
+  }
   if (nameEl) nameEl.innerText = univ.name;
   if (metaEl) metaEl.innerText = `${univ.region} • ${univ.type} • Kod: ${univ.code}`;
 

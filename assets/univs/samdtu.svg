@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#g)"/>
+  <rect x="6" y="6" width="116" height="116" rx="21" fill="rgba(10,15,30,0.22)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <path d="M58 26h12v10h10v12H70v10H58V48H48V36h10z" fill="rgba(255,255,255,0.22)"/>
+  <text x="64" y="96" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="19" fill="#ffffff" letter-spacing="0.4">SamDTU</text>
+</svg>
